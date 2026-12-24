@@ -1,4 +1,5 @@
 // Aba Puzzles: um rating próprio, temas, sobrevivência, corrida e os que a pessoa errou.
+import { fundo } from './cenario.js'
 import { db, cfg, setCfg, put } from './store.js'
 import { esc } from './render.js'
 import { Board, Chess, lineText } from './board.js'
@@ -22,7 +23,7 @@ export function puzzles(U) {
   const cartao = (a, v, t, s, n = '') => `<button class="tr" data-a="${a}" data-v="${esc(v)}"><b>${t}</b><small>${s}</small>${n !== '' ? `<em>${n}</em>` : ''}</button>`
   V.puzzles = () => {
     const z = Z(), rec = cfg.rec || {}, er = [...db.cards.values()].filter(c => c.deckId === DECK && +new Date(c.fsrs.due) <= Date.now()).length, h = z.h.slice(-30), mi = Math.min(...h), ma = Math.max(...h), rest = U.restaPuzzle()
-    return `<header class="hero sm"><h1>Puzzles</h1></header><main class="form">
+    return `<header class="hero sm comduo"><h1>Puzzles</h1><button class="dq" data-a="duMexe" data-cena="parado" aria-label="Seu duelista"></button></header><main class="form">
     <section class="block pzR"><div><small>Seu rating</small><b data-count="${U.ratingPz()}">${U.ratingPz()}</b></div>${h.length > 2 ? `<svg class="graf" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path d="${h.map((x, i) => `${i ? 'L' : 'M'}${i / (h.length - 1) * 200} ${55 - (x - mi) / Math.max(1, ma - mi) * 50}`).join('')}"/></svg>` : ''}<button class="cta wide" data-a="pzVai">Resolver</button>${rest < Infinity ? `<p class="tip">${rest ? `Restam ${rest} hoje no plano gratuito.` : 'Os de hoje acabaram. Amanhã tem mais.'}</p>` : ''}</section>
     <div class="trs">${cartao('pzSobre', '', 'Sobrevivência', 'Ficam mais difíceis. Três erros encerram', rec.sobre || '')}${cartao('trCorrida', '', 'Corrida de 3 minutos', 'Quantos você resolve?', rec.tat || '')}${cartao('dDias', '', 'Problema do dia', 'Igual para todo mundo')}${er ? cartao('pzErros', '', 'Meus erros', 'Voltaram para você acertar', er) : cartao('pzCegas', '', 'Às cegas', 'Veja a posição e resolva sem as peças')}</div>
     <section class="block"><h2>Por tema</h2><div class="trs dentro">${Object.entries(TEMAS).filter(([k]) => !FASES.includes(k)).map(([k, [t, s]]) => [k, t, s, doTema(k)]).filter(x => x[3] > 4).map(([k, t, s]) => { const a = z.t?.[k]; return cartao('pzTema', k, t, s, a?.[1] ? `${Math.round(a[0] / a[1] * 100)}%` : '') }).join('')}</div></section>
@@ -39,12 +40,13 @@ export function puzzles(U) {
     const { q } = X
     if (X.fim) return `<div class="bar">${btnIc('back', 'x', 'Fechar')}<span></span></div><div class="end"><span class="quemb grande entra">${boneco('tal', { h: X.rec ? 'feliz' : 'pensa' })}</span><h1>${X.ok} ${X.ok === 1 ? 'resolvido' : 'resolvidos'}</h1><p>${X.rec ? 'Seu novo recorde!' : `Seu recorde é ${cfg.rec?.sobre || 0}.`} O último estava em ${X.q.r}.${P.total() > X.p0 ? ` Você ganhou <b>${P.total() - X.p0} pontos</b>.` : ''}</p><button class="cta" data-a="pzSobre">Mais uma</button><button class="ghost left" data-a="back">Concluir</button></div>`
     const d = X.d, temas = q.t.filter(t => TEMAS[t] && !FASES.includes(t) && t !== 'mate').map(t => TEMAS[t][0])
-    return `<div class="bar">${btnIc('back', 'x', 'Fechar')}<h2>${X.modo === 'sobre' ? `${X.ok}` : X.tema ? TEMAS[X.tema][0] : X.unico ? 'Problema recebido' : X.modo === 'erros' ? 'Meus erros' : `Rating ${U.ratingPz()}`}</h2>${X.modo === 'sobre' ? `<span class="vidas" aria-label="${3 - X.erros} vidas">${'♥'.repeat(3 - X.erros)}</span>` : ''}${X.seq > 2 ? `<b class="rel">${X.seq} seguidos</b>` : ''}${btnIc('pzManda', 'share', 'Compartilhar o problema')}</div>
-    <article class="face chess"><div class="q">${esc(q.front)}</div><div id="pzb"></div>${X.feito ? `<div class="a"><p class="pzres ${X.bom ? 'bom' : 'mau'}"><b>${X.bom ? 'Resolvido' : 'Não foi desta vez'}</b>${d ? `<span>${d > 0 ? '+' : ''}${d}</span>` : ''}</p><div class="body"><p>Dificuldade ${q.r}${temas.length ? `. ${temas.join(', ')}` : ''}.</p><p>${esc(porque(q))}</p></div><div class="row two"><button class="mini" data-a="pzAnalisa">${ic(I.eye, 18)} Analisar</button><button class="mini" data-a="ouvePz">${ic(I.board, 18)} Jogar daqui</button></div></div>` : ''}</article>
+    return `<div class="bar">${btnIc('back', 'x', 'Fechar')}<h2>${X.modo === 'sobre' ? `${X.ok}` : X.tema ? TEMAS[X.tema][0] : X.unico ? 'Problema recebido' : X.modo === 'erros' ? 'Meus erros' : `Rating ${U.ratingPz()}`}</h2>${X.modo === 'sobre' ? `<span class="vidas" aria-label="${3 - X.erros} vidas">${'♥'.repeat(3 - X.erros)}</span>` : ''}${X.seq > 2 ? `<b class="rel">${X.seq} seguidos</b>` : ''}${btnIc('visual', 'tinta', 'Aparência')}${btnIc('pzManda', 'share', 'Compartilhar o problema')}</div>
+    <article class="face chess"><div class="q">${esc(q.front)}</div><div id="pzb"></div>${X.feito ? `<div class="a"><p class="pzres ${X.bom ? 'bom' : 'mau'}"><span class="dq" data-cena="parado"></span><b>${X.bom ? 'Resolvido' : 'Não foi desta vez'}</b>${d ? `<span>${d > 0 ? '+' : ''}${d}</span>` : ''}</p><div class="body"><p>Dificuldade ${q.r}${temas.length ? `. ${temas.join(', ')}` : ''}.</p><p>${esc(porque(q))}</p></div><div class="row two"><button class="mini" data-a="pzAnalisa">${ic(I.eye, 18)} Analisar</button><button class="mini" data-a="ouvePz">${ic(I.board, 18)} Jogar daqui</button></div></div>` : `<div class="torce">${fundo()}<div class="dq" data-cena="parado"></div></div>`}</article>
     <footer class="foot">${X.feito ? `<button class="cta wide" data-a="pzMais">${X.unico ? 'Concluir' : 'Próximo'}</button>` : '<button class="ghost" data-a="pzPula">Pular</button>'}</footer>`
   }
   const porque = q => { const c = new Chess(q.fen), a = q.erro && new Chess(q.f0).move(q.erro); void c; return `${q.moves[0]}: ${explica(q.fen, q.moves[0], a || null).replace(/^./, x => x.toLowerCase())}${q.moves.length > 2 ? ` A linha: ${lineText(q.fen, q.moves)}.` : ''}` }
   after.pz = v => {
+    setTimeout(() => { const tc = $('.torce'); if (tc) tc.classList.toggle('curto', tc.clientHeight < 84) }, 30)
     if (!X || X.fim) return; const me = X, q = X.q, abre = () => { if (X === me && me.q === q && top().s === 'pz') { const e = document.createElement('div'); e.id = 'pzb'; $('#pzb').replaceWith(e); new Line(e, { ...q, livro: false }, pt => { if (X === me && !me.feito) fecha(pt) }, { est: me.est, blind: me.modo === 'cegas' && !me.feito }); if (me.modo === 'cegas' && !me.feito) cega() } }
     if (X.anim || X.feito) return abre()
     // Primeiro a posição de antes, depois o erro do adversário.
@@ -53,7 +55,7 @@ export function puzzles(U) {
   /** Às cegas: dez segundos para olhar e as peças somem. */
   const cega = () => { const e = $('#pzb .board'); if (!e || X.viu) return; X.viu = true; e.classList.remove('blind'); const s = $('#pzb .turn'); let n = 10; const me = X, q = X.q, t = setInterval(() => { if (X !== me || me.q !== q || !e.isConnected) return clearInterval(t); s.textContent = `Memorize: ${--n}`; if (n <= 0) { clearInterval(t); s.textContent = 'Agora sem ver. Toque nas casas.'; e.classList.add('blind') } }, 1000) }
   function fecha(pt) {
-    const bom = pt >= 1, z = Z(), q = X.q; X.feito = true; X.bom = bom; X.n++; X.viu = false; X.seq = bom ? X.seq + 1 : 0; X.d = 0
+    const bom = pt >= 1, z = Z(), q = X.q; X.feito = true; X.bom = bom; X.n++; X.viu = false; X.seq = bom ? X.seq + 1 : 0; X.d = 0; U.duReage(bom ? X.seq % 5 === 0 ? 'ginga' : 'palmas' : 'uau')
     const conta = !X.unico && !['sobre', 'erros'].includes(X.modo), id = q.pid, o = { v: [...z.v, id].slice(-600), n: z.n + 1, ok: z.ok + (bom ? 1 : 0) }
     if (conta && X.modo !== 'cegas') { const r = z.r || inicial(), K = z.n < 20 ? 48 : z.n < 80 ? 26 : 16, e = 1 / (1 + 10 ** ((q.r - r) / 400)), r2 = Math.max(400, Math.round(r + K * (X.tema ? .5 : 1) * ((bom ? 1 : pt * .5) - e))); X.d = r2 - Math.round(r); o.r = r2; o.h = [...z.h, r2].slice(-60) }
     if (X.tema) { const t = z.t?.[X.tema] || [0, 0]; o.t = { ...z.t, [X.tema]: [t[0] + (bom ? 1 : 0), t[1] + 1] } }

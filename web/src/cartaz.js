@@ -1,6 +1,7 @@
 // Cartões em imagem para as redes: vitória, conquista, semana e desafio. Desenhados no aparelho, em canvas.
 import { foto } from './duelista.js'
 import { boneco as mestre } from './elenco.js'
+import { casas } from './cenario.js'
 
 const INK = '#171B3D', carrega = svg => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Não consegui montar a imagem.')); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) })
 export const TAM = { story: [1080, 1920], post: [1080, 1350] }
@@ -61,7 +62,7 @@ export async function pinta(tipo, o, formato) {
     const folha = document.querySelector('svg:has(#wk)'), casa = (c, r) => o.flip ? [7 - c, r] : [c, 7 - r]
     for (const p of new Set(F.join('').replace(/\./g, ''))) { const id = (p < 'a' ? 'w' : 'b') + p.toLowerCase(), n = folha.querySelector('#' + id); img[p] = await carrega(`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 40 40">${n.outerHTML}</svg>`) }
     placa(X - 16, y - 16, T + 32, T + 32, 34, INK)
-    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const [a, b] = casa(c, r), nome = 'abcdefgh'[c] + (r + 1); g.fillStyle = (c + r) % 2 ? '#E6EAF8' : '#8390C9'; g.fillRect(X + a * q, y + b * q, q + .5, q + .5); if (o.last?.includes(nome)) { g.fillStyle = 'rgb(255 196 69 / .55)'; g.fillRect(X + a * q, y + b * q, q + .5, q + .5) } const p = F[7 - r][c]; if (p !== '.') g.drawImage(img[p], X + a * q, y + b * q, q, q) }
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const [a, b] = casa(c, r), nome = 'abcdefgh'[c] + (r + 1); g.fillStyle = casas()[(c + r) % 2 ? 0 : 1]; g.fillRect(X + a * q, y + b * q, q + .5, q + .5); if (o.last?.includes(nome)) { g.fillStyle = 'rgb(255 196 69 / .55)'; g.fillRect(X + a * q, y + b * q, q + .5, q + .5) } const p = F[7 - r][c]; if (p !== '.') g.drawImage(img[p], X + a * q, y + b * q, q, q) }
     if (o.pe) texto(o.pe, y + T + 30, 42, 600, 'Figtree', W - 120, 1)
   }
   // Assinatura: igual em todos, para a pessoa reconhecer de longe.

@@ -19,19 +19,19 @@ function boca([x, y, w, c], h, clara) {
   if (h === 'dorme') return `<g class="b-boca">${O(x, y + 3, 4.5, 5.5, clara || c)}</g>`
   return T(h === 'triste' ? `M${x - w * .8} ${y + 6}Q${x} ${y - 5} ${x + w * .8} ${y + 6}` : h === 'pensa' ? `M${x - w * .4} ${y + 3}L${x + w * .7} ${y}` : `M${x - w} ${y}Q${x} ${y + w * .8} ${x + w} ${y}`, clara || c)
 }
-const FICHA = ['#FF7A5C', '#8FA4FF', '#FFC445', '#5FD08F', '#58C9DE'], G = [-3, 3, -4, 2, -2], X = [0, 4, -3, 3, -2]
-/** A pilha da Capi: uma ficha por dia de sequência. */
-const pilha = n => Array.from({ length: Math.min(n, 9) }, (_, i) => `<g class="b-ficha" style="--i:${i}"><rect x="${82 + X[i % 5]}" y="${38 - i * 13}" width="76" height="12" rx="4" fill="${FICHA[i % 5]}" stroke="none" transform="rotate(${G[i % 5]} 120 ${50 - i * 13})"/></g>`).join('')
+/** O que a Capi leva na cabeça: um peão com o treino em dia, a coroa a partir de 7 dias seguidos. */
+const pilha = n => n < 1 ? '' : `<g class="b-ficha" style="--i:1">${n < 7 ? '<path d="M120-4a15 15 0 0 1 10 26h5v8h-7q2 11 10 17h-36q8-6 10-17h-7v-8h5a15 15 0 0 1 10-26z" fill="#FFF3DC" stroke="#171B3D" stroke-width="4"/><path d="M98 47h44v9H98z" fill="#E9CFA0" stroke="#171B3D" stroke-width="4"/>' : '<path d="M88 52l-7-36 20 15 19-27 19 27 20-15-7 36z" fill="#FFC445" stroke="#171B3D" stroke-width="4"/><circle cx="120" cy="38" r="5" fill="#FF7A5C" stroke="none"/><circle cx="81" cy="14" r="5" fill="#FFC445" stroke="#171B3D" stroke-width="3"/><circle cx="120" cy="2" r="5" fill="#FFC445" stroke="#171B3D" stroke-width="3"/><circle cx="159" cy="14" r="5" fill="#FFC445" stroke="#171B3D" stroke-width="3"/>'}</g>`
 
-/** Desenha um personagem. o: { h: humor, n: fichas da Capi, cab: só a cabeça, cls, nome } */
+const PECA = (q, x, y) => `<g class="pecaM"><use href="#${q}" width="40" height="40" transform="translate(${x - 38} ${y - 66}) scale(1.9)"/></g>`
+/** Desenha um personagem. o: { h: humor, n: dias seguidos da Capi, cab: só a cabeça, peca: peça de xadrez na mão, cls, nome } */
 export function boneco(id, o = {}) {
   const p = P[id] || P.capi, h = o.h || 'ok', [cx, cy] = p.cab || [120, 152], cab = `class="b-cab" style="transform-origin:${cx}px ${cy}px"`
-  let bracos = '', frente = ''
+  let bracos = '', frente = o.peca && !p.bc ? `<g class="pecaM"><use href="#${o.peca}" width="40" height="40" transform="translate(178 182) scale(2.3)"/></g>` : ''
   if (p.bc && !o.cab) {
     const [l, r, c, mao, y = 176] = p.bc, w = p.ac ? 20 : 22, M = (x, y) => p.ac ? '' : O(x, y, 13, 13, mao)
     const baixo = T(`M${l} ${y}Q${l - 20} ${y + 22} ${l - 13} ${y + 48}`, c, w) + M(l - 13, y + 50), alto = T(`M${l} ${y}Q${l - 34} ${y - 6} ${l - 36} ${y - 44}`, c, w) + M(l - 36, y - 46), queixo = T(`M${l} ${y + 10}Q${l - 30} ${y + 34} ${l + 24} ${y + 8}`, c, w) + M(l + 28, y + 6)
     const esq = `<g class="b-esq" style="transform-origin:${l}px ${y}px">${h === 'feliz' ? alto : h === 'pensa' ? queixo : baixo}</g>`
-    const dir = `<g class="b-dir" style="transform-origin:${r}px ${y}px">${p.pr ? T(`M${r} ${y}Q${r + 20} ${y + 30} 199 ${y + 8}`, c, w) + `<g class="b-obj">${p.pr}</g>` + O(199, y + 6, 13, 13, mao) : h === 'feliz' ? T(`M${r} ${y}Q${r + 34} ${y - 6} ${r + 36} ${y - 44}`, c, w) : T(`M${r} ${y}Q${r + 20} ${y + 22} ${r + 13} ${y + 48}`, c, w)}</g>`
+    const dir = `<g class="b-dir" style="transform-origin:${r}px ${y}px">${o.peca || p.pr ? T(`M${r} ${y}Q${r + 20} ${y + 30} 199 ${y + 8}`, c, w) + `<g class="b-obj">${o.peca ? PECA(o.peca, 199, y) : p.pr}</g>` + O(199, y + 6, 13, 13, mao) : h === 'feliz' ? T(`M${r} ${y}Q${r + 34} ${y - 6} ${r + 36} ${y - 44}`, c, w) : T(`M${r} ${y}Q${r + 20} ${y + 22} ${r + 13} ${y + 48}`, c, w)}</g>`
     if (h === 'pensa') { bracos = dir; frente = esq } else bracos = esq + dir
   }
   const e = p.o, um = e.length < 2, rosto = p.ros + `<g class="b-olhos" style="transform-origin:${cx}px ${e[0][1]}px">${e.map((q, i) => olho(q, p.er, h, p.ek, p.pele, um || i ? 1 : -1)).join('')}</g>`
@@ -56,7 +56,7 @@ export const QUEM = {
   dora: ['Dora', 'Robô de força 1800', 'Vive de jaleco. Joga xadrez como quem mistura reagentes: às vezes explode.'],
   nina: ['Nina', 'Robô de força 1400', 'Conhece as aberturas do mundo inteiro e sabe de onde veio cada nome.'],
   gil: ['Gil', 'Robô de força 1200', 'Sacrifica sem vergonha até dar certo. Diz que é assim que se aprende.'],
-  capi: ['Capi', 'Capivara, a mascote', 'O maior roedor do mundo. Equilibra uma ficha para cada dia seguido de treino.'],
+  capi: ['Capi', 'Capivara, a mascote', 'O maior roedor do mundo. Leva um peão na cabeça quando o treino está em dia, e uma coroa a partir de 7 dias seguidos.'],
   tuca: ['Tuca', 'Tucano-toco', 'O bico é enorme, mas leve, e ajuda a ave a perder calor.'],
   bola: ['Bola', 'Tatu-bola', 'Fecha-se em uma bola quando se sente ameaçado. É do Brasil e está em risco de extinção.'],
   pinta: ['Pinta', 'Onça-pintada', 'O maior felino das Américas. Fica no topo da cadeia alimentar.'],

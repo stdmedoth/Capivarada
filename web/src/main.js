@@ -1,3 +1,4 @@
+import { aparencia, vesteTabuleiro } from './cenario.js'
 import { quadro, montaQuadro, temQuadro, tocaCasas } from './quadro.js'
 import './style.css'
 import { N, db, cfg, load, put, del, setCfg, cardsOf, myDecks, newDeck, dropDeck, uid, exportAll, importBackup } from './store.js'
@@ -50,6 +51,7 @@ const pl = (n, a, b) => `${n} ${n === 1 ? a : b}`
 const deckName = d => esc(d.name.split('::').join(' › '))
 const ic = (p, s = 24) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`
 const I = {
+  tinta: '<path d="M12 3a9 9 0 100 18c1.500 0 2-1 1.600-2.200-.5-1.400.3-2.800 1.900-2.800H18a3 3 0 003-3c0-5.500-4-10-9-10z"/><circle cx="8" cy="10" r="1.200"/><circle cx="12.500" cy="7.500" r="1.200"/><circle cx="16.500" cy="11" r="1.200"/>',
   casa: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>', peao: '<circle cx="12" cy="7" r="3.500"/><path d="M9 11h6M10 11c0 4-1 6-3.500 8.500h11C15 17 14 15 14 11M6 20.500h12"/>', cadeado: '<path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 017 0v3"/>',
   decks: '<path d="M5 9V6h14v3M4 9h16v10H4z"/>', make: '<path d="M12 3l2 6.5L20 12l-6 2.5L12 21l-2-6.5L4 12l6-2.5z"/>',
   path: '<circle cx="6" cy="5" r="2.2"/><circle cx="18" cy="12" r="2.2"/><circle cx="6" cy="19" r="2.2"/><path d="M8.2 5H14a4 4 0 014 4.8M15.8 12H10a4 4 0 00-4 4.8"/>', board: '<path d="M4 4h16v16H4zM4 12h16M12 4v16"/>',
@@ -91,7 +93,7 @@ function draw(reset) {
   const cor = flood || U.bg(dark()); if (reset && corAntes && corAntes !== cor) onda(corAntes, cor); corAntes = cor
   const barra = !reset || fx === 'deal' ? app.querySelector('.bar .prog i')?.style.width : ''
   document.documentElement.style.setProperty('--flood', flood || 'var(--bg)')
-  U.look(dark(), flood)
+  U.look(dark(), flood); if (U.tabV !== cfg.tabu) { U.tabV = cfg.tabu; vesteTabuleiro() }
   app.className = v.s === 'lista' ? 'v-lesson v-lista' : 'v-' + v.s; app.dataset.fx = calm() ? '' : fx; fx = ''
   app.innerHTML = V[v.s](v) + (['home', 'learn', 'jogar', 'puzzles', 'social', 'stats'].includes(v.s) ? nav(v.s) : '')
   if (reset) scrollTo(0, 0)
@@ -301,7 +303,7 @@ V.stats = () => {
   for (let i = 0; i < W * 7; i++) { const t = S.dayAdd(start, i), n = s.days[t] || 0; cells += t > s.t0 ? '<i class="off"></i>' : `<i data-l="${n ? Math.min(4, Math.ceil(n / hot * 4)) : 0}" title="${new Date(t).toLocaleDateString('pt-BR')}: ${n}"></i>` }
   const total = Object.values(s.kinds).reduce((a, b) => a + b, 0), KN = { guardado: 'Guardados para as próximas lições', novo: 'Novos', aprendendo: 'Aprendendo', jovem: 'Recentes', maduro: 'Firmes, 3 semanas ou mais' }
   const q = P.sequencia(), se = P.janela(7), me = P.janela(30), max14 = P.ultimos(14)
-  return `${U.vocePe('stats')}<header class="hero sm"><h1>${q.now ? pl(q.now, 'dia seguido', 'dias seguidos') : 'Comece a sequência hoje'}</h1><p class="sub">${q.hoje ? '' : q.now ? 'Falta estudar hoje para continuar. ' : ''}${q.prot ? `Você tem ${pl(q.prot, 'protetor, que salva', 'protetores, e cada um salva')} um dia sem estudo.` : 'A cada 7 dias seguidos você ganha um protetor, que salva um dia sem estudo.'}</p></header><main class="form">${U.nivelBox()}${U.estatXadrez()}
+  return `${U.vocePe('stats')}<header class="hero sm comduo"><div><h1>${q.now ? pl(q.now, 'dia seguido', 'dias seguidos') : 'Comece a sequência hoje'}</h1><p class="sub">${q.hoje ? '' : q.now ? 'Falta estudar hoje para continuar. ' : ''}${q.prot ? `Você tem ${pl(q.prot, 'protetor, que salva', 'protetores, e cada um salva')} um dia sem estudo.` : 'A cada 7 dias seguidos você ganha um protetor, que salva um dia sem estudo.'}</p></div><button class="dq" data-a="duMexe" data-cena="parado" aria-label="Seu duelista"></button></header><main class="form">${U.nivelBox()}${U.estatXadrez()}
   <section class="block"><h2>Pontos</h2>${U.colunas(max14.map(x => x[1]), 'Pontos por dia nas últimas duas semanas')}<div class="recs"><div><b>${P.doDia().xp.toLocaleString('pt-BR')}</b><small>hoje</small></div><div><b>${se.xp.toLocaleString('pt-BR')}</b><small>em 7 dias</small></div><div><b>${me.xp.toLocaleString('pt-BR')}</b><small>em 30 dias</small></div></div><p class="tip">Tempo de estudo: ${pl(se.min, 'minuto', 'minutos')} em 7 dias e ${pl(me.min, 'minuto', 'minutos')} em 30.</p>${se.xp ? '<button class="soft" data-a="chSemana">Compartilhar minha semana</button>' : ''}</section>${U.recBox()}
   <details class="block"><summary>Como ganhar pontos</summary><div class="body"><table><tr><td>Revisão no dia certo</td><td>10, ou 3 se errar</td></tr><tr><td>Questão de lição ou lista</td><td>5, ou 1 se errar</td></tr><tr><td>Treino livre</td><td>2 por acerto, até 100 respostas por dia</td></tr><tr><td>5, 10, 20… acertos seguidos</td><td>5, 10 e depois 15</td></tr><tr><td>Lição concluída</td><td>50</td></tr><tr><td>Prova de unidade</td><td>150</td></tr><tr><td>Medalha em lista</td><td>100, mais 50 se for ouro</td></tr><tr><td>Medalha renovada</td><td>80</td></tr><tr><td>Meta diária</td><td>50</td></tr><tr><td>Cada missão do dia</td><td>30</td></tr><tr><td>Sequência</td><td>5 por dia seguido, até 50</td></tr></table></div></details>
   ${s.today || s.retention != null ? `<p class="tip">${s.today ? pl(s.today, 'cartão revisado', 'cartões revisados') + ' hoje.' : ''} ${s.retention != null ? `Você lembrou ${Math.round(s.retention * 100)}% das revisões dos últimos 30 dias.` : ''}</p>` : ''}
@@ -458,7 +460,7 @@ const areaDe = id => { const d = db.decks.get(id); return d ? areaOf(d) : 'Outro
 U.areaDe = areaDe
 /** Pontos que sobem na tela, e os bônus em um aviso curto. */
 P.aviso.fn = (p, L) => { U.conquistas?.(); if (L.length) setTimeout(() => som(L.some(x => /dias seguidos/.test(x[0])) ? 'sequencia' : 'bonus', 0, som.fim > Date.now() - 300 ? 1.7 : .45)); const t = p ? `+${p}` : '', b = L.map(([n, v]) => `${n}: +${v}`); if (!t && !b.length) return; const el = document.createElement('div'); el.className = 'ganho' + (b.length ? ' bonus' : ''); el.setAttribute('role', 'status'); el.innerHTML = `${t ? `<b>${t}</b>` : ''}${b.map(x => `<span>${esc(x)}</span>`).join('')}`; document.querySelectorAll('.ganho').forEach(x => x.remove()); document.body.append(el); setTimeout(() => el.remove(), b.length ? 2600 : 900) }
-me(U); voz(U); aula(U); org(U); lembrar(U); planos(U); courses(U); partidas(U); aberturas(U); jogar(U); online(U); puzzles(U); hoje(U); cloud(U); social(U); treino(U); desafio(U); comeco(U); conquistas(U); moedas(U); loja(U); conta(U); admin(U); chamar(U); cerimonia(U)
+aparencia(U); me(U); voz(U); aula(U); org(U); lembrar(U); planos(U); courses(U); partidas(U); aberturas(U); jogar(U); online(U); puzzles(U); hoje(U); cloud(U); social(U); treino(U); desafio(U); comeco(U); conquistas(U); moedas(U); loja(U); conta(U); admin(U); chamar(U); cerimonia(U)
 const abrir = () => {
 if (!cfg.seeded) {
   SEED.forEach((s, i) => { put('decks', { id: 's:' + s.key, name: s.name, color: s.color, createdAt: Date.now() + i, area: s.area, sub: s.sub, seed: true, off: true }); addCards(seedCards(s, 's:' + s.key)) })

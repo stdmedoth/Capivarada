@@ -1012,6 +1012,7 @@ create table if not exists public.partidas (
   criado   timestamptz not null default now(),
   check (w <> b)
 );
+alter table public.partidas add column if not exists reac jsonb not null default '{}';  -- última reação de cada lado: {"w": [qual, contagem]}
 create index if not exists partidas_espera on public.partidas (base, mais, criado) where estado = 'espera' and codigo is null;
 create index if not exists partidas_w on public.partidas (w, criado desc);
 create index if not exists partidas_b on public.partidas (b, criado desc);
@@ -1026,7 +1027,7 @@ revoke all on public.forcas from anon, authenticated;
 create or replace function interno.partida_json(p public.partidas) returns jsonb
 language sql stable security definer set search_path = '' as $$
   select jsonb_build_object('id', p.id, 'eu', case when p.w = auth.uid() then 'w' else 'b' end, 'lances', p.lances, 'n', p.n, 'base', p.base, 'mais', p.mais, 'estado', p.estado, 'res', p.res, 'motivo', p.motivo,
-    'empate', p.empate, 'quer', p.quer, 'proxima', p.proxima, 'codigo', p.codigo, 'd', case when p.w = auth.uid() then p.w_d else p.b_d end,
+    'empate', p.empate, 'reac', p.reac, 'quer', p.quer, 'proxima', p.proxima, 'codigo', p.codigo, 'd', case when p.w = auth.uid() then p.w_d else p.b_d end,
     'w_ms', case when p.estado = 'jogo' and p.base > 0 and p.n > 1 and p.n % 2 = 0 then p.w_ms - (extract(epoch from now() - p.desde) * 1000)::int else p.w_ms end,
     'b_ms', case when p.estado = 'jogo' and p.base > 0 and p.n > 1 and p.n % 2 = 1 then p.b_ms - (extract(epoch from now() - p.desde) * 1000)::int else p.b_ms end,
     'ausente', p.estado = 'jogo' and case when p.w = auth.uid() then p.b_vista else p.w_vista end < now() - interval '20 seconds',
@@ -1131,6 +1132,7 @@ begin
   elsif o = 'desistir' and p.estado = 'jogo' then perform interno.partida_fecha(qual, outro, 'abandono');
   elsif o = 'empate' and p.estado = 'jogo' then if p.empate = outro then perform interno.partida_fecha(qual, '=', 'acordo'); else update public.partidas set empate = eu1 where id = qual; end if;
   elsif o = 'recusar' and p.empate = outro then update public.partidas set empate = null where id = qual;
+  elsif o ~ '^r[0-7]$' and p.estado <> 'espera' then update public.partidas set reac = reac || jsonb_build_object(eu1, jsonb_build_array(substr(o, 2)::int, coalesce((reac -> eu1 ->> 1)::int, 0) + 1)) where id = qual;
   elsif o = 'revanche' and p.estado = 'fim' and p.proxima is null then
     if p.quer = outro then
       insert into public.partidas (w, b, base, mais, w_ms, b_ms, w_r, b_r, codigo, estado, desde) values (p.b, p.w, p.base, p.mais, p.base * 1000, p.base * 1000, (select r from public.forcas where id = p.b), (select r from public.forcas where id = p.w), case when p.codigo is not null then substr(replace(gen_random_uuid()::text, '-', ''), 1, 6) end, 'jogo', now()) returning id into nova;

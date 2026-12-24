@@ -1,4 +1,5 @@
 // Meu duelista: montar o personagem, comprar peças com moedas e escolher os movimentos.
+import { fundo } from './cenario.js'
 import { cfg, setCfg } from './store.js'
 import { esc } from './render.js'
 import * as Dq from './duelista.js'
@@ -42,7 +43,7 @@ export function loja(U) {
       acess: () => pecas('acess', Dq.ACESSORIOS, x, i => Dq.desenha({ ...x, acess: i }, { busto: true })) + (x.acess === 'nada' ? '' : bloco('Cor', cor('corAc', Dq.CORES_ROUPA, x))),
       mov: () => bloco('Entrada no duelo', nomes('ent', Dq.ENTRADAS, x)) + bloco('Quando você ganha', nomes('vit', Dq.VITORIAS, x)) + bloco('Quando você perde', nomes('der', Dq.DERROTAS, x)) + bloco('Reações, para usar no início e no fim do duelo', nomes('rea', LISTA.rea, {})),
     }[aba]()
-    return `<div class="bar">${btnIc('back', 'back', 'Voltar')}<h2>Meu duelista</h2>${U.cofreTag()}</div><div class="vestiario"><div class="dq" id="ljD"></div></div><div class="scroll">${U.seg('ljAba', ABAS, aba)}</div><main class="form">${corpo}</main>${falta ? `<div class="dock flat"><button class="cta wide" data-a="ljCompra" ${P.moedas() < PRECO[falta[0]][falta[1]] ? 'disabled' : ''}>${P.moedas() < PRECO[falta[0]][falta[1]] ? `Faltam ${PRECO[falta[0]][falta[1]] - P.moedas()} moedas para ${esc(LISTA[falta[0]][falta[1]])}` : `Comprar ${esc(LISTA[falta[0]][falta[1]])} por ${PRECO[falta[0]][falta[1]]}`}</button></div>` : ''}`
+    return `<div class="bar">${btnIc('back', 'back', 'Voltar')}<h2>Meu duelista</h2>${U.cofreTag()}</div><div class="vestiario">${fundo()}<div class="dq" id="ljD"></div></div><div class="scroll">${U.seg('ljAba', ABAS, aba)}</div><main class="form">${corpo}</main>${falta ? `<div class="dock flat"><button class="cta wide" data-a="ljCompra" ${P.moedas() < PRECO[falta[0]][falta[1]] ? 'disabled' : ''}>${P.moedas() < PRECO[falta[0]][falta[1]] ? `Faltam ${PRECO[falta[0]][falta[1]] - P.moedas()} moedas para ${esc(LISTA[falta[0]][falta[1]])}` : `Comprar ${esc(LISTA[falta[0]][falta[1]])} por ${PRECO[falta[0]][falta[1]]}`}</button></div>` : ''}`
   }
   after.loja = v => { const s = document.querySelector('#ljD'); if (!v.D) { v.D = new Dq.Duelista(document.createElement('div'), v.x); v.D.toca('parado') } D = v.D; s.append(D.el); document.querySelector('.v-loja .seg [aria-pressed=true]')?.scrollIntoView({ inline: 'center', block: 'nearest' }); if (!D.an.length) D.toca(D.base || 'parado', true) }
   const toca = (k, i) => { if (k === 'rea') { D.toca('parado', true); D.reage(i); return balao(D.el.closest('.vestiario'), i) } D.toca({ ent: 'entrada', vit: 'vitoria', der: 'derrota' }[k]) }
@@ -51,7 +52,13 @@ export function loja(U) {
   const guarda = x => { setCfg({ duelista: Dq.paraCodigo(x) }); clearTimeout(guarda.t); guarda.t = setTimeout(U.sobeBoneco, 1500) }
   /** Volta às peças que a pessoa tem, mantendo o resto do que ela escolheu. */
   const soMinhas = x => { const m = meuVisual(), o = { ...x }; for (const k of ['roupa', 'acess', 'ent', 'vit', 'der']) if (!tenho(k, o[k])) o[k] = m[k]; return o }
+  /** Montagem rápida, só com o que é de graça, para a primeira abertura. */
+  const linha = (k, O, x, f) => `<div class="escV">${Object.entries(O).filter(([i]) => tenho(k, i)).map(([i, t]) => `<button data-a="duRapido" data-v="${k}|${i}" aria-pressed="${x[k] === i}"><i class="miniD">${f(i)}</i><small>${esc(t)}</small></button>`).join('')}</div>`, cores = (k, L, x) => cor(k, L, x).replaceAll('data-a="ljPoe"', 'data-a="duRapido"')
+  U.escolhas.duelista = () => { const x = meuVisual(); return `<button class="soft wide" data-a="duSorteia">Sortear um visual</button>${bloco('Cabelo', linha('cab', Dq.CABELOS, x, i => Dq.desenha({ ...x, cab: i, acess: 'nada' }, { busto: true })))}${bloco('Cor do cabelo', cores('corCab', Dq.CORES_CABELO, x))}${bloco('Pele', cores('pele', Dq.PELES, x))}${bloco('Roupa', linha('roupa', Dq.ROUPAS, x, i => corte(Dq.desenha({ ...x, roupa: i, acess: 'nada', cab: 'careca' }), '56 157 148 155')))}${bloco('Cor da roupa', cores('corRoupa', Dq.CORES_ROUPA, x))}<p class="tip">No perfil há mais: rosto, acessórios e movimentos.</p>` }
+  const refaz = () => { U.duVeste(); const e = document.querySelector('#visE'); if (!e) return; const r = [...e.querySelectorAll('.escV')].map(q => q.scrollLeft); e.innerHTML = U.escolhas.duelista(); e.querySelectorAll('.escV').forEach((q, i) => { q.scrollLeft = r[i] || 0 }) }
   Object.assign(A, {
+    duRapido: s => { const [k, i] = s.split('|'); guarda({ ...meuVisual(), [k]: /^\d+$/.test(i) ? +i : i }); refaz() },
+    duSorteia: () => { guarda({ ...Dq.deNome('s' + Math.random()), ent: meuVisual().ent, vit: meuVisual().vit, der: meuVisual().der }); refaz(); som('cutuca', 7) },
     loja: () => go('loja'), ljAba: a => { const v = top(); v.aba = a; draw(true) },
     ljPoe: s => {
       const v = top(), [k, i] = s.split('|'), n = /^\d+$/.test(i) ? +i : i, pago = !tenho(k, n); v.quer = pago ? [k, n] : v.quer && v.quer[0] !== k ? v.quer : null

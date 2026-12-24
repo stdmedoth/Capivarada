@@ -264,6 +264,7 @@ const P = {
   nuca2: pose({ r: [0, 1, 0, 1, 1], t: -2, h: [6, 1], E: [9, -10], D: [-131, -84], pE: [7, 0], pD: [-7, 0] }),
   acenaA: pose({ r: [0, 0, 0, 1, 1], t: -2, h: [-6, 0], E: [14, -12], D: [-128, -26], pE: [6, 0], pD: [-6, 0] }),
   acenaB: pose({ r: [0, 1, 0, 1, 1], t: -1, h: [-3, 1], E: [15, -13], D: [-128, 24], pE: [6, 0], pD: [-6, 0] }),
+  mostra: pose({ r: [0, -2, 0, .99, 1.02], t: -2, h: [-4, -1], E: [40, -96], D: [-84, -70], pE: [12, 0], pD: [-12, 0] }), mostra2: pose({ r: [0, 2, 0, 1.01, .985], t: -1, h: [-2, 1], E: [38, -94], D: [-80, -74], pE: [12, 0], pD: [-12, 0] }),
   olha: pose({ t: 3, h: [-7, 0], E: [8, -8], D: [-8, 8] }),
   ombros: pose({ r: [0, -4, 0, .99, 1.01], t: 0, h: [12, 3], E: [34, 78], D: [-34, -78], pE: [8, 0], pD: [-8, 0] }),
   ombros2: pose({ r: [0, 0, 0, 1.01, .99], t: 0, h: [9, 1], E: [30, 84], D: [-30, -84], pE: [8, 0], pD: [-8, 0] }),
@@ -318,6 +319,11 @@ class Duelista {
   veste(vis) { this.vis = limpo({ ...this.vis, ...vis }); const c = this.cena; this.solta(); this.el.innerHTML = desenha(this.vis, this.o); this.svg = this.el.firstElementChild; this.p = {}; this.svg.querySelectorAll('[data-p]').forEach(e => { this.p[e.dataset.p] = e }); if (this.med) this.medalha(this.med); this.toca(c || 'parado', true) }
   /** Pendura uma medalha, que passa a acompanhar o corpo. */
   medalha(svg) { this.med = svg; this.p.medalha.innerHTML = pendura(svg); this.p.medalha.style.opacity = 1 }
+  /** Ergue uma peça de xadrez, emendando no fim da entrada. qual: 'wn', 'bq'… */
+  ergue(qual) {
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('transform', 'translate(166 254) rotate(154)'); g.innerHTML = `<g class="pecaM"><use href="#${qual}" width="40" height="40" transform="translate(-38 -72) scale(1.9)"/></g>`; this.p.aD.append(g)
+    return this.roda({ inicio: { giro: 'curva1', raio: 'cruza' }[this.vis.ent] || 'guarda', rosto: 'foco', antes: [[300, 'mostra', MOLA, 'forca'], [420, 'mostra', IO, 'sorriso']], laco: [[520, 'mostra2', IO], [520, 'mostra', IO]] }, 'mostra')
+  }
   solta() { clearInterval(this.pisca); (this.t || []).forEach(clearTimeout); (this.an || []).forEach(a => a.cancel()); this.t = []; this.an = [] }
   rosto(k) { this.svg.querySelectorAll('[data-f]').forEach(e => { e.style.display = e.dataset.f === k ? '' : 'none' }) }
   /** Toca uma cena. direto: pula para o trecho que se repete. */

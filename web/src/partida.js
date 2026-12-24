@@ -13,7 +13,7 @@ export class Partida {
     Object.assign(this, { root, relogio: null, fen: START, lances: [], ...o }); this.c = new Chess(this.fen); this.H = []; this.v = null
     const lado = this.flip = this.eu === 'b'; this.acabou = null; this.t = this.relogio ? { w: this.relogio[0], b: this.relogio[0] } : null; this.anda = 0
     const faixa = q => `<div class="faixa" data-lado="${q}"><span class="rostinho">${this.caras?.[q] || ''}</span><span class="qm"><b>${esc(this.nomes[q])}</b><small></small></span>${this.t ? '<time></time>' : ''}</div>`
-    root.innerHTML = `${faixa(lado ? 'w' : 'b')}<div class="mesaP"><div class="pb0"></div><div class="fimP" hidden></div></div>${faixa(lado ? 'b' : 'w')}<p class="moves lnc" data-lnc></p><div class="acoesP"></div>`
+    root.innerHTML = `${faixa(lado ? 'w' : 'b')}<div class="mesaP"><div class="pb0"></div><div class="fimP" hidden></div></div>${faixa(lado ? 'b' : 'w')}<p class="moves lnc" data-lnc></p><div class="palcoM"></div><div class="acoesP"></div>`
     this.$ = s => root.querySelector(s)
     this.b = new Board(this.$('.pb0'), { fen: this.fen, flip: lado, active: false, blind: !!o.cegas, onMove: m => this.jogo(m) })
     root.addEventListener('click', e => { const x = e.target.closest('[data-j]'); if (x) this.ir(+x.dataset.j); const y = e.target.closest('[data-pa]'); if (y) this[y.dataset.pa]?.(y.dataset.v) })
@@ -34,7 +34,7 @@ export class Partida {
     const ini = {}, tem = { w: {}, b: {} }; for (const p of this.c.board().flat()) if (p) tem[p.color][p.type] = (tem[p.color][p.type] || 0) + 1
     const S = { w: '', b: '' }, val = { w: 0, b: 0 }; for (const t of 'qrbnp') { const n = { w: tem.w[t] || 0, b: tem.b[t] || 0 }; val.w += n.w * V[t]; val.b += n.b * V[t]; const d = n.w - n.b; if (d) S[d > 0 ? 'w' : 'b'] += `<svg viewBox="0 0 40 40"><use href="#${d > 0 ? 'b' : 'w'}${t}"/></svg>`.repeat(Math.abs(d)) }
     for (const q of 'wb') { const e = this.root.querySelector(`[data-lado=${q}]`), d = val[q] - val[q === 'w' ? 'b' : 'w']; e.querySelector('small').innerHTML = S[q] + (d > 0 ? `<i>+${d}</i>` : ''); e.classList.toggle('vez', !this.acabou && this.vez === q) }
-    const at = this.v ?? this.H.length; this.$('[data-lnc]').innerHTML = this.H.map((m, i) => `${i % 2 ? '' : `<span>${i / 2 + 1}.</span>`}<button data-j="${i + 1}" class="${i + 1 === at ? 'on' : ''}">${m.san}</button>`).join(' ') || '&nbsp;'; const L = this.$('[data-lnc]'); L.scrollTop = L.scrollHeight
+    const at = this.v ?? this.H.length; this.$('[data-lnc]').innerHTML = this.H.map((m, i) => `${i % 2 ? '' : `<span>${i / 2 + 1}.</span>`}<button data-j="${i + 1}" class="${i + 1 === at ? 'on' : ''}">${m.san}</button>`).join(' ') || '&nbsp;'; const L = this.$('[data-lnc]'); L.scrollTop = L.scrollHeight; L.scrollLeft = this.v == null ? L.scrollWidth : Math.max(0, (L.querySelector('.on')?.offsetLeft || 0) - L.clientWidth / 2)
     this.b.active = this.minha && this.v == null; this.$('.acoesP').innerHTML = this.acabou ? '' : this.botoes?.(this) || ''; void ini; if (this.t) this.bate()
   }
   /** Mostra a posição depois de n lances, sem mexer na partida. */
@@ -51,6 +51,6 @@ export class Partida {
   /** Resultado por cima do tabuleiro. */
   cartela(html) { const e = this.$('.fimP'); e.innerHTML = html; e.hidden = false }
   fechaCartela() { this.$('.fimP').hidden = true }
-  para() { clearInterval(this.tic); this.morta = true }
+  para() { clearInterval(this.tic); this.palco?.para(); this.morta = true }
   get texto() { return lineText(this.fen, this.san) }
 }

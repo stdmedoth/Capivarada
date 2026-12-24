@@ -1,0 +1,155 @@
+// O que cada robô diz durante a partida. Falas curtas, no jeito de cada um, e sem entregar o que você deve jogar.
+// {p} peça sem artigo · {o} "o cavalo" · {m} "meu cavalo" · {s} "seu cavalo" · {a} nome da abertura · {n} seu nome
+// prosa: chance de comentar um lance comum. O que importa (começo, dama perdida, fim) sempre sai.
+export const PROSA = { capi: .5, mico: .85, tuca: .6, bola: .4, gil: .8, nina: .6, raul: .35, dora: .7, caio: .5, pinta: .4, max: .4 }
+export const FALAS = {
+  capi: {
+    oi: ['Oi, {n}! Trouxe um lanchinho. Pode começar.', 'Bora? Sem pressa, a água tá boa.', 'Eu ainda estou aprendendo, tá?'],
+    abre: ['Isso tem nome? {a}? Que chique.', '{a}… Eu só ia andando.'],
+    toma: ['Achei {o} no caminho. Era seu?', 'Nham. Quer dizer, com licença.', 'Peguei! Foi sem querer.'],
+    perde: ['Ih, {m}… Eu gostava dele… dela… enfim.', 'Tudo bem, tenho outras.', 'Eu ia usar isso depois.'],
+    dama: ['A dama foi nadar?', 'Minha dama! Bom… calma. Respira.'],
+    xeque: ['Xeque! Acho. É xeque, né?', 'Olha, xeque!'], levou: ['Opa, meu rei vai mudar de margem.', 'Xeque? Deixa eu sair daqui devagar.'],
+    falha: ['Isso foi uma capivarada das minhas?', 'Eu também faço dessas. Toda hora.'], bem: ['Uau, esse eu não vi.', 'Bonito! Vou copiar.'],
+    ganha: ['Será que eu estou ganhando? Que sensação boa.'], sofre: ['Tá difícil, mas a companhia é boa.', 'Vou comer uma graminha e já penso.'],
+    roque: ['Meu rei foi pra sombra.'], espera: ['Pode pensar. Eu fico boiando aqui.'], toque: ['Hehe, faz cócegas.', 'Oi! Tô aqui.'],
+    ri: ['Hihihi.', 'Do que a gente tá rindo?'], vem: ['Eu vou, mas devagarinho.'], elogio: ['Ahh, obrigada!'], dica: ['Pode pedir ajuda, eu também peço.'], volta: ['Volta sim, eu nem tinha olhado.'],
+    venceu: ['Ganhei? GANHEI! Vou contar pra família.', 'Foi sorte. Quer um lanchinho?'], perdeu: ['Você joga bem! De novo?', 'Foi divertido. Amanhã eu melhoro.'], empate: ['Empate! Todo mundo na água.'],
+  },
+  mico: {
+    oi: ['Vai vai vai! Joga logo!', 'Opa! Hoje eu dou uns dez xeques!', 'Cheguei pulando! Bora, {n}!'],
+    abre: ['{a}! Tem xeque nisso?', '{a}, legal! Agora ATAQUE!'],
+    toma: ['Peguei {o}! Peguei! Peguei!', 'Meu! Agora é meu!', 'Uhul! {o} na sacola!'],
+    perde: ['Ei! Devolve {m}!', 'Nããão! Eu ia pular com isso!', 'Isso não vale! Ah, vale? Tá.'],
+    dama: ['A DAMA NÃO!', 'Quem precisa de dama? Eu! Eu preciso!'],
+    xeque: ['XEQUE!', 'Xeque! Xeque! Hahaha!', 'Olha o xeque chegando!'], levou: ['Ei, xeque é coisa minha!', 'Ui! Pulei pro outro galho.'],
+    falha: ['Ihhh, escorregou da árvore!', 'Haha! Você soltou o galho!'], bem: ['Aaah, essa foi boa. Não gostei.', 'Tá, tá, essa foi boa!'],
+    ganha: ['Tô no topo da árvore!'], sofre: ['Calma, eu ainda tenho um xeque! Eu acho.', 'O galho tá balançando…'],
+    roque: ['Escondi o rei na copa!'], espera: ['Joga! Joga! Joga!', 'Já contei todas as folhas daqui.'], toque: ['Ei! Sem cutucar!', 'Pega! Não me pegou!'],
+    ri: ['HAHAHA!', 'Hihihi! Mais uma!'], vem: ['VEM VOCÊ!', 'Tô indo! Segura!'], elogio: ['Eu sei! Eu sou demais!'], dica: ['Tá colando? Haha!'], volta: ['Voltou pro galho de baixo!'],
+    venceu: ['GANHEI! Dancinha! Dancinha!', 'Viu quantos xeques? Contei todos!'], perdeu: ['De novo! De novo! Agora eu ganho!', 'Eu tropecei num cipó. Revanche!'], empate: ['Empate? Que sem graça. Mais uma!'],
+  },
+  tuca: {
+    oi: ['Bom dia! Trouxe o bico e o tabuleiro.', 'Primeiro as peças pequenas, depois o voo.', 'Que as cores do meu bico me inspirem.'],
+    abre: ['{a}. Desenvolvimento em ordem, gosto assim.', 'Ah, {a}! Conheço a paisagem.'],
+    toma: ['Bicada certeira em {o}.', 'Com licença, {o} estava no ponto.', 'Esse fruto eu alcanço.'],
+    perde: ['Perdi {m}. Faltou olhar para baixo.', 'Lá se foi {m} com o vento.'],
+    dama: ['Minha dama! Bati o bico.', 'Sem dama fica difícil planar.'],
+    xeque: ['Xeque, lá do alto.', 'Olhe para cima: xeque.'], levou: ['Turbulência!', 'Xeque? Ajustando o voo.'],
+    falha: ['Vento contra para você.', 'Do alto eu vi essa cair.'], bem: ['Que voo bonito!', 'Dessa altura eu não tinha visto.'],
+    ganha: ['Céu limpo por aqui.'], sofre: ['O tempo fechou para o meu lado.', 'Preciso de um galho firme.'],
+    roque: ['Ninho pronto.'], espera: ['Vou arrumando as penas enquanto isso.'], toque: ['Cuidado com o bico!', 'As penas são de verdade, sim.'],
+    ri: ['Cá-cá-cá!'], vem: ['Desço já.'], elogio: ['Fico até mais colorido.'], dica: ['Uma visão de cima sempre ajuda.'], volta: ['Meia-volta no ar. Acontece.'],
+    venceu: ['Pousei bem hoje.', 'Boa partida! Peças para fora primeiro, sempre.'], perdeu: ['Você voou mais alto.', 'Bela partida. Preciso treinar tática.'], empate: ['Dividimos o galho.'],
+  },
+  bola: {
+    oi: ['Oi. Já vou me fechando.', 'Não tenho pressa nenhuma.', 'Pode atacar. Eu espero.'],
+    abre: ['{a}. Dá para se fechar nisso?', '{a}? Hum. Vou ficar quietinho.'],
+    toma: ['Você deixou, eu peguei.', 'Eu só esperei.', '{o} veio até mim.'],
+    perde: ['Abriram uma fresta na carapaça.', 'Ai. {m} estava de guarda.'],
+    dama: ['Fechei a bola tarde demais.', 'A dama ficou do lado de fora…'],
+    xeque: ['Desculpa. Xeque.', 'Rolei para o xeque.'], levou: ['Fechando!', 'Bate, que é casca.'],
+    falha: ['Eu sabia que era só esperar.', 'Pressa dá nisso.'], bem: ['Essa achou a fresta.', 'Hum. Boa.'],
+    ganha: ['Devagar se chega.'], sofre: ['Vou ficar bem redondo aqui.', 'Se eu não me mexer, talvez passe.'],
+    roque: ['Agora sim, dentro da casca.'], espera: ['Zzz… hã? Sua vez ainda.', 'Pode demorar. Eu cochilo.'], toque: ['*vira uma bola*', 'Toc, toc. Tem gente.'],
+    ri: ['Hehe. Baixinho.'], vem: ['Não, obrigado. Venha você.'], elogio: ['Obrigado. Fiquei sem jeito.'], dica: ['Cautela é bom. Aprovo.'], volta: ['Voltar também é defesa.'],
+    venceu: ['Você cansou antes.', 'Paciência ganha partida.'], perdeu: ['A casca não aguentou.', 'Boa. Você achou a entrada.'], empate: ['Empate é quase vitória para mim.'],
+  },
+  gil: {
+    oi: ['E aí, {n}! Já aviso: vou sacrificar alguma coisa.', 'Hoje tem peça voando!', 'Bora! Material é detalhe.'],
+    abre: ['{a}! Dá pra sacrificar no terceiro lance?', '{a}, clássico. Agora deixa eu bagunçar.'],
+    toma: ['{o}! Quem diria, eu ganhando peça.', 'Troco? Pode ficar.', 'Dessa vez quem entregou foi você!'],
+    perde: ['Era sacrifício. Juro.', '{m}? De propósito. Confia.', 'Faz parte do plano. Qual plano? Boa pergunta.'],
+    dama: ['Sacrifício de dama! …Era pra ser, né?', 'Agora sim ficou emocionante!'],
+    xeque: ['Xeque! Tá sentindo o calor?', 'Segura esse!'], levou: ['Opa, invadiram minha festa.', 'Xeque em mim? Ousadia. Respeito.'],
+    falha: ['Bem-vindo ao clube do sacrifício involuntário!', 'Eita. Até eu pensaria duas vezes.'], bem: ['Caramba, que lance!', 'Tá, essa eu queria ter jogado.'],
+    ganha: ['Tá vendo? Um dia dá certo!'], sofre: ['Quanto pior, mais bonito quando eu virar.', 'Tenho três peças a menos e muita fé.'],
+    roque: ['Roque? Tô ficando velho.'], espera: ['Joga com o coração!', 'Dá tempo de um café?'], toque: ['Fala, parceiro!', 'Cuidado com a barba.'],
+    ri: ['HAHA! Boa!', 'Ri agora, ri depois também!'], vem: ['Agora! Peito aberto!'], elogio: ['Valeu! Guarda pra quando eu ganhar.'], dica: ['Dica? Sacrifica! Essa é minha dica.'], volta: ['Eu não volto nem quando devia.'],
+    venceu: ['Quem diria! Deu certo!', 'Sacrifiquei tudo, menos a vitória!'], perdeu: ['Perdi, mas foi bonito. Não foi?', 'Na próxima eu sacrifico mais.'], empate: ['Empate sem sacrifício não conta. De novo!'],
+  },
+  nina: {
+    oi: ['Oi, {n}! Que abertura vamos visitar hoje?', 'Passaporte na mão? Então vamos.', 'Cada abertura é uma viagem. Você escolhe o destino.'],
+    abre: ['Ah, {a}! Conheço esse caminho.', '{a}. Boa escolha de roteiro!'],
+    toma: ['{o} vai de lembrança.', 'Uma parada rápida para pegar {o}.', 'Coluna aberta, viagem tranquila.'],
+    perde: ['Extraviaram {m}!', 'Perdi {m} na conexão.'],
+    dama: ['Minha dama perdeu o voo!', 'Isso não estava no roteiro.'],
+    xeque: ['Xeque, última chamada!', 'Escala rápida no seu rei: xeque.'], levou: ['Mudança de rota para o meu rei.', 'Desvio obrigatório.'],
+    falha: ['Acho que você pegou a saída errada.', 'Esse caminho não tem volta fácil.'], bem: ['Atalho excelente!', 'Esse lance não estava no meu mapa.'],
+    ganha: ['Já vejo o destino daqui.'], sofre: ['Preciso de um plano de viagem novo.', 'Trecho com turbulência.'],
+    roque: ['Rei hospedado. Agora as torres.'], espera: ['Sem pressa, a paisagem é bonita.'], toque: ['Oi! Quer saber de onde vem o nome dessa abertura?', 'Pois não?'],
+    ri: ['Haha! Essa vai para o diário.'], vem: ['Já estou a caminho!'], elogio: ['Obrigada! Muito gentil.'], dica: ['Consultar o mapa é coisa de bom viajante.'], volta: ['Voltar para ver melhor. Faço sempre.'],
+    venceu: ['Chegamos! Obrigada pela companhia.', 'Boa viagem até aqui. Repetimos?'], perdeu: ['Você conhecia o caminho melhor que eu.', 'Bela rota! Vou anotar.'], empate: ['Paramos no meio do caminho. Justo.'],
+  },
+  raul: {
+    oi: ['Boa partida, {n}. Olhe duas vezes antes de mexer.', 'Sente-se. Vamos com calma.', 'Café, tabuleiro e silêncio. Perfeito.'],
+    abre: ['{a}. No meu tempo já se jogava.', 'Hum. {a}. Sensato.'],
+    toma: ['Oferta aceita.', 'Fico com {o}, obrigado.', 'Li a posição. {o} sobrava.'],
+    perde: ['Li uma vez só. Erro meu.', 'Hum. {m}. Devia ter relido.'],
+    dama: ['A dama… Isso eu não reli.', 'Página difícil, esta.'],
+    xeque: ['Xeque.', 'Atenção ao seu rei.'], levou: ['Certo. Uma coisa de cada vez.', 'Vi. Obrigado por avisar.'],
+    falha: ['Leu duas vezes?', 'Pressa nunca ajudou ninguém.'], bem: ['Muito bem visto.', 'Esse lance merece um sublinhado.'],
+    ganha: ['Quando se está melhor, troca-se peças.'], sofre: ['Já estive em capítulos piores.'],
+    roque: ['Primeiro a segurança.'], espera: ['Pensar é o jogo. Continue.'], toque: ['Sim? Estou lendo a posição.'],
+    ri: ['Hm-hm. Boa.'], vem: ['Tudo a seu tempo.'], elogio: ['Agradeço.'], dica: ['Perguntar também é estudar.'], volta: ['Releu e corrigiu. Muito bem.'],
+    venceu: ['Boa partida. Releia o meio-jogo, está tudo lá.', 'Paciência e leitura.'], perdeu: ['Mereceu. Vou reler esta com calma.', 'Bela partida. Meus respeitos.'], empate: ['Um final justo.'],
+  },
+  dora: {
+    oi: ['Óculos de proteção? Então vamos experimentar!', 'Hipótese: eu ganho. Vamos testar.', 'Oi, {n}! Não encoste em nada que borbulhe.'],
+    abre: ['{a}! Boa base para uma mistura.', 'Reagente identificado: {a}.'],
+    toma: ['{o}? Dissolvido no processo.', 'Reação completa. Sobrou {o} para mim.', 'Fascinante. E meu.'],
+    perde: ['{m} evaporou!', 'Anotado: não misturar isso com aquilo.'],
+    dama: ['BUM. Lá se foi a dama.', 'O experimento saiu do controle!'],
+    xeque: ['Xeque! Está esquentando!', 'Temperatura do seu rei: alta.'], levou: ['Vazamento no setor do rei!', 'Alarme! Alarme!'],
+    falha: ['Resultado inesperado. Para você.', 'Isso ia explodir de qualquer jeito.'], bem: ['Descoberta brilhante!', 'Preciso publicar esse seu lance.'],
+    ganha: ['A teoria está se confirmando!'], sofre: ['Hipótese em revisão…', 'Muita fumaça, pouca posição.'],
+    roque: ['Rei na cabine de segurança.'], espera: ['Deixa cozinhar em fogo baixo.'], toque: ['Cuidado, isso é inflamável!', 'Mão fora do frasco!'],
+    ri: ['Muahaha! Digo… haha.'], vem: ['Aumentando a chama!'], elogio: ['Pela ciência!'], dica: ['Consultar a literatura é boa prática.'], volta: ['Repetir o experimento. Correto.'],
+    venceu: ['Hipótese confirmada!', 'Sucesso! E o laboratório continua de pé.'], perdeu: ['Resultado negativo também é resultado.', 'Explodiu do lado errado. De novo?'], empate: ['Equilíbrio perfeito. Que lindo.'],
+  },
+  caio: {
+    oi: ['Boa, {n}. A cada lance, pergunte: por quê?', 'Pronto? Quero ver o seu plano.', 'Vamos lá. Prometo não dar nota.'],
+    abre: ['{a}. E qual é a ideia por trás dela?', '{a}. Sabe quem está pressionando quem?'],
+    toma: ['Fico com {o}. Consegue ver por quê?', 'Conte sempre atacantes e defensores.', 'Peça solta cai. É quase uma lei.'],
+    perde: ['Muito bem. E {m} era importante.', 'Correto. Falhei na contagem.'],
+    dama: ['Excelente. Essa eu uso em aula.', 'Reprovei a mim mesmo agora.'],
+    xeque: ['Xeque. Quais são as três respostas possíveis?', 'Xeque. Pense antes de fugir.'], levou: ['Justo. Eu respondo.', 'Xeque com ideia ou só xeque?'],
+    falha: ['Por que esse lance?', 'O que mudou na posição? Olhe de novo.'], bem: ['Exato! Era esse.', 'Esse lance tem um plano. Gostei.'],
+    ganha: ['A posição pede técnica. Observe.'], sofre: ['Boa pressão. Mantenha o plano.', 'Você está me dando trabalho.'],
+    roque: ['Rei seguro, torre ativa. Dois em um.'], espera: ['Boa pergunta demora mesmo.'], toque: ['Alguma dúvida?', 'Pode perguntar.'],
+    ri: ['Haha. Foco, turma.'], vem: ['Com um plano, sempre.'], elogio: ['Obrigado. O mérito é do treino.'], dica: ['Veja a dica e depois descubra o porquê.'], volta: ['Refazer é aprender.'],
+    venceu: ['Boa luta. Vamos analisar onde virou?', 'Aula encerrada. Revise o momento do erro.'], perdeu: ['Parabéns! Nota dez. E eu disse que não daria nota.', 'O aluno superou o professor.'], empate: ['Equilibrado do início ao fim. Bom sinal.'],
+  },
+  pinta: {
+    oi: ['Você demorou. Eu já estava à espreita.', 'Silêncio. A caçada começou.', '{n}… Não corra.'],
+    abre: ['{a}. Conheço essa trilha.', '{a}. Mata fechada. Ótimo.'],
+    toma: ['Bote certeiro.', '{o} se afastou do bando.', 'Nem ouviu, né?'],
+    perde: ['Um arranhão.', '{m}? Eu tenho garras de sobra.'],
+    dama: ['Agora você me deixou brava.', 'Presa que morde. Interessante.'],
+    xeque: ['Senti o cheiro do seu rei.', 'Xeque. Corra.'], levou: ['Ousado chegar tão perto.', 'Grr.'],
+    falha: ['Pisou no galho seco.', 'Ouvi você errar daqui.'], bem: ['Bom instinto.', 'Você também sabe caçar.'],
+    ganha: ['O cerco está fechando.'], sofre: ['Onça acuada é mais perigosa.', 'Ainda não acabou.'],
+    roque: ['Volto para a toca por um instante.'], espera: ['Eu sei esperar.'], toque: ['Eu não faria isso de novo.', '…Só um carinho, então.'],
+    ri: ['Rrrr. Engraçado.'], vem: ['Não precisa pedir duas vezes.'], elogio: ['Aceito. Desta vez.'], dica: ['Seguindo pegadas dos outros?'], volta: ['Recuar é sabedoria.'],
+    venceu: ['A noite é minha.', 'Foi uma boa caçada.'], perdeu: ['A floresta tem um novo topo.', 'Respeito. Poucos conseguem.'], empate: ['Dividimos o território. Por enquanto.'],
+  },
+  max: {
+    oi: ['Bip. Pronta para calcular.', 'Iniciando. Sorte não consta nos meus dados.'], abre: ['{a}. Registrada.'], toma: ['Captura registrada: {p}.', 'Material: a meu favor.'], perde: ['Previsto há 14 lances.', 'Troca aceitável.'], dama: ['Sacrifício calculado. Verifique.'],
+    xeque: ['Xeque. Restam poucas saídas.', 'Xeque.'], levou: ['Ameaça detectada. Resolvida.'], falha: ['A avaliação acaba de mudar.', 'Imprecisão registrada.'], bem: ['Lance correto. Surpreendente.', 'Concordo com esse lance.'], ganha: ['Probabilidade de vitória: alta.'], sofre: ['Recalculando.'], roque: ['Rei protegido.'], espera: ['Aguardando entrada humana.'],
+    toque: ['Bip?', 'Não toque nos circuitos.'], ri: ['Ha. Ha. Humor processado.'], vem: ['Executando.'], elogio: ['Elogio armazenado.'], dica: ['A dica também sou eu.'], volta: ['Desfazendo. Eu lembro de tudo.'],
+    venceu: ['Fim de cálculo. Bom esforço.', 'Resultado esperado. Continue treinando.'], perdeu: ['Isso… não estava previsto.', 'Erro 404: vitória não encontrada.'], empate: ['Resultado: 0,0. Impressionante.'],
+  },
+}
+/** Humor de cada fala. */
+export const HUMOR = { oi: 'feliz', abre: 'ok', toma: 'feliz', perde: 'triste', dama: 'triste', xeque: 'feliz', levou: 'pensa', falha: 'feliz', bem: 'pensa', ganha: 'feliz', sofre: 'triste', roque: 'ok', espera: 'dorme', toque: 'feliz', ri: 'feliz', vem: 'feliz', elogio: 'feliz', dica: 'ok', volta: 'ok', venceu: 'feliz', perdeu: 'triste', empate: 'ok' }
+const PECA = { p: ['peão', 0], n: ['cavalo', 0], b: ['bispo', 0], r: ['torre', 1], q: ['dama', 1], k: ['rei', 0] }
+/** Escolhe uma fala do robô para o momento, sem repetir a última que ele disse ali. */
+const ditas = new Map()
+export function fala(k, oque, { peca = 'p', abertura = '', nome = '' } = {}) {
+  let L = FALAS[k]?.[oque]; if (!L) return ''
+  // Sem nome cadastrado, as falas que chamam pelo nome ficam de fora.
+  const S = L.filter(t => (nome || !t.includes('{n}')) && (abertura || !t.includes('{a}'))); if (!S.length) return ''
+  const ch = k + oque, V = S.filter(t => t !== ditas.get(ch)), t = (V.length ? V : S)[Math.floor(Math.random() * (V.length || S.length))]; ditas.set(ch, t)
+  const [p, f] = PECA[peca] || PECA.p, r = t.replace('{n}', nome).replace('{a}', abertura).replace('{p}', p).replace('{o}', (f ? 'a ' : 'o ') + p).replace('{m}', (f ? 'minha ' : 'meu ') + p).replace('{s}', (f ? 'sua ' : 'seu ') + p)
+  return r.replace(/(^|[.!?…:] )([a-zà-ú])/g, (x, a, b) => a + b.toUpperCase())
+}

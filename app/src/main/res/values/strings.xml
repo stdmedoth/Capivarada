@@ -3,7 +3,7 @@
     <string name="app_name">Capivarada</string>
     <string name="icon_name">Capivarada</string>
     <color name="fundo">#EAEEF7</color>
-    <color name="icone">#8FA4FF</color>
+    <color name="icone">#8FD3EC</color>
     <style name="Capivarada" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/fundo</item>
         <item name="android:statusBarColor">@color/fundo</item>

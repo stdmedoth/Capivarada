@@ -61,8 +61,12 @@ export function cerimonia(U) {
   U.duoCard = () => cfg.duelista || !cfg.seeded ? '' : `<button class="resume duoC" style="--c:#C2A0FF" data-a="loja"><i class="dq">${desenha(meuVisual(), { busto: true })}</i><span><b>Crie seu duelista</b><small>Rosto, cabelo, roupa e movimentos do seu personagem</small></span></button>`
   /** <div class="dq" data-cena="vitoria"> vira o duelista de verdade. Ele fica guardado na tela, para não recomeçar a cada desenho. */
   const cenas = new WeakMap()
-  U.cenas = v => document.querySelectorAll('#app [data-cena], #layer [data-cena]').forEach(e => { if (e.firstChild) return; const k = e.dataset.cena, m = cenas.get(v) || new Map(); cenas.set(v, m); let D = m.get(k); if (!D) { D = new Duelista(document.createElement('div'), meuVisual()); D.semCoroa = true; m.set(k, D); setTimeout(() => D.toca(k), 260) } e.append(D.el); if (!D.an.length) D.toca(k, true) })
+  U.cenas = v => document.querySelectorAll('#app [data-cena], #layer [data-cena]').forEach(e => { if (e.firstChild) return; const k = e.dataset.cena, m = cenas.get(v) || new Map(); cenas.set(v, m); let D = m.get(k); if (!D) { D = new Duelista(document.createElement('div'), meuVisual()); D.semCoroa = true; D.cod = cfg.duelista; m.set(k, D); setTimeout(() => D.toca(k), 260) } if (D.cod !== cfg.duelista) { if (D.cod !== undefined) D.veste(meuVisual()); D.cod = cfg.duelista || '' } e.append(D.el); if (!D.an.length) D.toca(k, true) })
   /** Para folhas: um duelista novo, já com a medalha. */
   U.comMedalha = svg => { const e = document.querySelector('#layer .comM'); if (!e) return; const D = new Duelista(document.createElement('div'), meuVisual()); D.semCoroa = true; D.medalha(svg); e.append(D.el); D.toca('vitoria') }
+  /** Troca o visual do duelista que está na tela, sem recomeçar o movimento. */
+  U.duVeste = () => { const D = cenas.get(U.top())?.get('parado'); if (D) { D.veste(meuVisual()); D.cod = cfg.duelista || '' } }
+  /** O duelista da tela atual reage. */
+  U.duReage = k => setTimeout(() => cenas.get(U.top())?.get('parado')?.reage(k), 60)
   void sheet
 }

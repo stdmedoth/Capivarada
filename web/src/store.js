@@ -10,7 +10,7 @@ export const defaults = {
 }
 export let cfg = { ...defaults }
 /** Ajustes que acompanham a pessoa em outro aparelho. */
-export const SHARED = ['conq', 'rec', 'comp', 'tatAt', 'profile', 'goal', 'palette', 'texture', 'anim', 'areas', 'theme', 'newPerDay', 'newTotal', 'retention', 'elo', 'lastCourse', 'bankAt', 'welcomed', 'social', 'alvo', 'des', 'desn', 'duv', 'duelista', 'veio', 'chamaFora', 'contas', 'rep', 'pz', 'bots', 'tema']
+export const SHARED = ['cen', 'tom', 'tabu', 'conq', 'rec', 'comp', 'tatAt', 'profile', 'goal', 'palette', 'texture', 'anim', 'areas', 'theme', 'newPerDay', 'newTotal', 'retention', 'elo', 'lastCourse', 'bankAt', 'welcomed', 'social', 'alvo', 'des', 'desn', 'duv', 'duelista', 'veio', 'chamaFora', 'contas', 'rep', 'pz', 'bots', 'tema']
 
 export function load() {
   for (const k of Object.keys(db)) {

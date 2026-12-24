@@ -7,12 +7,15 @@ const uci = m => ({ from: m.slice(0, 2), to: m.slice(2, 4), promotion: m[4] })
 const sanOf = (fen, m) => { try { return new Chess(fen).move(uci(m)).san } catch { return m } }
 export const pvText = (fen, pv, n = 5) => { const c = new Chess(fen), out = []; for (const m of pv.slice(0, n)) try { out.push(c.move(uci(m)).san) } catch { break } return lineText(fen, out) }
 export const score = (e, flip) => { const s = flip ? -1 : 1; return e.mate != null ? `mate em ${Math.abs(e.mate)}` : ((e.cp ?? 0) * s / 100).toLocaleString('pt-BR', { signDisplay: 'exceptZero', minimumFractionDigits: 1, maximumFractionDigits: 1 }) }
+const liso = s => s.replace(/[+#]$/, '')
 const few = fen => fen.split(' ')[0].replace(/[^a-z]/gi, '').length <= 8
 
 export class Play {
-  /** ex: {fen, side, goal: win|draw|plan|free, end, n} */
+  /** ex: {fen, side, goal: win|draw|plan|free, end, n, jogado, bom}. Com jogado, o exercício é corrigir um lance da própria partida. */
   constructor(root, ex, done) {
     Object.assign(this, { root, ex, done, err: 0, n: 0, log: [], sans: [], promoted: false, over: false, cur: null, bad: null })
+    // Exercícios guardados antes desta versão só têm o lance no enunciado.
+    this.jogado = ex.jogado || /você jogou \d+[.…] (\S+)\. Ache/.exec(ex.front || '')?.[1]
     root.innerHTML = `${ex.goal === 'free' ? '<div class="evalbar" role="img"><i></i><b></b></div>' : ''}<div class="pb0"></div><p class="turn" role="status"></p><p class="moves">&nbsp;</p><div class="row two pbtn"></div>`
     this.$ = s => root.querySelector(s)
     this.b = new Board(this.$('.pb0'), { fen: ex.fen, flip: ex.side === 'b', active: false, onMove: m => this.user(m).catch(e => this.fail(e)) })
@@ -23,7 +26,7 @@ export class Play {
   /** Posição atual com o histórico, no formato que a engine lê. */
   get pos() { const h = this.b.chess.history({ verbose: true }).map(m => m.lan); return this.ex.fen + (h.length ? ' moves ' + h.join(' ') : '') }
   get alive() { return this.root.isConnected && !this.over }
-  goalText() { const s = this.ex.side === 'w' ? 'brancas' : 'pretas'; return { win: `Você joga de ${s} e a posição está ganha.`, draw: `Você joga de ${s} e precisa empatar.`, plan: `Você joga de ${s}. Encontre bons lances.`, free: `Você joga de ${s} contra a engine.` }[this.ex.goal] }
+  goalText() { const s = this.ex.side === 'w' ? 'brancas' : 'pretas'; return { win: `Você joga de ${s} e a posição está ganha.`, draw: `Você joga de ${s} e precisa empatar.`, plan: this.jogado ? `Você joga de ${s}. Encontre um lance melhor que ${this.jogado}.` : `Você joga de ${s}. Encontre bons lances.`, free: `Você joga de ${s} contra a engine.` }[this.ex.goal] }
   say(t, k = '') { const e = this.$('.turn'); e.textContent = t; e.className = 'turn ' + k }
   btns() {
     const B = (a, l) => `<button class="soft" data-p="${a}">${l}</button>`
@@ -44,6 +47,8 @@ export class Play {
   go(m) { const r = this.b.play(uci(m)); this.sans.push(r.san); this.sync(); return r }
   async user(m) {
     const { ex, b } = this, before = b.chess.fen(), was0 = this.pos
+    // Repetir o lance da partida não resolve, nem conta como erro: pede outro.
+    if (this.jogado && !this.sans.length && liso(m.san) === liso(this.jogado)) { b.draw(); b.el.classList.remove('shake'); void b.el.offsetWidth; b.el.classList.add('shake'); return this.say(`${m.san} foi o que você jogou na partida. Escolha outro lance.`, 'bad') }
     b.active = false; b.play(m); this.sans.push(m.san); this.sync(); this.n++
     if (m.promotion) this.promoted = true
     const cur = await this.curP
@@ -51,7 +56,7 @@ export class Play {
     const c = b.chess
     if (c.isGameOver()) return this.ended(before, m, cur)
     let e = await evaluate(this.pos, 500); if (!this.alive) return
-    const lost = (a, z) => Math.max(0, a.x - (1 - z.x)), wrong = (a, z) => ({ win: z.loss < .5, draw: z.win > .5, plan: lost(a, z) > .12 })[ex.goal]
+    const lost = (a, z) => Math.max(0, a.x - (1 - z.x)), wrong = (a, z) => ({ win: z.loss < .5, draw: z.win > .5, plan: m.san !== ex.bom && lost(a, z) > (this.jogado ? .08 : .12) })[ex.goal]
     let was = cur
     if (ex.goal !== 'free' && wrong(cur, e)) { // confirma com mais tempo antes de acusar um erro
       was = await evaluate(was0, 1200); e = await evaluate(this.pos, 1500); if (!this.alive) return
@@ -62,7 +67,7 @@ export class Play {
     const same = m.san === sanOf(before, was.best)
     if (ex.goal === 'free' || ex.goal === 'plan') this.say(same ? `${m.san}: o melhor lance.` : d > .2 ? `${m.san}: erro grave. ${sanOf(before, was.best)} era melhor.` : d > .1 ? `${m.san}: erro. ${sanOf(before, was.best)} era melhor.` : d > .05 ? `${m.san}: impreciso. ${sanOf(before, was.best)} era melhor.` : `${m.san}: bom lance.`, d > .1 ? 'bad' : 'good')
     else this.say(ex.goal === 'win' ? `${m.san} mantém a vitória${e.mate != null && e.mate < 0 ? `, mate em ${-e.mate}` : ''}.` : `${m.san} mantém o empate.`, 'good')
-    if (ex.goal === 'plan' && this.n >= (ex.n || 3)) return this.finish('Bom plano: a engine aprova os lances.')
+    if (ex.goal === 'plan' && this.n >= (ex.n || 3)) return this.finish(this.jogado ? `Isso. ${m.san} é melhor que ${this.jogado}.` : 'Bom plano: a engine aprova os lances.')
     const reply = ex.goal === 'free' && cfg.elo < 3000 ? await weakMove(c.fen(), cfg.elo) : e.best
     await new Promise(r => setTimeout(r, 250)); if (!this.alive) return
     this.go(reply)

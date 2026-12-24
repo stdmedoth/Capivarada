@@ -14,10 +14,11 @@ const natural = (m, jeito) => { let n = 0; if (m.captured) n += .5 + V[m.capture
 /** Número de linhas olhadas, nós de cálculo e temperatura por força. */
 const perfil = e => { const f = Math.max(0, Math.min(1, (e - 400) / 1900)); return { n: Math.round(12 - 7 * f), nos: Math.round(350 * 60 ** f), T: .15 * (1 - f) ** 1.5 + .008, cego: .2 * (1 - f) ** 1.7, gosto: .05 * (1 - f) + .008 } }
 /** Escolhe o lance. hist: lances em san desde o início, ou null se a partida começou de outra posição. */
-export async function lanceHumano(fen, elo, { jeito = 'natural', hist = null, acaso = Math.random } = {}) {
+export async function lanceHumano(fen, elo, { jeito = 'natural', hist = null, acaso = Math.random, info = {} } = {}) {
   const c = new Chess(fen), M = c.moves({ verbose: true }); if (!M.length) return null
   if (hist && hist.length < 6 + elo / 250) { const L = Object.entries(doLivro(hist)); if (L.length && acaso() < .92) { let r = acaso() * L.reduce((s, [, n]) => s + n, 0); for (const [s, n] of L) if ((r -= n) <= 0) return c.move(s).lan } }
   const p = perfil(elo), R = await variasLinhas(fen, Math.min(M.length, p.n), 'nodes ' + p.nos); if (!R.length) return M[0].lan
+  info.x = info.meu = R[0].x
   const por = new Map(M.map(m => [m.lan, m])), melhor = R[0].x, mateJa = R[0].mate === 1
   if (mateJa && acaso() > p.cego * .6) return R[0].best
   // De vez em quando a pessoa nem vê o melhor lance.
@@ -25,7 +26,7 @@ export async function lanceHumano(fen, elo, { jeito = 'natural', hist = null, ac
   // Iniciante também joga o que a engine nem lista: um lance natural qualquer.
   if (acaso() < p.cego * .55) { const X = M.map(m => [natural(m, jeito) + acaso() * .8, m]).sort((a, b) => b[0] - a[0]); return X[0][1].lan }
   const W = L.map(({ e, m }) => Math.exp((e.x - melhor + natural(m, jeito) * p.gosto) / p.T)); let r = acaso() * W.reduce((a, b) => a + b, 0)
-  for (let i = 0; i < L.length; i++) if ((r -= W[i]) <= 0) return L[i].e.best
+  for (let i = 0; i < L.length; i++) if ((r -= W[i]) <= 0) { info.meu = L[i].e.x; return L[i].e.best }
   return R[0].best
 }
 /** Pausa de quem pensa, em milésimos: maior no meio-jogo e nos momentos tensos. */

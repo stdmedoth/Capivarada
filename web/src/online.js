@@ -7,6 +7,7 @@ import { deCodigo, deNome } from './duelista.js'
 import { TEMPOS } from './jogar.js'
 import { som } from './som.js'
 import { boneco } from './elenco.js'
+import { entrada } from './entrada.js'
 
 export function online(U) {
   const { V, A, after, $, ic, I, btnIc, go, back, draw, top, toast, fail, sheet, closeSheet } = U
@@ -27,10 +28,11 @@ export function online(U) {
   const procura = async (k, amigo) => { const [seg, acr] = k.split('+').map(Number); try { const g = await rpc('partida_procurar', { seg, acr, amigo: !!amigo }); if (!g) return toast('Sua conta não pode jogar agora.', true); g.estado === 'jogo' ? abre(g) : go('procura', { g, k }) } catch (e) { fail(e) } }
   // ---------- jogar ----------
   const pessoa = (g, q) => { const x = g[q] || {}; return [`${x.apelido ? '@' + x.apelido : 'Rival'} (${x.r ?? '?'})`, cara(q === g.eu ? meuVisual() : x.boneco ? deCodigo(x.boneco) : deNome(x.apelido || 'rival'))] }
-  function abre(g) { som('medalha', 1); const v = { tipo: 'online', titulo: '', monta: () => monta(top(), g) }; go('mesa', v) }
+  const visual = (g, q) => { const x = g[q] || {}; return x.boneco ? deCodigo(x.boneco) : deNome(x.apelido || 'rival') }
+  function abre(g) { if (!g.n) { const e = g.eu === 'w' ? 'b' : 'w', x = q => `${q === 'w' ? 'Brancas' : 'Pretas'}, ${g[q]?.r ?? '?'}`; entrada({ eu: g.eu, nomes: [g[g.eu]?.apelido ? '@' + g[g.eu].apelido : 'Você', g[e]?.apelido ? '@' + g[e].apelido : 'Rival'], subs: [x(g.eu), x(e)], vis: visual(g, e) }) } else som('medalha', 1); const v = { tipo: 'online', titulo: '', monta: () => monta(top(), g) }; go('mesa', v) }
   function monta(v, g0) {
     let g = g0, enviando = false, viuFim = false; const ele = g.eu === 'w' ? 'b' : 'w', [nw, cw] = pessoa(g, 'w'), [nb, cb] = pessoa(g, 'b')
-    const j = U.monta(v, { eu: g.eu, nomes: { w: nw, b: nb }, caras: { w: cw, b: cb }, relogio: g.base ? [g.base * 1000, g.mais * 1000] : null, semBandeira: true,
+    const j = U.monta(v, { eu: g.eu, nomes: { w: nw, b: nb }, caras: { w: cw, b: cb }, palco: { vis: visual(g, ele), aoReagir: i => rpc('partida_acao', { qual: g.id, o: 'r' + i }).catch(() => 0) }, relogio: g.base ? [g.base * 1000, g.mais * 1000] : null, semBandeira: true,
       botoes: () => g.empate === ele ? '<button class="cta" data-a="onEmpate">Aceitar empate</button><button class="soft" data-a="onRecusa">Recusar</button>' : `<button class="soft" data-a="onEmpate" ${g.empate === g.eu ? 'disabled' : ''}>${g.empate === g.eu ? 'Empate oferecido' : 'Empate'}</button><button class="soft" data-a="jDesiste">Desistir</button>`,
       aoJogar: m => envia(m), aoFim: () => {} }), p = j.P
     j.acao = async o => { try { const r = await rpc('partida_acao', { qual: g.id, o }); if (r) chega(r) } catch (e) { fail(e) } }; j.desiste = () => j.acao('desistir'); j.g = () => g
@@ -44,6 +46,7 @@ export function online(U) {
     function chega(r) {
       if (p.morta || r.id !== g.id || r.n < g.n) return; const era = g; g = r; const L = r.lances.split(' ').filter(Boolean)
       for (let i = p.H.length; i < L.length; i++) if (!p.aplica(L[i])) { p.para(); return p.cartela('<div class="fimI"><h2>Partida interrompida</h2><p>O outro aparelho mandou um lance impossível.</p><button class="cta wide" data-a="jSai">Fechar</button></div>') }
+      const re = r.reac?.[ele]; if (re && re[1] > (p.rn ?? 0)) { if (p.rn != null && !cfg.semReacao) p.palco.chega(re[0]) } p.rn = re?.[1] || 0
       acerta(); if (era.empate !== r.empate) { if (r.empate === ele) { som('meio'); toast(`${pessoa(g, ele)[0]} oferece empate`) } p.pinta() }
       $('.v-mesa .bar h2') && ($('.v-mesa .bar h2').textContent = r.ausente ? 'O rival perdeu a conexão…' : '')
       if (r.estado === 'fim' && !viuFim) { viuFim = true; p.acabou = { r: r.res, m: r.motivo }; clearInterval(p.tic); p.b.active = false; p.pinta(); const nota = r.motivo === 'sumiu' ? '' : '', d = r.d; U.fechaPartida(j, { r: r.res, m: r.motivo === 'sumiu' ? 'abandono' : r.motivo }, { rival: r[ele]?.apelido || 'Rival', rr: r[ele]?.r, r: r[r.eu]?.r, nota, extra: d ? `<p class="ptsend">${d > 0 ? '+' : ''}${d} no rating</p>` : '', revanche: () => { j.acao('revanche'); const b = $('.fimP .cta'); if (b) { b.disabled = true; b.textContent = 'Esperando o rival…' } } }) }

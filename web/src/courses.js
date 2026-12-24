@@ -276,7 +276,7 @@ export function courses(U) {
   V.play = v => {
     const ex = v.list[v.i], r = v.res
     return `<div class="bar">${btnIc('back', 'x', 'Fechar')}<div class="prog"><i style="width:${(v.i + (r ? 1 : 0)) / v.list.length * 100}%"></i></div></div>
-    <article class="face chess"><div class="q">${rich(ex.front)}</div><div id="pl"></div>${r ? `<div class="a">${ex.back ? `<div class="body">${rich(ex.back)}</div>` : ''}${v.saved || ex.goal === 'free' ? '' : `<button class="mini" data-a="pSave">${ic(I.plus, 18)} Guardar como cartão</button>`}</div>` : ''}</article>
+    <article class="face chess"><div class="q">${rich(ex.front)}</div><div id="pl"></div>${r ? `<div class="a">${ex.back ? `<div class="body">${rich(ex.back)}</div>` : ''}${v.saved || ex.ref || ex.goal === 'free' ? '' : `<button class="mini" data-a="pSave">${ic(I.plus, 18)} Guardar como cartão</button>`}</div>` : ''}</article>
     <footer class="foot">${r ? `<button class="ghost" data-a="pAgain">Jogar de novo</button><button class="cta" data-a="pNext">${v.i + 1 < v.list.length ? 'Próxima' : 'Concluir'}</button>` : v.list.length > 1 ? `<button class="ghost" data-a="pNext">Pular</button>` : ''}</footer>`
   }
   after.play = v => { if (v.res) showEnd($('#pl'), v.list[v.i], v.res); else { const i = v.i; new Play($('#pl'), v.list[i], r => { if (top() === v && v.i === i) { v.res = r; if (v.list[i].goal !== 'free') { P.hit('Xadrez', r.sug === 3, 'treino'); som(r.sug === 3 ? 'certo' : r.sug === 2 ? 'meio' : 'errado', 1) } setTimeout(() => top() === v && draw(), 350) } }) } }

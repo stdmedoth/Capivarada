@@ -12,11 +12,13 @@ const ESTILO = { ataque: ['Atacar', 'Linhas abertas e tática'], solido: ['Jogar
 const SUG = { ataque: [['italiana', 'italianap', 'gdrp'], ['gviena', 'escandinava', 'benko'], ['smithmorra', 'dragaoacel', 'indiareip'], ['sicaberta', 'najdorf', 'indiareip']], solido: [['italiana', 'carokann', 'gdrp'], ['doiscav', 'carokann', 'eslava'], ['gdrtroc', 'carop', 'eslava'], ['catala', 'berlim', 'nimzo']], facil: [['londres', 'escandinava', 'gdrp'], ['londres', 'carokann', 'velhaindia'], ['londres', 'francesa', 'eslava'], ['londres', 'rubinstein', 'bogo']] }
 const TEMPOS = [[5, '5 minutos', 'Leve', 10, 6], [10, '10 minutos', 'Bom para começar', 20, 10], [20, '20 minutos', 'Firme', 40, 15], [40, '40 minutos', 'Intenso', 60, 25]], HORAS = [[8, 'De manhã'], [12, 'No almoço'], [18, 'No fim da tarde'], [21, 'À noite'], [0, 'Sem lembrete']]
 
+/** O que o passo da aparência muda. */
+const VIS = ['duelista', 'cen', 'tom', 'tabu']
 export function comeco(U) {
   const { V, A, btnIc, go, draw, top, tab, toast } = U
   let F
   const novo = () => ({ nome: cfg.profile?.name || '', nivel: cfg.alvo?.nivel ?? null, alvo: cfg.alvo?.alvo || '', estilo: cfg.alvo?.estilo || '', min: cfg.alvo?.min || 0, hora: null, fora: new Set() })
-  const passos = () => ['oi', 'nome', 'nivel', 'alvo', 'estilo', 'contas', 'tempo', ...(U.temLembrete?.() ? ['hora'] : []), 'plano']
+  const passos = () => ['oi', 'nome', 'visual', 'nivel', 'alvo', 'estilo', 'contas', 'tempo', ...(U.temLembrete?.() ? ['hora'] : []), 'plano']
   const op = (a, v, t, s, on) => `<button class="opc" data-a="${a}" data-v="${v}" aria-pressed="${!!on}"><b>${t}</b>${s ? `<small>${s}</small>` : ''}</button>`, fala = (t, h = 'ok') => `<div class="falaC"><span class="quemb">${boneco('capi', { h })}</span><h1>${t}</h1></div>`
   const sug = () => SUG[F.estilo || 'solido'][F.nivel ?? 1].map(ab).filter(Boolean)
   V.comeco = v => {
@@ -24,6 +26,7 @@ export function comeco(U) {
     const pe = (t, ok = true, extra = '') => `<div class="dock flat"><button class="cta wide" data-a="obVai" ${ok ? '' : 'disabled'}>${t}</button>${extra}</div>`, tela = (h, b, p) => `${bar}<main class="form ob">${h}${b}</main>${p}`
     if (v.p === 'oi') return `<main class="form ob oi"><div class="falaC alto"><span class="quemb grande">${boneco('capi', { h: 'feliz' })}</span><h1>Oi, eu sou a Capi</h1><p>Todo mundo faz capivarada no xadrez. Aqui, cada uma vira aula.</p></div><ul class="trio"><li style="--c:#FFC445">${art('cavalo')}<span><b>Aberturas que você joga</b><small>Com o motivo de cada lance.</small></span></li><li style="--c:#62D292">${art('alvo')}<span><b>Puzzles no seu nível</b><small>E os que você errar voltam.</small></span></li><li style="--c:#8FA4FF">${art('rei')}<span><b>Robôs que jogam como gente</b><small>E análise das suas partidas.</small></span></li></ul></main>${pe('Começar', true, `<button class="ghost" data-a="${U.cloudOn() ? 'obConta' : 'obPula'}">${U.cloudOn() ? 'Já tenho conta' : 'Pular e ver o app'}</button>`)}`
     if (v.p === 'nome') return tela(fala('Como posso te chamar?'), `<label class="fld"><span>Seu nome ou apelido</span><input id="obnome" maxlength="40" autocomplete="given-name" value="${n}"></label>`, pe('Continuar', true, '<button class="ghost" data-a="obPula">Pular e ver o app</button>'))
+    if (v.p === 'visual') { F.vis0 ??= Object.fromEntries(VIS.map(k => [k, cfg[k]])); return tela(fala('Deixe do seu jeito', 'feliz'), `<section class="block visOb">${U.visualBox(['duelista', 'tabuleiro', 'cenario', 'cor'])}</section>`, pe('Continuar', true, '<button class="ghost" data-a="obPadrao">Pular e usar o padrão</button>')) }
     if (v.p === 'nivel') return tela(fala('Como está seu xadrez?', 'pensa'), `<div class="opcs">${NIVEIS.map(([t, s], k) => op('obNivel', k, t, s, F.nivel === k)).join('')}</div>`, pe('Continuar', F.nivel != null))
     if (v.p === 'alvo') return tela(fala(n ? `O que você quer, ${n}?` : 'O que você quer?'), `<div class="opcs">${Object.entries(ALVOS).map(([k, [t, s]]) => op('obAlvo', k, t, s, F.alvo === k)).join('')}</div>`, pe('Continuar', F.alvo))
     if (v.p === 'estilo') return tela(fala('Que jogo combina com você?', 'pensa'), `<div class="opcs">${Object.entries(ESTILO).map(([k, [t, s]]) => op('obEstilo', k, t, s, F.estilo === k)).join('')}</div>`, pe('Continuar', F.estilo))
@@ -45,6 +48,7 @@ export function comeco(U) {
   U.welcome = () => { if (cfg.welcomed) return; if (!cfg.pick) return setCfg({ welcomed: true }); go('comeco', { p: 'oi' }) }
   Object.assign(A, {
     obVai: () => { const v = top(), L = passos(), i = L.indexOf(v.p); if (v.p !== 'plano') return go('comeco', { p: L[i + 1] }); const x = salva(); tab(x.nivel ? 'home' : 'learn'); if (x.nivel && x.k) { go('abertura', { k: x.k }); A.linha(x.k + ':0') } else { A.cursoVai('fund'); const c = U.courseInfo(db.courses.get('c:fund')).next; if (c) A.lesson(c.l.id) } },
+    obPadrao: () => { if (F.vis0) setCfg(F.vis0); U.vestir(); A.obVai() },
     obNivel: k => { F.nivel = +k; F.fora.clear(); draw() }, obAlvo: k => { F.alvo = k; draw() }, obEstilo: k => { F.estilo = k; F.fora.clear(); draw() }, obMin: m => { F.min = +m; draw() }, obHora: h => { F.hora = +h; draw() },
     obFim: () => { salva(); tab('home'); toast('Tudo pronto') }, obDeNovo: () => { F = novo(); go('comeco', { p: 'nivel' }) },
     obPula: () => { setCfg({ welcomed: true, pick: false, ...(F?.nome ? { profile: { ...cfg.profile, name: F.nome } } : {}) }); entra('fund'); F = null; tab('home') }, obConta: () => { setCfg({ welcomed: true, pick: false }); F = null; tab('home'); A.login() },

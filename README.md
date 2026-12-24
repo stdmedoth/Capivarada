@@ -52,7 +52,8 @@ Mude `app_name` e `icon_name` em `app/src/main/res/values/strings.xml` e procure
 - **Finais e táticas.** `src/teoria/`, `treino.js` e `play.js`.
 - **Puzzles.** `src/puzzles.js` e `src/puz/`. `tools/gera-puzzles.mjs` cria problemas novos, `tools/proprios.mjs` classifica e `tools/puzzles.mjs` converte o banco do Lichess.
 - **Partidas.** `rede.js` importa, `analise.js` calcula precisão e classifica os lances, `partidas.js` são as telas.
-- **Jogar.** `humano.js` são os robôs, `partida.js` a partida com relógio, `jogar.js` a aba, `online.js` as partidas contra pessoas.
+- **Jogar.** `humano.js` são os robôs, `partida.js` a partida com relógio, `jogar.js` a aba, `online.js` as partidas contra pessoas. `entrada.js` é a abertura com as peças na mão, `palco.js` o palco embaixo do tabuleiro (reações) e `falas.js` o que cada robô diz.
+- **Aparência.** `cenario.js` tem as paisagens, as cores e os tabuleiros. Para criar uma paisagem nova, acrescente um desenho de 400 por 300 em `CENAS`; as cores já funcionam nela.
 - **Dia a dia.** `hoje.js`, `pontos.js` (sequência, missões, níveis), `lembrar.js` (avisos), `conquistas.js`, `social.js` e `desafio.js` (amigos, ranking, duelos).
 - **Planos.** `plano.js` e `admin.js`. Os limites do gratuito mudam pelo painel, sem gerar outro APK.
 - Cada ação de botão (`data-a`) tem um nome único no app inteiro. O navegador avisa no console se um nome se repetir.

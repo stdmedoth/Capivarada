@@ -19,7 +19,7 @@ export const DECK_ERROS = 'd:erros'
 /** Um erro da partida como exercício: achar um lance melhor naquela posição. */
 export function exercicio(p, i, a = p.an) {
   const M = p.lances.split(' '), c = new Chess(); M.slice(0, i).forEach(m => c.move(m)); let bom = ''; try { bom = new Chess(c.fen()).move(uci(a.b[i])).san } catch { return null }
-  return { type: 'endgame', goal: 'plan', n: 1, front: `Contra ${p.rival}, você jogou ${Math.floor(i / 2) + 1}${i % 2 ? '…' : '.'} ${M[i]}. Ache um lance melhor.`, fen: c.fen(), side: p.eu, back: `O melhor era **${bom}**. ${explica(c.fen(), bom, null)}`, ref: p.id, lance: i }
+  return { type: 'endgame', goal: 'plan', n: 1, front: `Contra ${p.rival}, você jogou ${Math.floor(i / 2) + 1}${i % 2 ? '…' : '.'} ${M[i]}. Ache um lance melhor.`, jogado: M[i], bom, fen: c.fen(), side: p.eu, back: `O melhor era **${bom}**. ${explica(c.fen(), bom, null)}`, ref: p.id, lance: i }
 }
 
 export function partidas(U) {
@@ -86,7 +86,7 @@ export function partidas(U) {
   V.ptJogo = v => {
     const p = db.partidas.get(v.id); if (!p) return `<div class="bar">${btnIc('back', 'back', 'Voltar')}<span></span></div><p class="empty">Essa partida saiu do aparelho.</p>`
     const n = p.n, a = p.an; v.i ??= a ? 0 : n; const and = AN?.id === p.id
-    return `<div class="bar">${btnIc('back', 'back', 'Voltar')}<h2>${esc(p.rival)}</h2>${btnIc('ptMenu', 'share', 'Compartilhar e mais')}</div><article class="face chess partida">
+    return `<div class="bar">${btnIc('back', 'back', 'Voltar')}<h2>${esc(p.rival)}</h2>${btnIc('visual', 'tinta', 'Aparência')}${btnIc('ptMenu', 'share', 'Compartilhar e mais')}</div><article class="face chess partida">
     <p class="tag">${p.res === 1 ? 'Vitória' : p.res === 0 ? 'Derrota' : 'Empate'}${p.fim ? ` por ${p.fim}` : ''}. ${esc(p.ab || '')}</p>
     <div class="evalbar" id="ptb" role="img"><i></i><b></b></div><div id="ptd"></div>
     <div class="passos">${[['ini', 'Início', 'M7 5v14M18 6l-7 6 7 6'], ['ant', 'Lance anterior', 'M15 5l-7 7 7 7'], ['pro', 'Próximo lance', 'M9 5l7 7-7 7'], ['fim', 'Último lance', 'M17 5v14M6 6l7 6-7 6']].map(([k, l, d]) => `<button data-a="ptAnda" data-v="${k}" aria-label="${l}">${ic(`<path d="${d}"/>`, 22)}</button>`).join('')}</div>
@@ -121,7 +121,7 @@ export function partidas(U) {
 
   // ---------- tabuleiro de análise ----------
   // As linhas ficam em v: raiz (fen), lances, i. Jogar no meio corta o que vinha depois.
-  V.analisar = v => { v.raiz ??= START; v.L ??= []; v.i ??= v.L.length; return `<div class="bar">${btnIc('back', 'back', 'Voltar')}<h2>Análise</h2>${btnIc('anGira', 'flip', 'Girar o tabuleiro')}${btnIc('anMenu', 'share', 'Copiar, colar e jogar')}</div><article class="face chess partida"><div class="evalbar" id="anb" role="img"><i></i><b></b></div><div id="and"></div>
+  V.analisar = v => { v.raiz ??= START; v.L ??= []; v.i ??= v.L.length; return `<div class="bar">${btnIc('back', 'back', 'Voltar')}<h2>Análise</h2>${btnIc('visual', 'tinta', 'Aparência')}${btnIc('anGira', 'flip', 'Girar o tabuleiro')}${btnIc('anMenu', 'share', 'Copiar, colar e jogar')}</div><article class="face chess partida"><div class="evalbar" id="anb" role="img"><i></i><b></b></div><div id="and"></div>
     <div class="passos">${[['ini', 'Início', 'M7 5v14M18 6l-7 6 7 6'], ['ant', 'Lance anterior', 'M15 5l-7 7 7 7'], ['pro', 'Próximo lance', 'M9 5l7 7-7 7'], ['fim', 'Último lance', 'M17 5v14M6 6l7 6-7 6']].map(([k, l, d]) => `<button data-a="anAnda" data-v="${k}" aria-label="${l}">${ic(`<path d="${d}"/>`, 22)}</button>`).join('')}</div>
     <p class="tag" id="ann"></p><div id="anl" class="linhasE"></div><p class="moves lnc" id="anm"></p></article>` }
   let anP = 0
