@@ -1,0 +1,58 @@
+// Aba Hoje: o treino do dia em três passos, o que mudou desde ontem e os baralhos.
+import { db, cfg, setCfg, cardsOf, myDecks, myCourses, joined } from './store.js'
+import * as S from './sched.js'
+import * as Q from './lista.js'
+import * as P from './pontos.js'
+import { esc, line } from './render.js'
+import { boneco } from './elenco.js'
+import { art } from './art.js'
+import { som } from './som.js'
+import { confetti } from './fx.js'
+import { ABERTAS, N_LINHAS } from './aber/catalogo.js'
+import { COURSES } from './content.js'
+import { N_LICOES } from './fund/curso.js'
+import { FINPOS } from './finpos.js'
+import { BANK } from './bank.js'
+
+const N_POS = [FINPOS, BANK].reduce((n, B) => n + Object.values(B).reduce((a, x) => a + Object.values(x).reduce((b, l) => b + l.length, 0), 0), 0)
+const FINAIS = ['fin1', 'fin2', 'fin3', 'fin4', 'fin5', 'finais'], N_FIN = COURSES.filter(([k]) => FINAIS.includes(k)).reduce((n, [, c]) => n + c.units.reduce((a, u) => a + u.lessons.filter(l => l.kind !== 'prova').length, 0), 0)
+export function hoje(U) {
+  const { V, A, after, ic, I, btnIc, go, draw, pl, COLORS, seg } = U, META = 5
+  const curso = () => { const c = db.courses.get(cfg.lastCourse), C = joined(c) ? c : myCourses().find(c => U.courseInfo(c).next); return C && { c: C, n: U.courseInfo(C).next } }
+  /** Os três passos: rever, resolver, aprender algo novo. */
+  const passos = () => {
+    const d = P.doDia(), t = S.today(null, true), due = myDecks().reduce((s, x) => s + (t[x.id]?.n || 0), 0), px = U.proxLinha(), cu = curso(), novo = d.li + d.ln > 0
+    return [
+      { k: 'rever', ok: !due, t: due ? `Rever ${pl(due, 'cartão', 'cartões')}` : d.r ? 'Revisões em dia' : 'Nada para rever hoje', s: 'Linhas, erros e lições na hora de voltar', a: 'study', v: '*' },
+      { k: 'pz', ok: d.pz >= META, t: d.pz >= META ? `${d.pz} puzzles resolvidos` : `Resolver ${META} puzzles`, s: d.pz && d.pz < META ? `${d.pz} de ${META}` : 'No seu nível', a: 'pzVai', v: '' },
+      px ? { k: 'novo', ok: novo, t: novo ? 'Você aprendeu algo novo' : `Aprender: ${esc(px.l.n)}`, s: esc(px.a.nome), a: 'linhaHoje', v: px.l.id } : cu?.n ? { k: 'novo', ok: novo, t: novo ? 'Você aprendeu algo novo' : line(cu.n.l.title), s: line(cu.c.title), a: 'licaoHoje', v: '' } : { k: 'novo', ok: novo, t: novo ? 'Você aprendeu algo novo' : 'Escolher o que aprender', s: 'Aberturas, fundamentos ou finais', a: 'tab', v: 'learn' },
+    ]
+  }
+  V.home = () => {
+    const L = passos(), f = L.filter(x => x.ok).length, q = P.sequencia(), due = Q.dueLists(), t = S.today(null, true), D = myDecks().filter(d => cardsOf(d.id).some(c => !c.hold)), ult = U.partidas().find(p => p.res === 0 && !p.an && p.t > Date.now() - 4 * 864e5)
+    if (f === 3 && cfg.treinou !== P.dia()) setTimeout(() => { if (cfg.treinou === P.dia()) return; setCfg({ treinou: P.dia() }); P.feito('Xadrez', 'meta'); confetti(true); som('sequencia', 0, .2) }, 300)
+    return `${U.greet()}<header class="hero comcapi"><div><h1>${f === 3 ? 'Treino completo' : f ? `Faltam ${3 - f}` : 'Treino de hoje'}</h1><p class="sub">${f === 3 ? 'Agora é jogar. Amanhã tem outro.' : q.now > 1 && !q.hoje ? `Sua sequência de ${q.now} dias espera por você.` : 'Uns dez minutos, e o dia está feito.'}</p></div><button class="quemb" data-a="cutuca" aria-label="Capi, a mascote">${boneco('capi', { h: f === 3 ? 'feliz' : q.now || !q.best ? 'ok' : 'dorme', n: q.now })}</button></header>
+      <section class="passosH">${L.map((x, i) => `<button data-a="${x.a}" data-v="${esc(x.v)}" class="${x.ok ? 'ok' : L.findIndex(y => !y.ok) === i ? 'agora' : ''}"><i>${x.ok ? ic(I.check, 20) : i + 1}</i><span><b>${x.t}</b><small>${x.s}</small></span></button>`).join('')}</section>
+      ${U.hoje()}${U.salvaCard()}${ult ? `<button class="resume" style="--c:#FF7A5C" data-a="partida" data-v="${esc(ult.id)}"><i>${ic(I.eye, 22)}</i><span><b>O que deu errado contra ${esc(ult.rival)}?</b><small>Analise e transforme os erros em treino</small></span></button>` : !Object.keys(cfg.contas || {}).length && !cfg.semConta ? `<button class="resume" style="--c:#62D292" data-a="partidas"><i>${ic(I.file, 22)}</i><span><b>Ligar Chess.com ou Lichess</b><small>Para o treino sair das suas partidas</small></span></button>` : ''}
+      ${U.duoCard()}${U.desafioCard()}${U.chamaCard()}${due.length ? U.dueRows(due, 2) : ''}
+      ${D.length ? `<section class="paper solto"><h2>Meus baralhos</h2>${D.map(d => `<button class="drow" data-a="deck" data-v="${d.id}"><i style="--c:${COLORS[d.color]}"></i><span><b>${esc(d.name)}</b><small>${pl(cardsOf(d.id).filter(c => !c.hold).length, 'cartão', 'cartões')}</small></span><em>${t[d.id]?.n || ''}</em></button>`).join('')}</section>` : ''}<button class="line" data-a="newDeck">${ic(I.plus)} Novo baralho</button>${U.escondidos().length ? `<button class="line" data-a="escondidos">Baralhos escondidos (${U.escondidos().length})</button>` : ''}`
+  }
+  // ---------- Aprender ----------
+  const porta = (a, v, ar, c, t, s) => `<button data-a="${a}" data-v="${v}" style="--c:${COLORS[c]}">${art(ar)}<b>${t}</b><small>${s}</small></button>`, prog = k => { const c = db.courses.get('c:' + k), n = c ? U.courseInfo(c).pct : 0; return n ? ` ${Math.round(n * 100)}%` : '' }
+  V.learn = () => {
+    const nl = U.linhasFeitas(), R = U.repertorio(), M = myCourses().filter(c => !c.builtin || c.units.some(u => u.lessons.some(l => l.done || l.lida || l.pag)))
+    return `<header class="hero sm"><h1>Aprender</h1></header><main class="form"><div class="mats">${porta('aberturas', '', 'cavalo', 1, 'Aberturas', `${ABERTAS.length} aberturas, ${N_LINHAS} linhas${nl ? `. Você sabe ${nl}` : ''}`)}${porta('cursoVai', 'fund', 'pawn', 2, 'Fundamentos', `${N_LICOES} lições curtas${prog('fund')}`)}${porta('finaisT', '', 'rei', 4, 'Finais', `${N_FIN} lições, ${N_POS} posições`)}${porta('cursoVai', 'tat', 'alvo', 0, 'Táticas', `Os padrões, um a um${prog('tat')}`)}</div>
+    ${R.length ? `<section class="paper solto"><h2>Meu repertório</h2>${R.map(U.filaAb).join('')}</section>` : `<button class="line" data-a="planoAb">${ic(I.path)} Montar plano com as minhas partidas</button>`}
+    ${M.length ? `<section class="block"><h2>Continuar</h2>${U.meusCursos(M)}</section>` : ''}<button class="line" data-a="cursoVai" data-v="abert">${ic(I.livro)} Como pensar na abertura, em 16 lições</button></main>`
+  }
+  const FN = Object.fromEntries(COURSES), TB = { kpk: 'Rei e peão contra rei', pawns: 'Finais de peões', freeze: 'Um peão segura dois', escape: 'Escapar da trava', rook: 'Torre e peão contra torre', queen: 'Dama contra peão', minor: 'Bispo e peão da torre', mate: 'Mates básicos' }
+  V.finaisT = () => `<div class="bar">${btnIc('back', 'back', 'Voltar')}<h2>Finais</h2></div><main class="form"><p class="sub">Aprenda por faixa de rating e jogue cada posição contra a engine. Ela defende com tudo.</p><section class="paper solto"><h2>Lições</h2>${FINAIS.map(k => { const c = db.courses.get('c:' + k), i = U.courseInfo(c); return `<button class="drow" data-a="cursoVai" data-v="${k}"><i class="ring" style="--c:${COLORS[c.color]};--p:${i.pct}"></i><span><b>${line(FN[k].title)}</b><small>${line(FN[k].desc)}</small></span></button>` }).join('')}</section>
+    <section class="block"><h2>Jogar posições</h2><div class="trs dentro">${FINAIS.slice(0, 5).map((k, i) => `<button class="tr" data-a="trFin" data-v="${k}"><b>${['Iniciante', '1000 a 1200', '1200 a 1400', '1400 a 1600', '1600 a 1800'][i]}</b><small>Seis sorteadas</small></button>`).join('')}</div></section><section class="block"><h2>Por tema</h2>${Object.entries(TB).map(([k, t]) => `<div class="cat"><span class="nome"><b>${t}</b></span>${['win', 'draw'].filter(g => BANK[k][g]?.length).map(g => `<button class="join in" data-a="tBank" data-v="${k}:${g}">${g === 'win' ? 'Ganhar' : 'Empatar'}</button>`).join('')}</div>`).join('')}</section></main>`
+  U.vocePe = s => `<div class="topoV">${seg('vcTab', [['stats', 'Progresso'], ['social', 'Social']], s)}</div>`
+  Object.assign(A, {
+    vcTab: s => U.tab(s), finaisT: () => go('finaisT'), linhaHoje: id => { const [k] = id.split(':'); go('abertura', { k }); A.linha(id) },
+    licaoHoje: () => { const x = curso(); if (!x) return; go('course', { id: x.c.id }); A.lesson(x.n.l.id) },
+    cursoVai: k => { const id = 'c:' + k; if (!joined(db.courses.get(id))) U.join(id); go('course', { id }) },
+  })
+  void [after, draw]
+}

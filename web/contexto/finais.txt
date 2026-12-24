@@ -1,0 +1,275 @@
+## finais
+No diagrama, com as pretas para jogar, o rei alcança || Kh1 Pa4 / Kf4 b || As pretas jogam. O rei preto alcança o peão de a4 antes de ele promover?
+Um peão branco está em h2, com as brancas para jogar || Ka1 Ph2 / Kc5 w || As brancas jogam. Para saber se o rei preto alcança o peão de h2, que quadrado você desenha?
+Por que a regra do quadrado falha se há um peão || Kh1 Pa5 / Ke4 Pc6 b || O quadrado do peão diz se um rei alcança um peão que corre para promover. Por que a regra falha quando há um obstáculo no caminho do rei, como o peão de c6 aqui?
+Como se desenha o quadrado do peão passado || Kh1 Pa4 / Kf4 b || O peão de a4 corre para promover. Como se desenha o quadrado dele, para saber se o rei preto o alcança?
+Peão na segunda fila: de onde se conta || Ka1 Ph2 / Kc5 w || O peão de h2 ainda não andou, e as brancas jogam. De que fila se conta o quadrado dele?
+A regra do quadrado vale se o outro rei || Kb5 Pa4 / Kf4 b || O rei branco apoia o peão de a4. A regra do quadrado ainda serve para saber se as pretas param o peão?
+Peão branco em c5 e rei preto em g6 || Kh1 Pc5 / Kg6 b || As pretas jogam. O rei preto alcança o peão de c5?
+Peão branco em b4 e rei preto em g4 || Kh1 Pb4 / Kg4 w || As brancas jogam. O rei preto alcança o peão de b4?
+O quadrado de um peão em d4 tem lado || Pd4 / -
+Dois peões passados separados, sem rei por perto || Ka1 Pb5 Pd5 / Kc7 b || As brancas têm dois peões passados e separados, com o rei longe. Eles conseguem se defender sozinhos do rei preto? De que depende?
+No diagrama, com as brancas para jogar, qual é o resultado || Ke4 Pe3 / Ke6 w || As brancas jogam. Com o melhor jogo dos dois lados, qual é o resultado?
+Com o rei em e4 e o peão em e2, e o rei preto em e6 || Ke4 Pe2 / Ke6 w || As brancas têm a vez, e os reis estão de frente. Por que mesmo assim elas ganham?
+Os reis estão em e1 e e7, e as brancas jogam || Ke1 / Ke7 w || As brancas jogam. Tomar a oposição é deixar os reis de frente, com número ímpar de casas entre eles e a vez do outro. Que lance do rei branco pela coluna e consegue isso?
+Você defende sem peão. O que procura || Ke4 Pe3 / Ke7 b || Você joga de pretas, só com o rei, contra rei e peão. O que procura para empatar?
+O que é ter a oposição || Ke4 / Ke6 b || Os dois reis estão de frente. O que é ter a oposição?
+O que é um tempo de reserva || Ke4 Pe2 / Ke6 w || As brancas têm um tempo de reserva com o peão de e2. O que é um tempo de reserva?
+Quando o rei adversário cede para um lado || Ke4 Pe3 / Kd6 w || Os reis estavam de frente, em e4 e e6, e o preto teve de ceder para um lado. O branco avança {{c1::pelo outro}}. Isso se chama {{c2::flanquear}}.
+Reis em d4 e d6, com as brancas para jogar || Kd4 / Kd6 w || As brancas jogam. Quem tem a oposição?
+Reis em c3 e f6 estão em oposição || Kc3 / Kf6 - || Estes dois reis estão em oposição?
+O que é oposição diagonal || Kc3 / Ke5 b || Estes reis estão em oposição diagonal. O que é isso?
+Por que avançar o peão cedo demais estraga || Ke3 Pe4 / Ke6 w || As brancas têm rei e peão contra rei. Por que avançar o peão cedo demais, à frente do rei, estraga o final?
+Peão branco em c3. Quais são as casas-chave || Pc3 / - || Casas-chave são as que garantem a promoção quando o rei branco chega a uma delas. Quais são as deste peão de c3?
+Por que o peão da torre empata com o rei no canto || Kb6 Pa5 / Ka8 w || Com um peão da coluna a ou h, o rei preto no canto empata. Por que isso acontece, se um peão do centro ganharia?
+Vai trocar as últimas peças e ficar com rei e peão de h || Kg3 Rd1 Ph4 / Ke7 Rd8 w || Você joga de brancas e pode trocar as torres, ficando com rei e peão de h contra rei. O que confere antes?
+Casas-chave de um peão em e4 || Pe4 / - || Casas-chave são as que garantem a promoção quando o rei branco chega a uma delas. Quais são as deste peão de e4?
+Peão da torre: quando empata sempre || Kb5 Pa4 / Kd7 b || O peão das colunas a e h se chama peão da torre. Quando rei e peão da torre contra rei empatam sempre?
+Peão branco em d5. Qual destas **não** || Pd5 / - || Casas-chave são as que garantem a promoção quando o rei branco chega a uma delas. Qual destas **não** é casa-chave do peão de d5?
+Peão branco em h4, rei branco em g6 || Kg6 Ph4 / Kg8 w || As brancas jogam. Com o melhor jogo dos dois lados, o resultado é:
+Peão em b2: as casas-chave || Pb2 / - || Casas-chave são as que garantem a promoção quando o rei branco chega a uma delas. As do peão de b2 são {{c1::a4, b4 e c4}}.
+Peão da torre: que casas o atacante || Kd5 Pa4 / Ke8 - || Para ganhar com um peão da coluna a ou h, que casas o rei branco precisa controlar?
+Como usar as casas-chave quando você defende || Kd3 Pe3 / Ke7 - || Você joga de pretas, só com o rei. As casas-chave do peão de e3 são d5, e5 e f5. Como usar isso para se defender?
+Descreva o plano para ganhar com rei e peão || Ke3 Pe2 / Ke7 w || As brancas jogam, com o rei à frente do peão. Descreva o plano para ganhar.
+Depois do congelamento, por que o peão de trás || Kd6 Pe5 / Ka7 Pf7 Pe6 b || O peão branco de e5 congela os peões pretos de e6 e f7. Por que o de f7 não se salva andando duas casas, até f5?
+Peões pretos em h6 e g7. Que lance branco congela os dois, e || Kh1 Ph4 / Kh7 Ph6 Pg7 w || As brancas jogam. Que lance congela os peões de g7 e h6, ou seja, paralisa os dois com um só peão? Explique.
+Onde o congelamento rende mais || Kd6 Pe5 / Ka7 Pf7 Pe6 - || Congelar é parar dois peões com um só, como o de e5 faz com os de e6 e f7. Em que tipo de posição isso rende mais?
+O que é o deep freeze || Kh1 Pa5 / Kh7 Pa6 Pb7 - || O peão de a5 faz um deep freeze, ou congelamento, nos peões pretos. Como isso funciona?
+Em que fila está o peão branco que congela || Kh1 Pa4 / Kh7 Pa6 Pb7 w || As brancas querem congelar os dois peões pretos com um só. Em que fila o peão branco precisa chegar?
+No deep freeze com peão branco em b5 || Kh1 Pb5 / Kh7 - || O peão de b5 congela dois peões pretos, que não aparecem no tabuleiro. Em que casas eles estariam?
+O peão de trás não pode andar uma casa || Kh1 Pa5 / Kh7 Pa6 Pb7 b || O peão branco de a5 congela os dois pretos. O de b7 não pode andar uma casa porque é {{c1::capturado}}, nem duas porque é capturado {{c2::en passant}}.
+Que peão resolve o congelamento || Kh1 Pa5 / Kh7 Pa6 Pb7 Pc7 - || O peão de a5 congela os de a6 e b7. Que ajuda pode soltar os peões pretos?
+Por que o deep freeze vale como um peão a mais || Kh1 Pa5 / Kh7 Pa6 Pb7 - || O peão de a5 congela dois peões pretos. Por que isso vale como um peão a mais, e não dois?
+Você pode congelar agora ou centralizar o rei || Kd3 Pa4 / Ke6 Pa6 Pb7 w || As brancas jogam. Podem congelar os dois peões pretos com a5 ou trazer o rei ao centro. Se esperarem, as pretas avançam um peão e escapam. O que fazer?
+O que você verifica antes de congelar || Kh1 Pa4 / Kd6 Pa6 Pb7 w || As brancas pensam em jogar a5 para congelar os dois peões pretos, mas o rei delas está longe. O que verificar antes?
+Você está pior e tem a chance de congelar || Ke3 Pa4 Ph2 / Kh3 Pa6 Pb7 Pd6 w || As brancas têm um peão a menos e podem congelar os peões de a6 e b7 com a5. Vale a pena?
+Que pergunta decide se é hora de congelar || Kd3 Pa4 / Ke6 Pa6 Pb7 w || As brancas podem congelar os dois peões pretos com a5. Que pergunta decide se já é a hora?
+Qual é o risco do peão que congela || Kh1 Pa5 / Kd6 Pa6 Pb7 - || O peão de a5 congela os de a6 e b7. Qual é o risco que ele corre?
+Peão branco em h4, peões pretos em g7 e h6, com as pretas || Kd3 Ph4 / Kd6 Pg7 Ph6 b || As pretas jogam. As brancas ameaçam h5, que congela os dois peões. O que evita isso?
+Você pode congelar, mas seu peão cairia || Kd4 Pa4 Pf4 / Kc7 Pa6 Pb7 Pf5 w || As brancas podem congelar os peões de a6 e b7 com a5, mas o rei preto tomaria esse peão em três lances. O que conferir?
+A pergunta a fazer a cada lance em finais de peões || Kd3 Pa4 / Ke6 Pa6 Pb7 w
+Por que esse tema costuma ser decidido por um único tempo || Kd3 Pa4 / Ke6 Pa6 Pb7 w || As brancas ameaçam a5, que congela os dois peões pretos. Por que esse golpe costuma ser decidido por um único lance?
+Seus peões estão em a6 e b7, e o branco está em a4 || Kd3 Pa4 / Kd6 Pa6 Pb7 b || Você joga de pretas. As brancas ameaçam a5, que congela seus dois peões. Qual destes lances evita isso?
+Por que um lance de peão pode valer mais || Kd3 Pa4 / Kd6 Pa6 Pb7 b || Você joga de pretas, e as brancas ameaçam a5, que congela seus dois peões. Por que um lance de peão vale mais que centralizar o rei aqui?
+Como evitar um deep freeze || Kd3 Pa4 / Kd6 Pa6 Pb7 b || As brancas ameaçam a5, que congela os peões de a6 e b7. Como as pretas evitam?
+Seus peões estão em f7 e e6 || Kd3 Pe4 / Kc7 Pf7 Pe6 b || Você joga de pretas. As brancas ameaçam e5, que congela seus dois peões. Que lance previne isso?
+Já fui congelado. O que tentar || Kd3 Pa5 / Kd6 Pa6 Pb7 b || Os peões pretos já estão congelados pelo de a5. O que as pretas podem tentar?
+Por que peões em fila lado a lado || Kd3 Pa4 / Kd6 Pa6 Pb6 - || Os peões pretos estão lado a lado. Por que assim é mais difícil congelar os dois com um só peão?
+Explique por que congelar dois peões costuma levar || Kd3 Pa5 / Kd6 Pa6 Pb7 b || O peão de a5 congela os dois pretos. Por que isso costuma levar ao zugzwang, a obrigação de fazer um lance ruim?
+Na posição do diagrama, com as brancas para jogar, quem ganha || Kf5 Pe4 / Kd4 Pe5 w || As brancas jogam. Quem ganha?
+Por que a triangulação funciona só para um dos lados || Kd5 Pa5 Pc6 / Kc8 Pa6 w || O rei branco vai a c4, d4 e volta a d5. Assim passa a vez às pretas: é a triangulação. Por que o rei preto não consegue fazer o mesmo?
+Você está em zugzwang se jogar || Kf5 Pe4 Ph2 / Kd4 Pe5 w || As brancas jogam. Se mexerem o rei, perdem o peão de e4. O que o peão de h2 lhes dá?
+O que é zugzwang mútuo || Kf5 Pe4 / Kd4 Pe5 - || Esta posição é um zugzwang mútuo. O que isso quer dizer?
+Para que serve a triangulação || Kd5 Pa5 Pc6 / Kc8 Pa6 w || O rei branco pode ir a c4, d4 e voltar a d5: é a triangulação. Para que serve essa volta?
+O que torna possível a triangulação || Kd5 Pa5 Pc6 / Kc8 Pa6 w || As brancas ganham dando uma volta com o rei: c4, d4 e de novo d5. O que torna possível essa triangulação?
+Além da triangulação, como se perde um tempo || Kd5 Pa5 Pc6 / Kc8 Pa6 w || Às vezes convém passar a vez ao adversário. Aqui o rei branco faz isso com a volta c4, d4, d5. De que outras formas se perde um tempo?
+Zugzwang {{c1 || Kf5 Pe4 / Kd4 Pe5 -
+Você tem um lance de peão sobrando || Kf5 Pe4 Ph2 / Kd4 Pe5 w || As brancas têm um lance de peão sobrando, com o de h2, e as pretas não têm nenhum. Quando usar um lance assim?
+Por que o zugzwang é comum em finais || Kf5 Pe4 / Kd4 Pe5 - || Zugzwang é ser obrigado a fazer um lance ruim, como acontece aqui com quem tem a vez. Por que ele é comum em finais e raro no meio-jogo?
+Qual é o papel do peão passado distante || Kf3 Pa4 Pf2 Pg3 Ph2 / Kg7 Pf7 Pg6 Ph7 w || O peão de a4 é passado e está longe dos outros. Qual é o papel dele?
+No diagrama, por que começar com a6 é pior || Kg1 Pa5 Pb5 Pc5 / Kg8 Pa7 Pb7 Pc7 w || As brancas jogam e querem abrir caminho para um peão. Por que começar com a6 é pior que com b6?
+O adversário pode romper com três peões || Kg1 Pa5 Pb5 Pc5 / Kf8 Pa7 Pb7 Pc7 - || As brancas podem sacrificar peões para um deles passar, começando por b6. Qual é a defesa mais segura das pretas contra essa ruptura?
+Para que serve um peão passado distante || Kf3 Pa4 Pf2 Pg3 Ph2 / Kg7 Pf7 Pg6 Ph7 w || O peão de a4 é um peão passado distante. Para que ele serve?
+Três peões contra três frente a frente || Kg1 Pa5 Pb5 Pc5 / Kg8 Pa7 Pb7 Pc7 w || As brancas jogam, três peões contra três. Qual deles avança para romper a barreira?
+Depois de b6 cxb6 na ruptura || Kg1 Pa5 Pc5 / Kg8 Pa7 Pb7 Pb6 w || As brancas sacrificaram um peão em b6, e as pretas tomaram com o de c7. Que lance branco faz um peão passar?
+Um peão passado distante obriga || Kf3 Pa4 Pf2 Pg3 Ph2 / Kg7 Pf7 Pg6 Ph7 w
+O que é uma maioria de peões || Kf3 Pa4 Pb4 / Kf7 Pb7 w || No lado esquerdo do tabuleiro, as brancas têm uma maioria de peões. O que isso quer dizer?
+Regra prática para mobilizar uma maioria || Kf3 Pa4 Pb4 / Kf7 Pb7 w || As brancas têm dois peões contra um. Qual deve avançar primeiro, e por quê?
+Quando a ruptura não funciona || Kg1 Pa5 Pb5 Pc5 / Ke7 Pa7 Pb7 Pc7 w || As brancas pensam em romper com b6, sacrificando peões para um deles passar. Quando esse golpe não funciona?
+Em um final de peões igual, que três coisas || Ke2 Pa2 Pb2 Pg2 Ph2 / Ke7 Pa7 Pb7 Pg7 Ph7 w || Este final de peões está igual. Que três coisas você compara primeiro para saber quem está melhor?
+Com dama e rei contra rei, o que mais causa empate || Kc3 Qe4 / Kg7 w || As brancas têm dama e rei contra rei. O que mais causa empate nesse final?
+Por que dar xeques seguidos com a dama || Kc3 Qe4 / Kg7 w || As brancas querem dar mate com rei e dama. Por que dar um xeque atrás do outro costuma atrasar?
+Mate com torre: qual é o papel do seu rei || Kd4 Rh7 / Kd8 w || As brancas querem dar mate com rei e torre. Qual é o papel do rei branco?
+No mate de rei e torre, quando dar xeque || Kd3 Ra5 / Kf6 w || As brancas querem dar mate com rei e torre. Em que momento a torre deve dar xeque?
+Dama contra rei: como evitar o afogamento || Kc3 Qe4 / Kg8 w || As brancas têm a dama contra o rei sozinho. Como evitar o afogamento, em que o rei preto fica sem lances e a partida empata?
+Quantos lances, no máximo, leva o mate de rei e torre || Ka1 Rh1 / Ke5 w || Com jogo perfeito, quantos lances leva no máximo o mate de rei e torre contra rei?
+Por que a torre sozinha não dá mate || Ka1 Rd1 / Ke5 - || Por que a torre, sem a ajuda do rei, não dá mate no meio do tabuleiro?
+O peão branco acabou de ir de e5 a e6 || Kd5 Pe6 Rh7 / Ke8 Ra6 b || Você joga de pretas e quer empatar. O peão branco acabou de ir de e5 a e6. Para onde vai sua torre?
+Por que a torre espera o peão avançar || Kd5 Pe5 Rh7 / Ke8 Ra6 b || As pretas empatam mantendo a torre na sexta fila até o peão avançar. Por que esperar, em vez de já descer a torre para dar xeques?
+Defesa de Philidor: onde fica a torre || Kd5 Pe5 Rh7 / Ke8 Ra1 b || As pretas querem empatar com a defesa de Philidor. Onde a torre delas deve ficar, antes e depois de o peão avançar?
+Contra peão branco, a torre preta espera || Kd5 Pe5 Rh7 / Ke8 Ra1 b || Na defesa de Philidor, a torre preta espera na {{c1::sexta}} fila. Com as cores trocadas, contra peão preto, a torre branca espera na {{c2::terceira}}.
+O peão branco ainda está em e5 e o rei em d5 || Kd5 Pe5 Rh7 / Ke8 Ra6 b || As pretas jogam e querem empatar. A torre de a6 deve:
+Por que descer a torre cedo demais || Kd5 Pe5 Rh7 / Ke8 Ra6 b || As pretas se defendem. Por que é erro descer a torre já, antes de o peão ir a e6?
+Onde a torre rende mais em relação a um peão passado || Kg2 Pa5 Rd1 / Kf6 Rc8 - || As brancas têm um peão passado em a5. Onde uma torre rende mais em relação a um peão assim?
+O que é a "distância de xeque" || Ke7 Pe6 Rf1 / Kg7 Ra8 b || Em finais de torre, quem defende dá xeques de longe. O que é a "distância de xeque" da torre?
+Por que a torre vai à quarta fila e não || Kd8 Pd7 Re1 / Kf7 Rc2 w || As brancas ganham levando a torre a e4. Por que à quarta fila, e não à terceira ou à quinta?
+Que condição sobre o rei preto a posição de Lucena || Kd8 Pd7 Re1 / Kf7 Rc2 w || Esta é a posição de Lucena, em que as brancas ganham. Que condição sobre o rei preto ela exige?
+O que é a ponte na posição de Lucena || Kd8 Pd7 Re1 / Kf7 Rc2 w || Na posição de Lucena, as brancas ganham construindo uma ponte com a torre. O que é a ponte?
+Na ponte, a torre branca vai à || Kd8 Pd7 Re1 / Kf7 Rc2 w || Para ganhar aqui, as brancas constroem a ponte: a torre vai à {{c1::quarta}} fila para depois {{c2::interpor}} contra os xeques.
+Qual é o primeiro passo se o rei preto está em d8 || Kb8 Pb7 Rc1 / Kd8 Ra2 w || As brancas jogam e precisam tirar o rei da frente do peão. O rei preto está perto. Qual é o primeiro passo?
+Para que a torre vai à quarta fila na ponte || Kd8 Pd7 Re4 / Kf7 Rc2 - || As brancas levaram a torre à quarta fila. Para que ela vai servir ali?
+Lucena ou Philidor: como saber || Kd4 Pd5 Rh1 / Kf7 Ra8 - || Torre e peão contra torre caminha para Lucena, que ganha, ou para Philidor, que empata. Como saber para qual?
+O que significa "cortar o rei" || Kb3 Pb4 Re1 / Kf6 Rb8 - || A torre de e1 corta o rei preto. O que isso significa?
+Com seu rei longe, contra qual peão na sétima || Kh8 Qe8 / Kb2 Pc2 w || Dama contra um peão a um passo de promover, com o rei branco longe, como aqui. Contra o peão de qual coluna a dama ganha?
+Você defende com o rei perto de h8 contra bispo || Kf4 Bd3 Ph4 / Kg7 - || Você joga de pretas, só com o rei. O bispo branco anda pelas casas claras, e o peão é de h. O que você faz para empatar?
+Peão branco em a5 e bispo que controla casas escuras || Kc5 Be3 Pa5 / Ka8 - || O bispo branco anda pelas casas escuras, e a casa de promoção, a8, é clara. Com o melhor jogo, qual é o resultado?
+Dama contra peão na sétima: em quais colunas || Kh8 Qb4 / Ke2 Pd2 w || Com o rei branco longe, a dama ainda ganha contra este peão de d2, a um passo de promover. Em quais colunas o peão poderia empatar?
+O que é o bispo da cor errada || Kg6 Bf1 Ph5 / Kh8 w || Este final é empate, porque o bispo branco é o da cor errada. O que isso quer dizer?
+Contra peão de {{c1::a, c || Kh8 Qb4 / Ke2 Pd2 w || Contra este peão de d2 a dama ganha. Contra um peão das colunas {{c1::a, c, f ou h}} a um passo de promover, ela pode não ganhar, por causa do {{c2::afogamento}}.
+Peão branco em h, bispo branco que anda || Kg5 Be3 Ph5 / Kg8 w || O bispo branco anda pelas casas escuras. A casa de promoção do peão, h8, é:
+Peão branco em a, bispo branco de casas escuras || Kc5 Be3 Pa5 / Kb8 w || O bispo branco anda pelas casas escuras. Para ajudar este peão a promover, ele é:
+Como a dama ganha contra peão central na sétima || Kh1 Qb4 / Ke2 Pd2 w || As brancas jogam, e o peão preto está a um passo de promover. Como a dama ganha?
+Você tem torre e bispo contra torre || Kg3 Rd1 Be2 Ph4 / Ke7 Rd8 w || As brancas pensam em trocar as torres e ficar com bispo e peão de h contra rei. O que conferir antes?
+Em torre e peão contra torre, qual fato || Kd4 Pd5 Rh1 / Kf7 Ra8 - || Em torre e peão contra torre, como aqui, que fato sobre o rei que defende separa a vitória do empate?
+## fin1
+Na escada com duas torres, o que faz || Ka1 Ra4 Rb3 / Ke5 w || As torres empurram o rei preto fila por fila, no mate da escada. Uma dá xeque. O que faz a outra?
+O rei ataca sua torre de g6 || Ka1 Rg6 Rh5 / Kf7 w || Você joga de brancas, e o rei preto ataca sua torre de g6. O que fazer?
+Quem precisa ajudar no mate da escada || Ka1 Ra4 Rb3 / Ke5 w || As brancas têm duas torres contra o rei e vão dar o mate da escada. Quem precisa ajudar as torres?
+Mate da escada: o que fazer quando || Ka1 Rg6 Rh5 / Kf7 w || No mate da escada, o rei preto chegou perto e ataca uma torre. O que fazer?
+Qual é a melhor distância da dama || Ka1 Qh1 / Ke5 w || As brancas vão cercar o rei preto com a dama. Qual é a melhor distância entre os dois?
+O rei preto está preso entre g8 e h8 || Ke4 Qe7 / Kg8 w || As brancas jogam. O rei preto só consegue ir de g8 a h8 e voltar. E agora?
+Rei preto em h8, dama branca em g6 || Ke3 Qg6 / Kh8 b || As pretas jogam. A posição é:
+Rei e dama contra rei: a que distância || Ka1 Qh1 / Ke5 w || As brancas têm rei e dama contra rei. A que distância a dama fica do rei preto enquanto o cerca?
+Você não consegue diminuir a caixa || Kc2 Rd4 / Ke6 w || A torre prende o rei preto em uma caixa. Se avançar a d5 para diminuí-la, a torre se perde. O que fazer?
+Quando dar xeque com a torre || Kd3 Ra5 / Kf6 w || As brancas querem dar mate com rei e torre. Quando dar xeque?
+Quantos lances o mate de torre leva || Ka1 Rh1 / Ke5 w || Quantos lances o mate de rei e torre leva, no pior caso, com jogo perfeito?
+Mate de rei e torre: qual é a hora || Kd3 Ra5 / Kf6 w || As brancas querem dar mate com rei e torre. Qual é a hora de dar xeque?
+O que é afogamento || Ke3 Qg6 / Kh8 b || As pretas jogam e estão afogadas: a partida empata. O que é afogamento?
+O rei dele está sozinho no canto || Kd4 Qd7 Pb5 / Kh8 w || As brancas têm dama e peão, e o rei preto está sozinho no canto. Antes de um lance sem xeque, o que conferir?
+Por que às vezes não vale a pena tomar || Ke3 Qd6 / Kh8 Pa6 w || As brancas têm a dama contra rei e peão. Por que às vezes não vale a pena tomar o último peão do adversário?
+O que perguntar antes de cada lance quieto || Kf5 Qe7 / Kg8 w || As brancas estão ganhando. O que perguntar antes de cada lance sem xeque, para não empatar por afogamento?
+## fin2
+O que é ter a oposição || Ke4 / Ke6 b || Os dois reis estão de frente. O que é ter a oposição?
+Rei e dois cavalos contra rei || Ke4 Nd4 Ne3 / Ke7 w || As brancas têm rei e dois cavalos contra o rei sozinho. O que acontece?
+Você tem bispo e peão contra cavalo || Ke3 Be2 Pd4 / Kd6 Nc6 b || Você joga de brancas, com bispo e peão contra cavalo. O que o adversário mais quer?
+Qual destas ganha sozinha contra o rei || Kd4 / Ke6 - || Só restaram os reis. Qual destas peças, somada ao rei branco, bastaria para ganhar?
+Bispo sozinho contra rei || Ke3 Be4 / Ke6 - || As brancas têm só rei e bispo contra rei. Qual é o resultado?
+Defendendo com uma peça a menos || Ke3 Be2 Pd4 / Kd6 Nc6 b || As pretas têm um peão a menos e querem empatar. Qual é o recurso clássico para que não sobre material de mate?
+Contra um bispo de casas claras || Kd3 Qd1 / Kd5 Be6 w || Dama contra bispo. O bispo preto anda pelas casas claras. Onde o rei branco anda melhor?
+O bispo dele está longe do rei || Kc3 Qh1 / Ke6 Ba4 w || As brancas jogam. O bispo preto está longe do rei dele. O que você procura primeiro?
+Como o defensor deve deixar o bispo || Kc3 Qh1 / Ke6 Ba4 - || As pretas se defendem com o bispo contra a dama. Onde o bispo deve ficar?
+Dama contra bispo: por onde || Kd3 Qd1 / Kd5 Be6 w || Dama contra bispo. Por que casas o rei branco se aproxima?
+Um cavalo em casa clara ataca || Ka1 / Kh8 Ne4 - || O cavalo de e4 está em uma casa clara. As casas que ele ataca são:
+Por que o cavalo na borda é fraco || Ka1 / Kh8 Nh4 - || O cavalo preto está na borda do tabuleiro. Por que ali ele é fraco?
+O que confere antes de aproximar o rei contra || Kc2 Qg2 / Kh8 Ne5 w || Você joga de brancas, com dama contra cavalo, e quer aproximar o rei. O que confere antes?
+Cavalo em casa escura || Ka1 / Kh8 Ne5 - || O cavalo de e5 está em uma casa escura. As casas que ele ataca são de que cor?
+As damas acabaram de sair || Kg1 Pa2 Pb2 Pf2 Pg2 Ph2 / Kg8 Pa7 Pb7 Pf7 Pg7 Ph7 w || Você joga de brancas, e as damas acabaram de ser trocadas. O que fazer com o rei?
+Por que os peões pretos caíram || Kd5 Pa2 Pb2 / Kg7 Pa7 Pb7 w || Daqui, o rei branco foi até b7 e capturou os peões pretos. Por que isso foi possível?
+Em um final só de peões, o que você compara || Kd5 Pa2 Pb2 / Kg7 Pa7 Pb7 w || Este é um final só de peões. O que você compara primeiro entre os dois lados?
+Peões são mais fracos quando atacados || Ka5 Pc4 Pb3 / Kh1 Pb7 Pc6 - || O rei branco vai atacar os peões pretos. Por onde os peões são mais fracos?
+Reis em e4 e e6, brancas jogam || Ke4 / Ke6 w || As brancas jogam. Quem tem a oposição?
+O rei dele saiu para a esquerda || Ke4 Pe3 / Kd6 w || Você joga de brancas. O rei preto estava em e6, de frente para o seu, e saiu para d6, à esquerda. Você avança:
+Defendendo contra rei e peão, onde ficar || Ke4 Pe3 / Ke7 b || Você joga de pretas, só com o rei. Onde ficar para empatar?
+Peão branco em h, rei preto em h8 || Kg6 Ph5 / Kh8 w || As brancas têm um peão de h, e o rei preto chegou ao canto. Resultado normal:
+Que casa o rei atacante precisa || Kc5 Pa5 / Ke7 - || Que casa o rei branco precisa alcançar para ganhar com o peão de a?
+Você vai trocar tudo e ficar com um peão de h || Kg3 Rd1 Ph4 / Ke7 Rd8 w || Você joga de brancas e pode trocar as torres, ficando só com o peão de h. O que confere antes?
+Peão de torre: quando empata || Kg5 Ph4 / Ke7 - || Rei e peão da coluna h, ou da a, contra rei. Quando esse final empata?
+## fin3
+Casas-chave de um peão em e4 || Pe4 / - || Casas-chave são as que garantem a promoção quando o rei branco chega a uma delas. Quais são as deste peão de e4?
+Reis em e3 e e7, com a vez das pretas || Ke3 / Ke7 b || As pretas jogam. Quem tem a oposição?
+Quantas casas entre os reis indicam || Ke3 / Ke7 - || Os reis estão na mesma coluna. Que quantidade de casas entre eles indica oposição?
+Para que serve a oposição distante || Kd1 Pe2 / Ke8 w || Os reis ainda estão longe. Para que serve tomar a oposição já de longe, a oposição distante?
+O que é oposição distante || Ke3 / Ke7 b || Estes reis estão em oposição distante. O que é isso?
+Peão branco em c3. Casas-chave || Pc3 / - || Casas-chave são as que garantem a promoção quando o rei branco chega a uma delas. As do peão de c3 são:
+Rei branco em d6, peão em d4 || Kd6 Pd4 / Kd8 - || O rei branco já está em d6, duas filas à frente do peão. Importa de quem é a vez?
+Peão em b2: qual é casa-chave || Pb2 / - || Casas-chave são as que garantem a promoção quando o rei branco chega a uma delas. Qual destas é casa-chave do peão de b2?
+Para que serve o peão passado distante || Kc4 Pa5 Pf2 Pg3 Ph2 / Kc6 Pf7 Pg6 Ph7 w || O peão de a5 é passado e está longe dos outros. Para que ele serve?
+Quando largar a isca || Kc4 Pa5 Pf2 Pg3 Ph2 / Kc6 Pf7 Pg6 Ph7 w || As brancas usam o peão de a5 como isca para afastar o rei preto. Quando devem largar a isca?
+Se o rei dele ignora a isca || Kc4 Pa5 Pf2 Pg3 Ph2 / Kc6 Pf7 Pg6 Ph7 w || O peão de a5 é a isca. Se o rei preto a ignora e vai defender os peões da direita, o que acontece?
+Raposa no galinheiro: qual é o plano || Kc4 Pa5 Pf2 Pg3 Ph2 / Kc6 Pf7 Pg6 Ph7 w || As brancas vão seguir o plano chamado raposa no galinheiro. Qual é ele?
+O peão preto de trás tenta passar || Kh1 Pa5 / Kh7 Pa6 Pb5 w || Você joga de brancas. O peão preto acabou de andar duas casas, de b7 a b5, ao lado do seu. O que você faz?
+Peões pretos em h6 e g7. Que lance branco congela? || Kh1 Ph4 / Kh7 Ph6 Pg7 w || As brancas jogam. Que lance congela os peões de g7 e h6, ou seja, paralisa os dois com um só peão?
+Seus peões estão em a6 e b7, e o branco em a4 || Kd3 Pa4 / Kd6 Pa6 Pb7 b || Você joga de pretas. As brancas ameaçam a5, que congela seus dois peões. O que joga?
+Deep freeze: em que fila fica || Kh1 Pa4 / Kh7 Pa6 Pb7 w || As brancas querem congelar os dois peões pretos com um só, o deep freeze. Em que fila o peão branco precisa ficar?
+O que o bispo precisa para segurar || Ka1 Bh4 / Kf3 Pe3 w || O que o bispo precisa fazer para segurar o peão preto?
+Por que empatou, se o branco perdeu || Kg1 Bh6 / Kb3 Pc2 w || As brancas vão entregar o bispo pelo peão quando ele chegar a c1. Por que a partida empata, mesmo sem o bispo?
+Qual diagonal escolher || Ka1 Bh4 / Kf3 Pe3 w || O bispo pode vigiar o caminho do peão por mais de uma diagonal. Qual escolher?
+Bispo contra peão passado: qual é a condição || Ka1 Bh4 / Kf3 Pe3 w || Bispo contra peão passado. Qual é a condição para o bispo segurar o peão?
+O que torna o cavalo pior que o bispo || Kf1 Nd1 / Kc4 Pd3 b || O cavalo branco tenta segurar o peão preto. O que torna o cavalo pior que o bispo nessa tarefa?
+Que peão mais incomoda o cavalo || Kf1 Nd1 / Kc4 Pd3 b || O cavalo consegue segurar este peão do centro. Que peão o incomodaria mais?
+O que procurar quando o cavalo está um lance atrasado || Kg1 Na5 / Kb2 Pa3 w || As brancas jogam. O cavalo está um lance atrasado para parar o peão de a3. O que procurar?
+Contra que peão o cavalo defende pior || Kf1 Nd1 / Kc4 Pd3 b || O cavalo segura bem este peão do centro. Contra que peão ele defende pior?
+Do que depende torre contra peão || Kd5 Rh1 / Kb3 Pc3 w || Torre contra um peão que vai promover. Do que depende o resultado?
+Seu rei está longe e o peão na sétima || Kh8 Rh1 / Kb3 Pc2 w || Você joga de brancas. Seu rei está longe, e o peão preto está a um passo de promover, com o rei ao lado. O resultado mais comum é:
+O rei dele está na terceira fila e o peão || Ka1 Rh1 / Ke6 Pe4 w || Você joga de brancas, com o rei longe. O rei preto ainda não passou do meio do tabuleiro. O que a torre faz primeiro?
+Torre contra peão: o que decide || Kd5 Rh1 / Kb3 Pc3 w || Torre contra um peão que vai promover. O que decide se as brancas ganham?
+## fin4
+Como se desenha o quadrado do peão passado || Kh1 Pa4 / Kf4 b || O peão de a4 corre para promover. Como se desenha o quadrado dele, para saber se o rei preto o alcança?
+Cavalo e peão da torre: em que fila || Kf4 Ng4 Ph6 / Kh8 w || As brancas têm cavalo e peão da coluna h. Em que fila o peão deve esperar até o rei chegar?
+O que é a ponte na posição de Lucena || Kg8 Pg7 Rf1 / Ke7 Rh2 w || Na posição de Lucena, as brancas ganham construindo uma ponte com a torre. O que é a ponte?
+Defendendo, o peão está em e4 || Kf4 Pe5 / Ke6 b || Você joga de pretas, e seu rei precisa recuar. Qual é a casa mais segura?
+O peão branco chega a e7 dando xeque || Kd6 Pe7 / Kd8 b || O peão branco acabou de chegar a e7 dando xeque. Com a melhor defesa das pretas, o lado branco:
+O atacante escolhe a casa do rei || Ke3 Pe2 / Kd6 w || As brancas vão escolher a próxima casa do rei. Devem escolher pensando em quê?
+Defendendo contra rei e peão, para onde recuar || Kd5 Pd6 / Kd7 b || As pretas jogam, só com o rei. Para onde devem recuar para empatar?
+Qual pergunta vem antes de trocar as torres || Ke3 Rd4 Pe2 / Ke6 Rd6 w || As brancas podem trocar as torres. Que pergunta vem antes?
+Por que a troca funcionou || Ke3 Rd4 Pe2 / Ke6 Rd6 w || As brancas trocaram as torres em d6 e ganharam o final de rei e peão. Por que a troca funcionou?
+Você defende, com torre contra torre e peão || Ke3 Rd4 Pe2 / Ke6 Rd6 - || Você joga de pretas, com torre contra torre e peão. Quando oferecer a troca das torres?
+Três perguntas antes de trocar tudo || Ke3 Rd4 Pe2 / Ke6 Rd6 w || As brancas podem trocar as torres e ficar com rei e peão contra rei. Que três perguntas fazer antes?
+O que o peão de trás oferece || Ke5 Pe4 Pe2 / Ke7 w || As brancas têm peões dobrados na coluna e. O que o de trás, em e2, oferece?
+Quando usar o lance do peão de trás || Ke5 Pe4 Pe2 / Ke7 w || As brancas guardam um lance com o peão de e2. Quando usá-lo?
+Dobrados na coluna h, com o rei dele || Kg6 Ph5 Ph4 / Kh8 w || As brancas têm dois peões, os dois na coluna h, e o rei preto está no canto. Com o melhor jogo:
+Dobrados contra rei: por que ganham || Ke5 Pe4 Pe2 / Ke7 w || Com um peão só, este final empataria. Por que ele se ganha com os dois peões na mesma coluna?
+Rei branco em h7 à frente do peão de h6 || Kh7 Ph6 / Kf7 b || As pretas jogam. O rei branco está preso à frente do próprio peão. O que as pretas fazem para empatar?
+Quem ficou afogado || Kh8 Ph7 / Kf7 w || As brancas jogam, e a partida acabou empatada por afogamento. Quem ficou afogado?
+Para que lado vale ficar em c7 e c8 || Ka7 Pa6 / Kc7 - || O rei branco está preso à frente do peão, e as pretas empatam indo e vindo entre c7 e c8. Contra que peão essas casas servem?
+Rei atacante preso à frente do peão de h || Kh7 Ph6 / Kf7 - || O rei branco está preso à frente do peão de h. Entre que casas o rei preto fica para empatar?
+Peão branco em a4, rei preto em f4 || Kh1 Pa4 / Kf4 b || As pretas jogam. O rei preto alcança o peão de a4?
+Peão em d4: até que coluna || Pd4 / - || Para saber se um rei alcança este peão, desenha-se um quadrado de d4 até a oitava fila. Para a direita, ele vai até que coluna?
+Peão em h2, brancas jogam. De onde se conta || Ka1 Ph2 / Kc5 w || As brancas jogam. Para saber se o rei preto alcança o peão, desenha-se um quadrado dele até a oitava fila. Como o peão ainda não andou, de que casa se começa a contar?
+Na ala da dama você tem a, b contra b || Kf3 Pa4 Pb4 / Kf7 Pb7 w || As brancas têm dois peões contra um no lado esquerdo. Qual avança primeiro?
+O que faz o peão distante ser forte || Kc4 Pa5 Pf2 Pg3 Ph2 / Kc6 Pf7 Pg6 Ph7 w || O peão de a5 é passado e está longe dos outros. O que o torna forte?
+O que é o candidato || Kf3 Pa4 Pb4 / Kf7 Pb7 w || Um dos dois peões brancos é o candidato, o que tem mais chance de passar. Como reconhecer o candidato?
+Como mobilizar uma maioria de peões || Kf3 Pa4 Pb4 / Kf7 Pb7 w || As brancas têm dois peões contra um e querem fazer um deles passar. Como avançar?
+Peão branco de h e bispo de casas claras || Kg6 Bd3 Ph5 / Kh8 w || O bispo branco anda pelas casas claras, e a casa de promoção é h8. Para ganhar com o peão de h, este bispo é:
+Peão de a e bispo de casas escuras, rei preto || Kc5 Be3 Pa5 / Ka8 - || O bispo branco anda pelas casas escuras, e o rei preto está no canto. Com o melhor jogo, o resultado é:
+Você defende e pode dar uma peça || Kg3 Bd3 Ph4 Pf4 / Kg7 Nd5 b || Você joga de pretas e pode dar o cavalo pelo peão de f4. Restariam o bispo e o peão de h contra o seu rei. Vale a pena?
+Bispo e peão de h: que bispo ganha || Kg5 Ph5 / Kg8 - || As brancas têm um peão de h e vão ficar também com um bispo. Que bispo ganha este final?
+Peão em h7 defendido pelo cavalo || Kf5 Ng5 Ph7 / Kh8 w || As brancas jogam. O cavalo defende o peão de h7, e o rei preto está no canto. O resultado é:
+Com cavalo e peão de h6, o que você evita || Kf4 Ng4 Ph6 / Kh8 w || Você joga de brancas e está ganhando. O que deve evitar?
+Por que o cavalo não pode simplesmente sair || Kf5 Ng5 Ph7 / Kh8 w || O cavalo branco defende o peão de h7. Por que ele não pode simplesmente sair e voltar?
+Você defende com bispo de casas escuras contra || Ke4 Bf3 Pd5 / Ke7 Bc7 b || Você joga de pretas. Seu bispo anda pelas casas escuras, e o branco, pelas claras. Onde seu rei deve bloquear o peão?
+Você tem um peão a mais e bispos de cores opostas || Kg2 Bd3 Rd1 Pa2 Pb2 Pf2 Pg3 Ph2 / Kg7 Be5 Rd8 Pb7 Pf7 Pg6 Ph7 w || Você joga de brancas, com um peão a mais. Um bispo anda pelas casas claras, e o outro, pelas escuras. Para ganhar, o melhor é:
+Por que o rei não é expulso de d6 || Kf5 Bf3 Pd5 / Kd6 Be7 w || O rei preto bloqueia o peão branco em d6. Por que as brancas não conseguem expulsá-lo dali?
+Bispos de cores opostas, só com peões || Ke4 Bf3 Pd5 / Ke7 Bc7 - || Um bispo anda pelas casas claras, e o outro, pelas escuras. Só com peões além deles, qual é a tendência?
+O que a posição de Lucena exige || Kg8 Pg7 Rf1 / Ke7 Rh2 w || Esta é a posição de Lucena, em que as brancas ganham. O que ela exige do rei preto?
+Por que a quarta fila || Kg8 Pg7 Rf1 / Ke7 Rh2 w || Para ganhar, as brancas levam a torre a f4. Por que a quarta fila?
+Para que serve o xeque em e4 || Kg8 Pg7 Rf4 / Ke7 Rh1 w || As brancas vão dar xeque com a torre em e4. Para que serve esse xeque?
+O peão branco está em e5 e o rei em d5. Onde fica || Kd5 Pe5 Ra7 / Ke8 Rb1 b || As pretas jogam e querem empatar. Onde a torre preta deve ficar?
+Quando descer a torre na defesa de Philidor || Kd5 Pe5 Ra7 / Ke8 Rb6 - || As pretas se defendem com a torre parada na sexta fila. Quando ela deve descer para dar xeques por trás?
+Defesa passiva na oitava funciona contra || Kg6 Pg5 Rb5 / Kg8 Rd8 w || As pretas se defendem com a torre parada na última fila, a defesa passiva. Ela funciona contra:
+Philidor: onde a torre espera e quando desce || Kd5 Pe5 Ra7 / Ke8 Rb1 b || As pretas vão usar a defesa de Philidor. Onde a torre espera, e quando desce?
+O que significa cortar o rei || Kb3 Pb4 Re1 / Kf6 Rb8 w || A torre de e1 corta o rei preto. O que isso significa?
+Quantas colunas entre o rei cortado || Kb3 Pb4 Re1 / Kf6 Rb8 w || A torre de e1 mantém o rei preto longe do peão. Quantas colunas de distância entre os dois são melhores para as brancas?
+Como escapar dos xeques de frente || Kb5 Pb4 Re1 / Kf6 Rb8 w || A torre preta dá xeque de frente, lá da oitava fila. Como o rei branco escapa desses xeques?
+O que é cortar o rei com a torre || Kb3 Pb4 Re1 / Kf6 Rb8 w || A torre de e1 corta o rei preto. O que é cortar o rei?
+O peão dele está a dois passos de promover || Ka1 Qh1 / Kd3 Pc3 w || As brancas jogam, e o peão preto está a dois passos de promover. A dama:
+Qual é o plano mais simples || Ka1 Qh1 / Kd3 Pc3 w || As brancas têm a dama contra um peão a dois passos de promover. Qual é o plano mais simples para ganhar?
+O que evitar? || Ka1 Qh1 / Kd3 Pc3 w || As brancas estão ganhando, com a dama contra um peão a dois passos de promover. O que evitar?
+Dama contra peão na sexta: resultado || Ka1 Qh1 / Kd3 Pc3 w || Dama contra um peão a dois passos de promover. Qual é o resultado? A coluna do peão importa?
+O que você ganha quando o rei dele entra || Kh1 Qe3 / Kd1 Pd2 w || Você joga de brancas. Os xeques da dama obrigaram o rei preto a entrar na frente do próprio peão. O que você ganha com isso?
+Contra peão de que coluna a dama ganha || Kh8 Qb4 / Ke2 Pd2 w || Dama contra um peão a um passo de promover, com o rei branco longe. Contra este, de d2, ela ganha. Contra o de qual destas colunas também?
+Você defende com peão na sétima e pode escolher || Kh8 Qb4 / Ke2 Pd2 - || Você joga de pretas, com um peão a um passo de promover contra a dama. Este, de d2, perde. Se pudesse escolher a coluna do peão, iria querer:
+Dama contra peão na sétima: colunas || Kh8 Qb4 / Ke2 Pd2 w || Dama contra um peão a um passo de promover, com o rei branco longe. Contra este, de d2, ela ganha. Em que colunas o peão empata?
+## fin5
+Para que serve a triangulação || Kd5 Pa5 Pc6 / Kc8 Pa6 w || O rei branco pode ir a c4, d4 e voltar a d5: é a triangulação. Para que serve essa volta?
+O que torna possível a triangulação || Kd5 Pa5 Pc6 / Kc8 Pa6 w || As brancas ganham dando uma volta com o rei: c4, d4 e de novo d5. O que torna possível essa triangulação?
+Peões em c5 e d4, rei preto ataca d4 || Ka1 Pc5 Pd4 / Kd5 b || As pretas jogam. Se o rei tomar o peão de d4:
+Um rei ataca um de dois peões separados || Ka1 Pb5 Pd5 / Kb6 w || Você joga de brancas, e o rei preto ataca um dos seus peões. O que você faz?
+Dois peões sadios contra rei || Ka1 Pc5 Pd4 / Kd5 - || As brancas têm dois peões, um protegendo o outro, contra o rei sozinho. Finais assim costumam:
+Dois peões separados por uma coluna || Ka1 Pb5 Pd5 / Kc7 - || Os peões brancos estão separados por uma coluna, e o rei deles está longe. Como eles se defendem do rei preto?
+Três contra três travados || Ka1 Pa5 Pb5 Pc5 / Kg1 Pa7 Pb7 Pc7 w || As brancas jogam, três peões contra três. Qual deles avança para romper a barreira?
+Depois de b6, se as pretas tomam || Ka1 Pa5 Pc5 / Kg1 Pa7 Pb7 Pb6 w || As brancas sacrificaram um peão em b6, e as pretas tomaram com o de c7. Qual é o próximo sacrifício?
+A melhor defesa contra a ruptura || Ka1 Pa5 Pb5 Pc5 / Kg1 Pa7 Pb7 Pc7 - || As brancas ameaçam a ruptura: sacrificar peões para um deles passar. A melhor defesa das pretas contra isso é ter:
+Ruptura em três contra três || Ka1 Pa5 Pb5 Pc5 / Kg1 Pa7 Pb7 Pc7 w || As brancas vão romper: sacrificar peões para um deles passar. Qual peão avança primeiro?
+Por que o preto não triangula também || Kd5 Pa5 Pc6 / Kc8 Pa6 w || O rei branco vai a c4, d4 e volta a d5, e assim passa a vez às pretas. É a triangulação. Por que o rei preto não faz o mesmo?
+Que peça nunca consegue perder um tempo || Kd5 Pa5 Pc6 / Kc8 Pa6 w || O rei branco perde um tempo de propósito: vai a c4, d4 e volta a d5. Que peça nunca consegue fazer isso sozinha?
+O que é flanquear || Kf5 Pb4 / Kg7 Pb5 w || As brancas vão flanquear o rei preto para chegar ao peão de b5. O que é flanquear?
+Por que o branco não vai direto a c5 || Kf5 Pb4 / Kg7 Pb5 w || O rei branco quer ganhar o peão de b5. Por que ele sobe primeiro a e6, em vez de ir direto a c5?
+Quando vale largar a oposição || Kf5 Pb4 / Kg7 Pb5 w || Ter a oposição é ficar de frente para o rei adversário, com a vez dele. Quando vale largar a oposição para dar a volta?
+O que é flanqueio || Kf5 Pb4 / Kg7 Pb5 w || As brancas jogam e vão usar o flanqueio para chegar ao peão de b5. O que é flanqueio?
+Como avançar dois peões ligados || Ke5 Pf5 Pg5 Rf4 / Kg7 Ra3 w || As brancas têm dois peões ligados, um ao lado do outro. Como avançar esses peões?
+Onde a torre atacante rende mais || Ke5 Pf5 Pg5 Rf4 / Kg7 Ra3 w || As brancas atacam com torre e dois peões. Onde a torre branca rende mais?
+Qual é o plano de quem defende || Ke5 Pf5 Pg5 Rf4 / Kg7 Ra3 b || As pretas defendem, com dois peões a menos. Qual é o plano delas?
+Torre e dois peões ligados: como avançam || Ke5 Pf5 Pg5 Rf4 / Kg7 Ra3 w || As brancas têm torre e dois peões ligados contra torre. Como os peões avançam?
+O que a torre na sétima faz || Kg1 Ra7 Pf2 Pg2 Ph2 / Kg8 Pf7 Pg7 Ph7 - || A torre branca chegou à sétima fila. O que ela faz com o rei preto?
+Você está pior, mas tem duas torres || Kg1 Ra7 Rd7 Pg2 Ph2 / Kg8 Rf8 Ra2 Pg7 Ph7 Pf6 Pb3 w || As brancas têm duas torres na sétima fila. Mesmo quando se está pior, o mínimo que duas torres assim costumam conseguir é:
+Vale sacrificar um peão para chegar || Kg1 Ra7 Pf2 Pg2 Ph2 / Kg8 Pf7 Pg7 Ph7 - || A torre branca chegou à sétima fila. Vale sacrificar um peão para conseguir isso?
+Por que a sétima fila é a melhor || Kg1 Ra7 Pf2 Pg2 Ph2 / Kg8 Pf7 Pg7 Ph7 - || A torre branca está na sétima fila, a melhor para ela. Por quê?
+Por que os bispos ficam lado a lado || Ka1 Bc3 Bd3 / Kd5 w || As brancas querem dar mate com dois bispos. Por que eles ficam lado a lado?
+Em que canto o mate de dois bispos || Ka1 Bc3 Bd3 / Kd5 w || As brancas vão levar o rei preto a um canto e dar mate com dois bispos. Em que canto o mate funciona?
+O que não dá para esquecer antes do xeque final || Kg6 Bd4 Be4 / Kg8 w || As brancas estão a poucos lances do mate com dois bispos. O que não dá para esquecer antes do xeque final?
+Mate com dois bispos: onde fica o seu rei || Ka1 Bc3 Bd3 / Kd5 w || As brancas vão dar mate com dois bispos em um canto. Onde o rei branco precisa estar no fim?
+Contra dois peões ligados na quinta || Kf4 Pe5 Pf5 Bc1 / Kf7 Bd7 b || Você joga de pretas, com dois peões a menos e bispos de cores opostas. O que o seu bispo faz para segurar os peões?
+No exemplo, por que o branco não joga e6 || Kf4 Pe5 Pf5 Bc1 / Kf7 Bd7 w || As brancas jogam e têm dois peões a mais. Por que e6+ não ajuda?
+Que peões são mais difíceis de segurar || Kf4 Pe5 Pf5 Bc1 / Kf7 Bd7 - || Bispos de cores opostas e dois peões a menos. Estes, ligados, as pretas seguram. Que peões seriam mais difíceis de segurar?
+Cores opostas, dois peões a menos || Kf4 Pe5 Pf5 Bc1 / Kf7 Bd7 b || As pretas têm dois peões a menos, e os bispos andam por casas de cores opostas. Quando dá para segurar o empate?

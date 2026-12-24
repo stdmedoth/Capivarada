@@ -1,0 +1,98 @@
+name: Gerar APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.14.3'
+
+      - name: Preparar a chave
+        env:
+          CHAVE_P12: ${{ secrets.CHAVE_P12 }}
+          CHAVE_SENHA: ${{ secrets.CHAVE_SENHA }}
+        run: |
+          if [ -z "$CHAVE_P12" ] || [ -z "$CHAVE_SENHA" ]; then
+            echo "::error::Faltam os segredos CHAVE_P12 e CHAVE_SENHA. Crie os dois em Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          printf '%s' "$CHAVE_P12" | base64 -d > "$RUNNER_TEMP/chave.p12"
+
+      # Opcional: com estas variáveis, você não precisa editar nuvem.json a cada versão.
+      - name: Ligar a conta
+        if: ${{ vars.NUVEM_URL != '' }}
+        env:
+          NUVEM_URL: ${{ vars.NUVEM_URL }}
+          NUVEM_CHAVE: ${{ vars.NUVEM_CHAVE }}
+          NUVEM_GOOGLE: ${{ vars.NUVEM_GOOGLE }}
+        run: |
+          jq -n --arg u "$NUVEM_URL" --arg c "$NUVEM_CHAVE" --arg g "$NUVEM_GOOGLE" '{url: $u, chave: $c, google: ($g | ascii_downcase | test("^\\s*(true|sim|1)\\s*$"))}' > app/src/main/assets/nuvem.json
+
+      - name: Conferir se o servidor está ligado
+        run: |
+          if [ -z "$(jq -r '.url // ""' app/src/main/assets/nuvem.json)" ]; then
+            echo "::warning title=APK sem partidas online, ranking e duelos::Falta o endereço do servidor. Crie as variáveis NUVEM_URL e NUVEM_CHAVE em Settings > Secrets and variables > Actions > Variables. O passo a passo está em nuvem/LOGIN.md."
+          fi
+
+      # Banco aberto de problemas do Lichess (CC0): separa 130 mil por dificuldade e tema. Se o site falhar, o app sai com os próprios.
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Guardar os problemas entre uma versão e outra
+        id: pz
+        uses: actions/cache@v5
+        with:
+          path: app/src/main/assets/pz
+          key: pz-${{ hashFiles('web/tools/puzzles.mjs') }}
+
+      - name: Baixar os problemas do Lichess
+        if: steps.pz.outputs.cache-hit != 'true'
+        run: |
+          set -o pipefail
+          if ! curl -fsSL --retry 3 https://database.lichess.org/lichess_db_puzzle.csv.zst | zstd -dc | node web/tools/puzzles.mjs app/src/main/assets/pz; then
+            rm -rf app/src/main/assets/pz
+            echo "::warning title=APK só com os problemas próprios::Não consegui baixar o banco do Lichess. Rode de novo mais tarde."
+          fi
+
+      - name: Compilar
+        env:
+          CHAVE_ARQUIVO: ${{ runner.temp }}/chave.p12
+          CHAVE_SENHA: ${{ secrets.CHAVE_SENHA }}
+          PAGINA: ${{ vars.PAGINA }}
+        run: gradle :app:assembleRelease :app:bundleRelease --no-daemon --stacktrace
+
+      - name: Renomear
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk Capivarada.apk
+          cp app/build/outputs/bundle/release/app-release.aab Capivarada.aab
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Play Store
+          path: Capivarada.aab
+
+      - name: Publicar em Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "v${{ github.run_number }}" Capivarada.apk
+          --title "Capivarada ${{ github.run_number }}"
+          --notes "Baixe o Capivarada.apk no celular e abra para instalar."
+          --target "${{ github.sha }}"

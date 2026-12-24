@@ -1,0 +1,44 @@
+name: Publicar a página de convites
+
+# Antes da primeira vez: Settings > Pages > Source > GitHub Actions.
+on:
+  push:
+    branches: [main, master]
+    paths: ['site/**', '.github/workflows/pagina.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pagina
+
+jobs:
+  pagina:
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.publica.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: pages
+        uses: actions/configure-pages@v6
+
+      # NA_LOJA: crie a variável com o valor true quando o app estiver na Play Store.
+      - name: Preencher endereços
+        env:
+          BASE: ${{ vars.PAGINA || steps.pages.outputs.base_url }}
+          APK: https://github.com/${{ github.repository }}/releases/latest/download/Capivarada.apk
+          NA_LOJA: ${{ vars.NA_LOJA }}
+        run: |
+          sed -i "s#__BASE__#${BASE%/}#g; s#__APK__#${APK}#g; s#__LOJA__#${NA_LOJA:-false}#g" site/index.html
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+      - id: publica
+        uses: actions/deploy-pages@v5

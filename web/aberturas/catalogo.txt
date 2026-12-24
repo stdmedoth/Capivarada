@@ -1,0 +1,175 @@
+# Uma abertura por linha: chave | nome | lado | nível 1 a 3 | lances | ideia | plano
+## Brancas: 1. e4 e5
+italiana | Abertura Italiana | w | 1 | e4 e5 Nf3 Nc6 Bc4 | O bispo em c4 mira f7, o ponto que só o rei defende. Cada peça sai com um objetivo claro. | Rocar cedo, jogar c3 e d4 quando estiver pronto e levar um cavalo para g3 ou f5.
+giuoco | Giuoco Piano | w | 1 | e4 e5 Nf3 Nc6 Bc4 Bc5 | Os dois bispos miram o ponto fraco do outro lado. Quem abrir o centro na hora certa ganha a iniciativa. | c3 e d3 com calma, a4 para ganhar espaço e o cavalo de b1 por d2 e f1 até g3.
+evans | Gambito Evans | w | 2 | e4 e5 Nf3 Nc6 Bc4 Bc5 b4 | Um peão da ala custa pouco e rende dois tempos: c3 e d4 vêm atacando o bispo. | Centro aberto, dama em b3 e pressão em f7 antes de as pretas rocarem.
+figado | Ataque Fígado Frito | w | 1 | e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 | Cavalo e bispo atacam f7 juntos no quarto lance. As pretas precisam conhecer a resposta. | Tomar em d5 e, se o cavalo recapturar, sacrificar em f7 para expor o rei.
+doiscav | Dois Cavalos com d3 | w | 1 | e4 e5 Nf3 Nc6 Bc4 Nf6 d3 | Você evita as linhas decoradas e defende e4 com calma. A luta vai para o meio-jogo. | Rocar, jogar Re1 e c3, e preparar d4 com todas as peças prontas.
+ruy | Ruy López | w | 2 | e4 e5 Nf3 Nc6 Bb5 | O bispo pressiona o cavalo que defende e5. A ameaça ainda não existe, mas as pretas já pensam nela. | c3 e d4 para um centro forte, Re1 para apoiar e o cavalo de b1 por d2, f1 e g3.
+ruytrocas | Ruy López das Trocas | w | 2 | e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 | Você entrega o par de bispos e estraga os peões pretos. Em muitos finais, isso vale a partida. | Trocar peças, abrir d4 e usar a maioria de peões na ala do rei.
+ruyfech | Ruy López Fechada | w | 3 | e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 | A mais clássica das lutas por d4. Ninguém ataca antes de completar o desenvolvimento. | Re1, c3 e h3, depois d4. O cavalo da dama viaja até g3 ou f5.
+escocesa | Abertura Escocesa | w | 1 | e4 e5 Nf3 Nc6 d4 | Abre o centro já no terceiro lance, antes de as pretas se organizarem. | Peças ativas no centro, bispo em e3 ou c4 e, em algumas linhas, e5 ganhando espaço.
+gescoces | Gambito Escocês | w | 2 | e4 e5 Nf3 Nc6 d4 exd4 Bc4 | Em vez de recuperar o peão, você põe mais uma peça em jogo e mira f7. | Rocar rápido, jogar c3 ou e5 e atacar antes que as pretas arrumem as peças.
+quatrocav | Quatro Cavalos | w | 1 | e4 e5 Nf3 Nc6 Nc3 Nf6 | Desenvolvimento simétrico e seguro. É difícil sair mal desta abertura. | Bb5 ou d4 para criar tensão, rocar e aproveitar o lance de vantagem.
+tresc | Três Cavalos | w | 1 | e4 e5 Nf3 Nc6 Nc3 | Você defende e4 e espera para ver a escolha das pretas. | d4 assim que possível, com bispo em b5 ou c4.
+ponziani | Abertura Ponziani | w | 2 | e4 e5 Nf3 Nc6 c3 | Prepara d4 de imediato. Poucos adversários conhecem as respostas certas. | d4 com centro forte e, contra respostas distraídas, Qa4 com pressão em c6.
+viena | Abertura Vienense | w | 1 | e4 e5 Nc3 | O cavalo defende e4 e deixa o peão f livre para avançar. | f4 com ataque na ala do rei, ou Bc4 e d3 com jogo tranquilo.
+gviena | Gambito Vienense | w | 1 | e4 e5 Nc3 Nf6 f4 | Parece o Gambito do Rei, mas com e4 já defendido. Tomar em f4 custa caro às pretas. | e5 expulsa o cavalo, e as peças entram pela coluna f.
+bispo | Abertura do Bispo | w | 1 | e4 e5 Bc4 | O bispo sai antes do cavalo e deixa f4 disponível. Também evita a Petrov. | d3 e Nf3 para entrar na Italiana, ou f4 para jogo mais agudo.
+greiac | Gambito do Rei Aceito | w | 2 | e4 e5 f4 exf4 | Você troca um peão pela coluna f e pelo centro. É ataque desde o segundo lance. | Nf3, Bc4 e roque, com a torre na coluna f apontando para f7.
+greirec | Gambito do Rei Recusado | w | 2 | e4 e5 f4 Bc5 | As pretas não aceitam e miram g1. Você segue com um centro mais móvel. | Nf3, c3 e d4 para fechar a diagonal do bispo e ganhar espaço.
+centro | Jogo do Centro | w | 1 | e4 e5 d4 exd4 Qxd4 | A dama sai cedo, mas o roque grande vem rápido e o ataque começa logo. | Qe3, Nc3, Bd2 e roque grande, com peões avançando na ala do rei.
+dinamarques | Gambito Dinamarquês | w | 2 | e4 e5 d4 exd4 c3 | Dois peões em troca de dois bispos abertos na direção do rei preto. | Bispos em c4 e b2, roque e pressão em f7 e g7.
+petrovb | Contra a Petrov | w | 2 | e4 e5 Nf3 Nf6 | As pretas copiam seu lance e atacam e4. O jogo fica simétrico e muito preciso. | Tomar em e5, recuar bem e jogar d4 com pequena vantagem de espaço.
+philidorb | Contra a Philidor | w | 1 | e4 e5 Nf3 d6 | As pretas defendem e5 com um peão e trancam o próprio bispo. | d4 já, bispo em c4 e mais espaço para todas as suas peças.
+letaob | Contra o Gambito Letão | w | 2 | e4 e5 Nf3 f5 | Um gambito arriscado das pretas: ele enfraquece a diagonal do próprio rei. | Tomar em e5 e abrir o centro enquanto o rei preto está exposto.
+elefanteb | Contra o Gambito Elefante | w | 2 | e4 e5 Nf3 d5 | As pretas devolvem o ataque no centro sem defender e5. | Tomar em d5 ou em e5, manter o peão a mais e desenvolver sem pressa.
+## Brancas: contra as outras respostas a 1. e4
+sicaberta | Siciliana Aberta | w | 3 | e4 c5 Nf3 d6 d4 cxd4 Nxd4 | Você ganha espaço e desenvolvimento; elas ganham a coluna c e a maioria no centro. | Bispo em e3 ou g5, dama em d2, roque grande e peões na ala do rei.
+najdorfb | Contra a Najdorf | w | 3 | e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 | A resposta mais respeitada a 1. e4. As pretas guardam b5 e escolhem o plano depois. | Ataque inglês com Be3, f3 e Qd2, seguido de g4 e roque grande.
+dragaob | Ataque Iugoslavo contra o Dragão | w | 3 | e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 | Corrida de ataques: você abre a coluna h, elas abrem a coluna c. Um tempo decide. | Qd2, Bc4 e roque grande, depois h4-h5 e a troca do bispo de g7 com Bh6.
+sveshb | Contra a Sveshnikov | w | 3 | e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 e5 | As pretas aceitam um buraco em d5 para ganhar tempo no seu cavalo. | Ocupar d5 com um cavalo e trocar as peças que o defendem.
+alapin | Siciliana Alapin | w | 1 | e4 c5 c3 | Prepara d4 e evita quase toda a teoria da Siciliana. | Centro com d4, peças simples e, às vezes, um peão isolado bem ativo.
+smithmorra | Gambito Smith-Morra | w | 2 | e4 c5 d4 cxd4 c3 | Um peão compra colunas abertas para as duas torres e peças prontas em seis lances. | Nf3, Bc4, O-O, Qe2 e torres em c1 e d1.
+sicfech | Siciliana Fechada | w | 1 | e4 c5 Nc3 Nc6 g3 | Nada de abrir o centro. Você prepara o ataque na ala do rei com calma. | Bg2, d3, f4 e Be3, depois g4 e f5 em cima do rei.
+grandprix | Ataque Grand Prix | w | 1 | e4 c5 Nc3 Nc6 f4 | Um esquema direto: peão em f5, dama em h4 e todas as peças contra o rei. | Nf3, Bc4 ou Bb5, roque, Qe1-h4 e f5.
+moscou | Siciliana, Variante de Moscou | w | 2 | e4 c5 Nf3 d6 Bb5+ | O xeque troca os bispos de casas claras e deixa o jogo mais simples. | Rocar, c4 ou c3 com d4, e espaço no centro.
+rossolimo | Siciliana Rossolimo | w | 2 | e4 c5 Nf3 Nc6 Bb5 | Ameaça dobrar os peões das pretas e evita a Sveshnikov. | Tomar em c6 na hora certa, rocar e jogar contra os peões dobrados.
+francavb | Francesa do Avanço | w | 1 | e4 e6 d4 d5 e5 | A corrente de peões até e5 rouba espaço e prende o bispo de c8. | c3 e Nf3 para segurar d4, depois ataque na ala do rei com Bd3 e Qg4.
+franctar | Francesa Tarrasch | w | 2 | e4 e6 d4 d5 Nd2 | O cavalo em d2 evita a cravada da Winawer e deixa c3 livre. | Bd3, c3, Ne2 e roque, com jogo sólido no centro.
+francclas | Francesa Clássica | w | 3 | e4 e6 d4 d5 Nc3 | A linha principal: você desenvolve e mantém a tensão em d5. | Bg5 ou e5, dama em g4 em várias linhas e ataque na ala do rei.
+franctroc | Francesa das Trocas | w | 1 | e4 e6 d4 d5 exd5 | Abre a coluna e e simplifica. Boa para quem quer jogar sem decorar. | Bd3, Nf3, roque e Re1, com um lance a mais que as pretas.
+caroav | Caro-Kann do Avanço | w | 2 | e4 c6 d4 d5 e5 | Ganha espaço e persegue o bispo de f5 com os peões da ala do rei. | Nf3 e Be2 com calma, ou h4 e g4 para sufocar o bispo.
+caroclas | Caro-Kann Clássica | w | 2 | e4 c6 d4 d5 Nc3 dxe4 Nxe4 | Peças livres e mais espaço, contra uma defesa muito sólida. | Ng3 e h4-h5 para ganhar espaço, Bd3 trocando bispos e roque grande.
+caropanov | Ataque Panov | w | 2 | e4 c6 d4 d5 exd5 cxd5 c4 | Transforma a Caro-Kann em jogo aberto, muitas vezes com peão isolado em d4. | Nc3, Nf3, Bd3 e O-O, com ataque em cima do cavalo de f6.
+carotroc | Caro-Kann das Trocas | w | 1 | e4 c6 d4 d5 exd5 cxd5 Bd3 | Estrutura simples de entender: você joga na ala do rei, elas na ala da dama. | c3, Bf4, Nf3-e5 e pressão contra h7.
+fantasia | Caro-Kann Fantasia | w | 2 | e4 c6 d4 d5 f3 | O peão em f3 segura e4 e mantém os dois peões centrais lado a lado. | Nc3, Be3 e Qd2, com roque grande e ataque.
+escandb | Contra a Escandinava | w | 1 | e4 d5 exd5 | As pretas trazem a dama cedo e você ganha tempos atacando-a. | Nc3, d4, Nf3 e Bc4, com desenvolvimento muito mais rápido.
+pircb | Contra a Pirc: Ataque Austríaco | w | 2 | e4 d6 d4 Nf6 Nc3 g6 f4 | Três peões no centro. Você tem espaço, e as pretas prometem atacá-lo. | Nf3, Bd3, O-O e e5 no momento certo.
+modernab | Contra a Moderna | w | 2 | e4 g6 d4 Bg7 | As pretas entregam o centro para atacá-lo de longe. Aceite o presente. | Nc3, Be3, Qd2 e f3, com roque grande e h4-h5.
+alekhb | Contra a Alekhine | w | 2 | e4 Nf6 e5 Nd5 d4 d6 | O cavalo provoca seus peões a avançar. Eles ganham espaço, mas precisam de apoio. | Nf3 e Be2 com desenvolvimento calmo, ou c4 e f4 para ocupar tudo.
+nimzoeb | Contra a Nimzowitsch | w | 2 | e4 Nc6 d4 | As pretas atacam d4 com o cavalo antes de mexer os peões. | Nc3 ou Nf3 e, se vier d5, avançar e5 para ganhar espaço.
+owenb | Contra a Owen | w | 1 | e4 b6 d4 Bb7 | O bispo mira e4 de longe, mas as pretas ficam com pouco espaço. | Bd3, Nf3, O-O e Re1, com e4 bem defendido.
+stgeorgeb | Contra a St. George | w | 1 | e4 a6 d4 b5 | Dois lances de peão na ala enquanto o centro é todo seu. | Bd3, Nf3, O-O e a4 para atacar b5.
+## Brancas: 1. d4
+gdr | Gambito da Dama Recusado | w | 2 | d4 d5 c4 e6 Nc3 Nf6 | Você pressiona d5 e ganha liberdade para as peças. O bispo de c8 vira o problema delas. | Bg5, e3, Rc1 e luta pela coluna c.
+gdrtroc | Gambito da Dama das Trocas | w | 2 | d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 | A estrutura já diz o plano: dois peões seus contra três na ala da dama. | Bd3, Qc2 e o ataque de minorias com b4-b5.
+gdac | Gambito da Dama Aceito | w | 1 | d4 d5 c4 dxc4 | O peão de c4 volta fácil, e o centro fica com você. | e3 ou e4, Bxc4, Nf3 e roque, com torres em d1 e e1.
+eslavab | Contra a Eslava | w | 2 | d4 d5 c4 c6 Nf3 Nf6 Nc3 | As pretas defendem d5 sem trancar o bispo de c8. | a4 se tomarem em c4, depois e3 e recuperar o peão.
+semieslb | Contra a Semi-Eslava | w | 3 | d4 d5 c4 c6 Nf3 Nf6 Nc3 e6 | Defesa compacta que guarda dxc4 e b5 para depois. | e3 e Bd3 com jogo sólido, ou Bg5 para complicar.
+tarraschb | Contra a Tarrasch | w | 2 | d4 d5 c4 e6 Nc3 c5 | As pretas aceitam um peão isolado em troca de peças ativas. | g3 e Bg2 apontando para d5, bloquear em d4 e trocar peças leves.
+chigorinb | Contra a Chigorin | w | 2 | d4 d5 c4 Nc6 | As pretas dão os bispos por atividade rápida. | Nc3, cxd5 e e3, com centro móvel e par de bispos.
+albinb | Contra o Contragambito Albin | w | 2 | d4 d5 c4 e5 dxe5 d4 | O peão em d4 incomoda. Tomar e3 sem pensar cai numa armadilha famosa. | Nf3, g3, Bg2 e roque, depois cercar o peão de d4.
+londres | Sistema Londres | w | 1 | d4 d5 Bf4 | O mesmo esquema contra quase tudo: bispo fora da corrente de peões e estrutura firme. | e3, c3, Nf3, Nd2 e Bd3, depois Ne5 e ataque na ala do rei.
+londresind | Londres contra as Índias | w | 1 | d4 Nf6 Bf4 | Mesmas casas, mesma lógica, agora contra o fianqueto das pretas. | e3, Nf3, h3, Be2 e roque, com c4 ou c3 conforme a resposta.
+jobava | Londres Jobava | w | 2 | d4 d5 Nc3 Nf6 Bf4 | O cavalo em c3 mira b5 e c7. O sistema tranquilo ganha dentes. | e3, Nb5 quando houver ameaça em c7, e avanço dos peões g e h.
+colle | Sistema Colle | w | 1 | d4 d5 Nf3 Nf6 e3 | Tudo gira em torno de um lance: e4, feito quando as peças já estão prontas. | Bd3, c3, Nbd2, O-O e e4.
+torre | Ataque Torre | w | 1 | d4 Nf6 Nf3 e6 Bg5 | Crava o cavalo sem entrar na teoria pesada da peça de c4. | e3, Nbd2, Bd3 e c3, com e4 em seguida.
+trompowsky | Ataque Trompowsky | w | 2 | d4 Nf6 Bg5 | Já no segundo lance você propõe trocar o bispo pelo cavalo e mudar os peões das pretas. | Se tomarem, jogar contra os peões dobrados. Se vier Ne4, Bf4 e f3.
+veresov | Ataque Richter-Veresov | w | 2 | d4 Nf6 Nc3 d5 Bg5 | Uma ideia de jogo aberto com peão da dama: preparar e4 a qualquer custo. | f3 ou Qd3 para apoiar e4, com roque grande.
+blackmar | Gambito Blackmar-Diemer | w | 2 | d4 d5 e4 dxe4 Nc3 | Peão por ataque. Todas as peças saem com tempo. | f3, Nxf3, Bd3 e dama por e1 até h4.
+catala | Abertura Catalã | w | 3 | d4 Nf6 c4 e6 g3 | O bispo em g2 pressiona toda a diagonal, até b7. A vantagem é pequena e dura muito. | Bg2, Nf3, O-O, recuperar c4 e apertar a ala da dama.
+nimzob | Contra a Nimzo-Índia | w | 3 | d4 Nf6 c4 e6 Nc3 Bb4 | As pretas cravam o cavalo para controlar e4. Você decide que estrutura quer. | e3 com Bd3, ou Qc2 para evitar peões dobrados.
+indiadamab | Contra a Índia da Dama | w | 3 | d4 Nf6 c4 e6 Nf3 b6 | Luta pelas casas claras, em especial e4. | g3 e Bg2 para enfrentar o bispo na mesma diagonal, ou a3 e Nc3.
+bogob | Contra a Bogo-Índia | w | 2 | d4 Nf6 c4 e6 Nf3 Bb4+ | O xeque convida a trocar bispos e aliviar o jogo delas. | Bd2 com espaço, g3 e Bg2, e centro com e4.
+irdclas | Contra a Índia do Rei | w | 3 | d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 | Você toma o centro inteiro. As pretas vão atacá-lo com e5 ou c5. | Nf3, Be2, O-O e, depois de d5, abrir a ala da dama com c5.
+saemisch | Índia do Rei: Sämisch | w | 3 | d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f3 | f3 blinda e4 e tira g4 do cavalo. O ataque pode ir para qualquer lado. | Be3, Qd2, Nge2 e roque grande com h4.
+grunfeldb | Contra a Grünfeld | w | 3 | d4 Nf6 c4 g6 Nc3 d5 | Elas entregam o centro para bombardeá-lo. Seu trabalho é mantê-lo de pé. | cxd5, e4, Bc4 ou Nf3, e apoiar d4 com todas as peças.
+benonib | Contra a Benoni | w | 3 | d4 Nf6 c4 c5 d5 e6 | Você tem o centro, elas têm a maioria na ala da dama. | Nc3, e4, Nf3, Nd2-c4 e o avanço e5.
+benkob | Contra o Gambito Benko | w | 2 | d4 Nf6 c4 c5 d5 b5 | Um peão por pressão longa nas colunas a e b. | Aceitar, desenvolver com g3 e Bg2, e devolver o peão se for preciso.
+holandesab | Contra a Holandesa | w | 2 | d4 f5 | O peão f enfraquece a diagonal e8-h5 e o próprio rei. | g3, Bg2, Nf3, O-O e c4, depois abrir com e4.
+budapesteb | Contra o Gambito Budapeste | w | 2 | d4 Nf6 c4 e5 dxe5 | O cavalo volta para recuperar o peão. Deixe e ganhe espaço em troca. | Nf3, e3, Be2 e O-O, com peças bem colocadas.
+velhaindb | Contra a Velha Índia | w | 2 | d4 Nf6 c4 d6 | Uma defesa apertada e resistente, sem fianqueto. | Nc3, e4, Nf3 e Be2, com mais espaço em todo o tabuleiro.
+englundb | Contra o Gambito Englund | w | 1 | d4 e5 dxe5 | Truque comum em partidas rápidas. Se você conhece a armadilha, fica com um peão a mais. | Nf3, Nc3 e cuidado com a dama em b4: Bd2 só depois de olhar b2.
+## Brancas: outros primeiros lances
+inglesa | Abertura Inglesa | w | 2 | c4 e5 | Uma Siciliana com um lance a mais. Você controla d5 pela lateral. | Nc3, g3, Bg2 e luta por d5, com b4 na ala da dama.
+inglesasim | Inglesa Simétrica | w | 3 | c4 c5 | As pretas copiam. O primeiro a romper com d4 ou b4 leva a iniciativa. | Nc3, Nf3, g3, Bg2 e d4.
+inglesaind | Inglesa contra Nf6 | w | 2 | c4 Nf6 Nc3 | Guarda as opções: pode virar 1. d4 ou seguir caminho próprio. | e4 quando possível, ou g3 e Bg2 com controle do centro.
+reti | Abertura Réti | w | 2 | Nf3 d5 c4 | Ataca d5 com o peão c e deixa os peões centrais em casa por enquanto. | g3, Bg2, O-O e b3, com o centro na mira das peças.
+indiarei | Ataque Índio do Rei | w | 1 | Nf3 d5 g3 | Um esquema único para quase tudo, que termina em ataque ao rei. | Bg2, O-O, d3, Nbd2, e4 e e5, depois h4-h5.
+bird | Abertura Bird | w | 2 | f4 | O peão controla e5 e prepara uma Holandesa com um lance a mais. | Nf3, e3, Be2 ou g3, e cavalo em e5.
+larsen | Ataque Nimzo-Larsen | w | 2 | b3 | O bispo em b2 olha para e5 e g7 a partida inteira. | Bb2, e3, Nf3, Bb5 ou Be2 e f4.
+polonesa | Abertura Polonesa | w | 2 | b4 | Ganha espaço na ala da dama no primeiro lance e tira o adversário do que ele conhece. | Bb2, a3, e3, c4 e jogo na ala da dama.
+vangeet | Abertura Van Geet | w | 2 | Nc3 | Cavalo primeiro. Pode virar Viena, Veresov ou algo só seu. | e4 ou d4 conforme a resposta, com desenvolvimento rápido.
+grob | Ataque Grob | w | 3 | g4 | Provoca e arrisca. Objetivamente ruim, mas cheia de armadilhas. | Bg2, c4 e dama em b3, com pressão em b7 e d5.
+hungara | Abertura Húngara | w | 1 | g3 | Fianqueto antes de tudo. Você decide o centro depois. | Bg2, Nf3, O-O, d3 e e4 ou c4.
+## Pretas: contra 1. e4 com e5
+italianap | Italiana com as pretas | b | 1 | e4 e5 Nf3 Nc6 Bc4 Bc5 | Você responde na mesma moeda: bispo ativo e rei perto do roque. | Nf6, d6, O-O, a6 e Ba7, depois d5 quando estiver pronto.
+doiscavp | Defesa Dois Cavalos | b | 2 | e4 e5 Nf3 Nc6 Bc4 Nf6 | Contra-ataca e4 e aceita a briga se vier Ng5. | Contra Ng5, d5 e Na5. Contra d3, Be7 e roque.
+ruymorphy | Ruy López: Defesa Morphy | b | 2 | e4 e5 Nf3 Nc6 Bb5 a6 | a6 pergunta ao bispo para onde ele vai e prepara b5. | Nf6, Be7, b5, d6 e O-O, com jogo por d5 ou na ala da dama.
+berlim | Defesa Berlinense | b | 3 | e4 e5 Nf3 Nc6 Bb5 Nf6 | O muro de Berlim: troca de damas cedo e uma posição quase impossível de quebrar. | Rei em e8 ou c8, par de bispos e jogo contra o peão de e5.
+marshall | Ataque Marshall | b | 3 | e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 O-O c3 d5 | Um peão por um ataque de verdade na ala do rei. | Bd6, Qh4, Bg4 e torres na coluna e.
+ruyaberta | Ruy López Aberta | b | 3 | e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Nxe4 | Você toma em e4 e joga com peças ativas em vez de esperar. | d5, Be6 e Bc5 ou Be7, com pressão em f2 e d4.
+escocesap | Contra a Escocesa | b | 1 | e4 e5 Nf3 Nc6 d4 exd4 Nxd4 | O centro abriu. Suas peças entram atacando o cavalo de d4. | Bc5 com Qf6, ou Nf6 atacando e4.
+petrov | Defesa Petrov | b | 2 | e4 e5 Nf3 Nf6 | Em vez de defender, você contra-ataca. Jogo sólido e equilibrado. | d6 antes de tomar em e4, depois d5, Bd6 e roque.
+philidor | Defesa Philidor | b | 1 | e4 e5 Nf3 d6 | Firme e discreta. As peças ficam apertadas, mas não há alvos fáceis. | Nf6, Nbd7, Be7, O-O e c6, preparando d5 ou b5.
+gambreip | Contra o Gambito do Rei | b | 2 | e4 e5 f4 | Aceite o peão e devolva na hora certa. | exf4, d5 rápido, Nf6 e roque.
+vienap | Contra a Vienense | b | 1 | e4 e5 Nc3 Nf6 | Você ataca e4 e já se prepara para responder f4 com d5. | d5 contra f4, ou Bc5 e Nc6 com jogo natural.
+letao | Gambito Letão | b | 3 | e4 e5 Nf3 f5 | Aposta tudo na surpresa. Objetivamente arriscado, difícil de enfrentar sem preparo. | Qf6, d6 e desenvolvimento rápido em volta de e4.
+elefante | Gambito Elefante | b | 3 | e4 e5 Nf3 d5 | Abre o centro no segundo lance e complica desde cedo. | Bd6 ou e4, Nf6 e roque rápido.
+schliemann | Ruy López: Gambito Schliemann | b | 3 | e4 e5 Nf3 Nc6 Bb5 f5 | Ataca o centro pela lateral e tira as brancas do caminho batido. | Tomar em e4, d5 e jogo pela coluna f.
+## Pretas: Siciliana
+najdorf | Siciliana Najdorf | b | 3 | e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 | a6 tira b5 das peças brancas e prepara a expansão na ala da dama. | e5 ou e6, b5, Bb7 e pressão na coluna c.
+dragao | Siciliana Dragão | b | 2 | e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 | O bispo em g7 respira fogo na diagonal até b2. | Bg7, O-O, Nc6, torre em c8 e sacrifício em c3.
+dragaoacel | Dragão Acelerado | b | 2 | e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 | Guarda d6 para tentar d5 em um lance só. | Bg7, Nf6, O-O e d5 se as brancas permitirem.
+sveshnikov | Siciliana Sveshnikov | b | 3 | e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 e5 | Você aceita um ponto fraco em d5 e ganha tempo, espaço e o par de bispos. | d6, a6, b5 e f5, com peças ativas.
+classicasic | Siciliana Clássica | b | 2 | e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 Nc6 | Dois cavalos nas casas naturais. Simples de lembrar e flexível. | e6, Be7, O-O e a6 com b5.
+scheveningen | Siciliana Scheveningen | b | 3 | e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 e6 | Um centro pequeno, d6 e e6, que segura tudo e solta mola depois. | Be7, O-O, a6, Qc7 e contra-ataque com b5 ou d5.
+taimanov | Siciliana Taimanov | b | 2 | e4 c5 Nf3 e6 d4 cxd4 Nxd4 Nc6 | Flexível: o bispo de f8 ainda escolhe entre b4, c5 e e7. | a6, Qc7, Nf6 e Bb4.
+kan | Siciliana Kan | b | 2 | e4 c5 Nf3 e6 d4 cxd4 Nxd4 a6 | Pouca teoria e muitas ordens de lances. | Qc7, b5, Bb7 e d6 ou d5 conforme o centro.
+alapinp | Contra a Alapin | b | 1 | e4 c5 c3 | Ataque e4 antes que d4 fique pronto. | Nf6 ou d5, e jogo ativo contra o centro.
+morrap | Contra o Smith-Morra | b | 2 | e4 c5 d4 cxd4 c3 | Aceite o peão e complete o desenvolvimento sem se assustar. | dxc3, Nc6, d6, e6, a6 e Nge7 ou Nf6.
+sicfechp | Contra a Siciliana Fechada | b | 1 | e4 c5 Nc3 | Copie a estrutura e ganhe espaço na ala da dama. | Nc6, g6, Bg7, d6 e b5 com torre em b8.
+## Pretas: outras defesas contra 1. e4
+francesa | Defesa Francesa | b | 1 | e4 e6 d4 d5 | Peões firmes no centro e um plano claro: atacar a base da corrente branca. | c5, Nc6, Qb6 e pressão em d4.
+francav | Francesa contra o Avanço | b | 1 | e4 e6 d4 d5 e5 | O alvo está em d4. Todas as suas peças apontam para ele. | c5, Nc6, Qb6 e Nh6-f5.
+winawer | Francesa Winawer | b | 3 | e4 e6 d4 d5 Nc3 Bb4 | Crava o cavalo e cria desequilíbrio desde o terceiro lance. | c5, trocar em c3, Ne7 e jogo contra os peões dobrados.
+rubinstein | Francesa Rubinstein | b | 1 | e4 e6 d4 d5 Nc3 dxe4 Nxe4 | Troca no centro e desenvolvimento tranquilo, com pouco para decorar. | Nd7, Ngf6, Be7, O-O e b6 com Bb7.
+francclasp | Francesa Clássica | b | 2 | e4 e6 d4 d5 Nc3 Nf6 | Pressiona e4 e espera a definição do centro. | Nfd7 depois de e5, c5 e f6 para demolir a corrente.
+francatar | Francesa contra a Tarrasch | b | 2 | e4 e6 d4 d5 Nd2 | O cavalo em d2 atrapalha o próprio bispo. Aproveite para agir no centro. | c5 aceitando o peão isolado, ou Nf6 e Nfd7.
+carokann | Defesa Caro-Kann | b | 1 | e4 c6 d4 d5 | Desafia o centro sem prender o bispo de c8. Uma das defesas mais sólidas. | Bispo fora, e6, Nf6 ou Ne7 e c5 no momento certo.
+carop | Caro-Kann Clássica | b | 2 | e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 | O bispo sai antes de e6. Depois disso, sua posição quase não tem fraquezas. | Bg6, h6, Nd7, e6, Ngf6 e c5.
+karpov | Caro-Kann Karpov | b | 2 | e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 | Prepara Ngf6 sem aceitar peões dobrados. | Ngf6, e6, Bd6 ou Be7, O-O e c5.
+caroavp | Caro-Kann contra o Avanço | b | 1 | e4 c6 d4 d5 e5 Bf5 | Seu bispo já está fora da corrente. Falta atacar a base do centro. | e6, c5, Nc6 e Nge7.
+escandinava | Defesa Escandinava | b | 1 | e4 d5 exd5 Qxd5 | Abre o jogo no primeiro lance e conduz sempre a estruturas parecidas. | Qa5 ou Qd6, Nf6, c6, Bf5 e e6.
+escandmod | Escandinava com Nf6 | b | 2 | e4 d5 exd5 Nf6 | Recupera o peão com o cavalo e evita sair cedo com a dama. | Nxd5, g6 ou Bg4 e pressão no centro.
+portuguesa | Escandinava Portuguesa | b | 3 | e4 d5 exd5 Nf6 d4 Bg4 | Desenvolvimento relâmpago em troca de um peão. | Bh5 ou Bf5, Nbd7, roque grande e ataque.
+pirc | Defesa Pirc | b | 2 | e4 d6 d4 Nf6 Nc3 g6 | Deixe o centro crescer e depois ataque onde ele fica pesado. | Bg7, O-O, e5 ou c5, e a6 com b5.
+moderna | Defesa Moderna | b | 2 | e4 g6 d4 Bg7 | Guarda até o cavalo de g8. Máxima flexibilidade. | d6, a6, Nd7, b5 e c5.
+alekhine | Defesa Alekhine | b | 2 | e4 Nf6 | O cavalo chama os peões para a frente. Depois eles viram alvo. | d6, Bg4 ou g6, e pressão em e5 e d4.
+nimzowitsch | Defesa Nimzowitsch | b | 2 | e4 Nc6 | Mira d4 de saída e foge dos caminhos conhecidos. | d5 com jogo de peças, ou e5 entrando em linhas abertas.
+owen | Defesa Owen | b | 2 | e4 b6 | O bispo em b7 vigia e4 desde o começo. | Bb7, e6, c5 e Nf6.
+stgeorge | Defesa St. George | b | 2 | e4 a6 | Miles venceu Karpov, então campeão mundial, com ela em 1980. | b5, Bb7, e6, Nf6 e c5.
+philleao | Defesa Leão | b | 2 | e4 d6 d4 Nf6 Nc3 Nbd7 | Uma Philidor com ordem de lances mais elástica. | e5, Be7, c6 e, às vezes, h6 com g5.
+## Pretas: contra 1. d4
+gdrp | Gambito da Dama Recusado | b | 1 | d4 d5 c4 e6 | Defende d5 com um peão. Sólida e fácil de entender. | Nf6, Be7, O-O, Nbd7 e c5 na hora certa.
+ortodoxa | GDR Ortodoxa | b | 2 | d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 | A cravada em g5 não machuca se você completa o desenvolvimento. | O-O, h6, Nbd7, c6 e a manobra dxc4 com Nd5.
+lasker | GDR: Defesa Lasker | b | 3 | d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4 Ne4 | O salto em e4 troca duas peças e resolve a falta de espaço. | Trocar bispos, tomar em c3 e jogar c6 com e5.
+tarrasch | Defesa Tarrasch | b | 2 | d4 d5 c4 e6 Nc3 c5 | Aceita o peão isolado e ganha em troca peças livres. | Nc6, Nf6, Be7, O-O e pressão nas colunas e e c.
+semitar | Semi-Tarrasch | b | 3 | d4 d5 c4 e6 Nc3 Nf6 Nf3 c5 | Parece a Tarrasch, mas recaptura com o cavalo e evita o isolado. | Nxd5, Nc6, Be7, O-O e pressão em d4.
+gdaceitop | Gambito da Dama Aceito | b | 2 | d4 d5 c4 dxc4 | Você toma, não tenta segurar o peão e usa o tempo para desenvolver. | Nf6, e6, c5, a6 e b5.
+eslava | Defesa Eslava | b | 2 | d4 d5 c4 c6 | Apoia d5 sem prender o bispo de c8. | Nf6, dxc4 se convier, Bf5 e e6.
+eslavatroc | Eslava das Trocas | b | 1 | d4 d5 c4 c6 cxd5 cxd5 | Simétrica, mas não morta: quem desenvolve melhor pressiona. | Nc6, Nf6, Bf5, e6 e coluna c.
+semieslava | Semi-Eslava | b | 3 | d4 d5 c4 c6 Nf3 Nf6 Nc3 e6 | Uma mola: parece passiva e estoura com dxc4 e b5. | Nbd7, dxc4, b5, Bb7 e c5.
+chigorin | Defesa Chigorin | b | 2 | d4 d5 c4 Nc6 | Peças antes de estrutura. Bom para quem gosta de jogo ativo. | Bg4, Nf6, e6 e trocas que aceleram o desenvolvimento.
+albin | Contragambito Albin | b | 2 | d4 d5 c4 e5 | Um peão pela cunha em d4 e por armadilhas de verdade. | Nc6, Bg4 ou Bf5, Qd7 e roque grande.
+londresp | Contra o Londres | b | 1 | d4 d5 Bf4 | Não deixe o esquema se montar sozinho: pergunte cedo pelo peão b2. | c5, Nc6, Qb6 e Nf6.
+nimzo | Defesa Nimzo-Índia | b | 2 | d4 Nf6 c4 e6 Nc3 Bb4 | A cravada controla e4 sem ocupar o centro com peões. | O-O, d5 ou c5, e jogo contra os peões dobrados.
+indiadama | Defesa Índia da Dama | b | 2 | d4 Nf6 c4 e6 Nf3 b6 | Bispo em b7 e cavalo em f6 tomam conta de e4. | Bb7 ou Ba6, Be7, O-O e d5.
+bogo | Defesa Bogo-Índia | b | 1 | d4 Nf6 c4 e6 Nf3 Bb4+ | Um xeque que troca peças e simplifica a vida. | Qe7, Nc6, d6 e e5.
+indiareip | Defesa Índia do Rei | b | 3 | d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 | Você cede o centro e depois ataca o rei de frente. | O-O, e5, Nc6-e7, Nd7 e f5-f4 com g5.
+grunfeld | Defesa Grünfeld | b | 3 | d4 Nf6 c4 g6 Nc3 d5 | Deixe as brancas construírem um centro enorme e bata nele com tudo. | Nxd5, Nxc3, Bg7, c5, Nc6 e Bg4.
+benoni | Benoni Moderna | b | 3 | d4 Nf6 c4 c5 d5 e6 Nc3 exd5 cxd5 d6 | Desequilíbrio desde cedo: maioria sua na ala da dama e bispo forte em g7. | g6, Bg7, O-O, Re8 e b5.
+benko | Gambito Benko | b | 2 | d4 Nf6 c4 c5 d5 b5 | O peão a menos vira duas colunas abertas que duram até o final. | a6, Bxa6, g6, Bg7 e torres em a8 e b8.
+holandesa | Holandesa Leningrado | b | 2 | d4 f5 g3 Nf6 Bg2 g6 | Luta por e4 e prepara ataque na ala do rei com o bispo em g7. | Bg7, O-O, d6, Qe8 e e5.
+stonewall | Holandesa Stonewall | b | 2 | d4 f5 c4 Nf6 g3 e6 Bg2 d5 | Um muro nas casas claras e um posto fixo em e4 para o cavalo. | c6, Bd6, O-O, Ne4 e Qf6-h6.
+budapeste | Gambito Budapeste | b | 2 | d4 Nf6 c4 e5 | Tira as brancas da zona de conforto no segundo lance. | Ng4, Bb4+ ou Bc5, Nc6 e recuperar e5.
+blumenfeld | Gambito Blumenfeld | b | 3 | d4 Nf6 c4 e6 Nf3 c5 d5 b5 | Um peão da ala em troca de um centro móvel. | Tomar em d5, d5, Bd6 e ataque com o centro.
+velhaindia | Defesa Velha Índia | b | 1 | d4 Nf6 c4 d6 Nc3 e5 | Segura o centro com d6 e e5 e não pede memória. | Nbd7, Be7, O-O, c6 e a5.
+englund | Gambito Englund | b | 2 | d4 e5 | Armadilhas em série para partidas rápidas. Contra quem conhece, é ruim. | Nc6, Qe7 e o xeque em b4 mirando b2.
+trompp | Contra o Trompowsky | b | 2 | d4 Nf6 Bg5 | Pergunte ao bispo e ganhe tempo. | Ne4, c5 e Qb6, ou e6 com h6.
+inglesap | Contra a Inglesa: e5 | b | 1 | c4 e5 | Ocupe o centro como numa Siciliana invertida. | Nf6, Nc6, Bb4 ou d5 com jogo aberto.
+inglesasimp | Contra a Inglesa: Simétrica | b | 2 | c4 c5 | Espelhe a estrutura e espere a definição branca. | Nc6, g6, Bg7, e6 e d5.
+retip | Contra a Réti | b | 1 | Nf3 d5 | Tome o espaço que elas não quiseram tomar. | c6 ou e6, Nf6, Bf5 ou Bg4 e roque.
+birdp | Contra a Bird | b | 1 | f4 | O peão em f4 deixa a diagonal h4-e1 sensível. | d5, g6, Bg7 e Nf6, ou o gambito From com e5.
+larsenp | Contra a Larsen | b | 1 | b3 | Ponha dois peões no centro e pergunte o que o bispo vai fazer. | e5, Nc6, d5, Nf6 e Bd6.

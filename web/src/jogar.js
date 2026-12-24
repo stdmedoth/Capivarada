@@ -1,0 +1,95 @@
+// Aba Jogar: robôs, amigo ao lado e pessoas pela internet. Toda partida fica guardada em Minhas partidas.
+import { db, cfg, setCfg, put } from './store.js'
+import { esc } from './render.js'
+import { Chess, START } from './board.js'
+import { Partida } from './partida.js'
+import { ROBOS, lanceHumano, pausa } from './humano.js'
+import { weakMove, evaluate, pronta } from './engine.js'
+import { QUEM, boneco } from './elenco.js'
+import { ABERTAS, ab } from './aber/catalogo.js'
+import { cara, meuVisual } from './loja.js'
+import { ritmo } from './rede.js'
+import { som } from './som.js'
+import { confetti } from './fx.js'
+import * as P from './pontos.js'
+
+export const TEMPOS = { livre: ['Sem relógio', 0, 0], '180+2': ['3 min + 2 s', 180, 2], '300+0': ['5 min', 300, 0], '600+0': ['10 min', 600, 0], '900+10': ['15 min + 10 s', 900, 10] }
+const MOTIVO = { mate: 'xeque-mate', tempo: 'tempo esgotado', abandono: 'desistência', acordo: 'acordo', afogamento: 'afogamento', material: 'falta de material', repetição: 'repetição', '50 lances': 'regra dos 50 lances' }
+
+export function jogar(U) {
+  const { V, A, after, FLOOD, $, ic, I, btnIc, go, back, draw, top, toast, sheet, closeSheet, seg, pl, COLORS } = U
+  const eloDe = k => ROBOS[k]?.[0] || 3000, placar = k => cfg.bots?.[k] || [0, 0, 0], nomeR = k => QUEM[k][0]
+  let J = null // partida aberta: { P: Partida, tipo, ... }
+  U.partidaAberta = () => J?.P && !J.P.acabou ? J : null
+
+  // ---------- aba ----------
+  V.jogar = () => {
+    const E = Object.entries(ROBOS), atual = cfg.robo && ROBOS[cfg.robo] ? cfg.robo : 'tuca', n = U.partidas().length
+    return `<header class="hero sm"><h1>Jogar</h1></header><main class="form">
+    ${U.onlineBox()}
+    <section class="block"><h2>Contra os robôs</h2><p class="tip">Eles abrem como gente, gostam de certos lances e erram como se erra naquele nível.</p><div class="robos">${E.map(([k, [e]]) => { const [v] = placar(k); return `<button data-a="robo" data-v="${k}" class="${k === atual ? 'on' : ''}"><span>${boneco(k, { cab: 1 })}</span><b>${esc(nomeR(k).replace(/^(Professor|Seu) /, ''))}</b><small>${e}${v ? ' ✓' : ''}</small></button>` }).join('')}<button data-a="robo" data-v="max"><span class="max">${ic(I.board, 34)}</span><b>Stockfish</b><small>Máxima</small></button></div></section>
+    <div class="trs"><button class="tr" data-a="local"><b>Dois jogadores aqui</b><small>Um celular, um tabuleiro</small></button><button class="tr" data-a="dDuelos"><b>Duelo de táticas</b><small>Mesmos problemas para os dois</small></button><button class="tr" data-a="trainer"><b>Jogar uma posição</b><small>Cole um FEN ou os lances</small></button><button class="tr" data-a="analisar"><b>Tabuleiro de análise</b><small>Com a Stockfish ao lado</small></button></div>
+    <button class="line" data-a="partidas">${ic(I.file)} Minhas partidas${n ? ` (${n})` : ''}</button></main>`
+  }
+  // ---------- preparar ----------
+  let F = { lado: '?', tempo: 'livre', ab: '' }
+  const folhaR = k => { const [e, , t] = ROBOS[k] || [3000, '', 'A engine sem freio. Serve para apanhar e aprender.'], [v, em, d] = placar(k), n = k === 'max' ? 'Stockfish' : nomeR(k)
+    sheet(`<div class="quem">${k === 'max' ? '' : boneco(k, { h: 'ok' })}<h2>${esc(n)}</h2><p class="tip">Força ${k === 'max' ? 'máxima' : e}${v + em + d ? `. Contra você: ${pl(d, 'vitória', 'vitórias')}, ${pl(v, 'derrota', 'derrotas')} e ${pl(em, 'empate', 'empates')}` : ''}</p><p>${esc(t)}</p></div>
+    <div class="fld"><span>Você joga de</span>${seg('jLado', [['w', 'Brancas'], ['?', 'Sorteio'], ['b', 'Pretas']], F.lado)}</div><div class="fld"><span>Relógio</span><div class="scroll">${seg('jTempo', Object.entries(TEMPOS).map(([a, x]) => [a, x[0]]), F.tempo)}</div></div>
+    <label class="fld"><span>Abertura</span><select id="jab"><option value="">Qualquer uma</option>${U.repertorio().length ? `<optgroup label="Meu repertório">${U.repertorio().map(a => `<option value="${a.k}" ${F.ab === a.k ? 'selected' : ''}>${esc(a.nome)}</option>`).join('')}</optgroup>` : ''}<optgroup label="Catálogo">${ABERTAS.filter(a => !U.repertorio().includes(a)).map(a => `<option value="${a.k}" ${F.ab === a.k ? 'selected' : ''}>${esc(a.nome)}</option>`).join('')}</optgroup></select></label>
+    <button class="cta wide" data-a="jVai" data-v="${k}">Jogar</button>`) }
+  document.addEventListener('change', e => { if (e.target.id === 'jab') { F.ab = e.target.value; const a = ab(F.ab); if (a) { F.lado = a.lado; document.querySelectorAll('.sheet [data-a=jLado]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === F.lado)) } } })
+
+  // ---------- a partida ----------
+  FLOOD.mesa = v => COLORS[v.tipo === 'online' ? 3 : v.tipo === 'local' ? 6 : 4]
+  V.mesa = v => `<div class="bar">${btnIc('jSai', 'x', 'Sair')}<h2>${esc(v.titulo || '')}</h2>${btnIc('jGira', 'flip', 'Girar o tabuleiro')}</div><article class="face chess mesa" id="mesa"></article>`
+  after.mesa = v => { if (J?.v === v && J.P) { $('#mesa').replaceWith(J.P.root); return } v.monta() }
+  /** Cria a Partida dentro da tela atual e guarda para redesenhos não a perderem. */
+  U.monta = (v, o) => { const r = $('#mesa'); J = { v: top(), tipo: v.tipo, P: null }; J.P = new Partida(r, o); return J }
+  /** Guarda em Minhas partidas e mostra a cartela com revanche. */
+  U.fechaPartida = (j, f, { rival, rr = 0, r = 0, revanche, nota = '', extra = '' }) => {
+    const p = j.P, eu = p.eu === '*' ? 'w' : p.eu, ganhei = f.r === eu, emp = f.r === '=', id = 'app:' + Date.now().toString(36); if (p.H.length < 2) { p.cartela(`<div class="fimI"><h2>Partida cancelada</h2><p>Nenhum dos dois chegou a jogar.</p><button class="cta wide" data-a="jSai">Fechar</button></div>`); return null }
+    const tc = p.relogio ? `${p.relogio[0] / 1000}+${p.relogio[1] / 1000}` : ''
+    const x = p.eu === '*' || p.fen !== START ? null : U.guardaPartida({ id, fonte: 'app', eu, nome: cfg.profile?.name || 'Você', rival, r, rr, res: emp ? .5 : ganhei ? 1 : 0, fim: f.m, t: Date.now(), tc, ritmo: tc ? ritmo(tc) : 'livre', url: '', lances: p.san.join(' '), via: j.tipo })
+    if (p.eu !== '*') { P.hit('Xadrez', ganhei || emp, 'treino'); if (ganhei) P.feito('Xadrez', 'partida'); P.marca('jg'); U.conquistas?.(); som(ganhei ? 'medalha' : emp ? 'fim' : 'refazer'); if (ganhei) confetti(true); U.replan() }
+    const t = p.eu === '*' ? emp ? 'Empate' : `${f.r === 'w' ? 'Brancas' : 'Pretas'} vencem` : emp ? 'Empate' : ganhei ? 'Você venceu' : 'Não foi desta vez'
+    setTimeout(() => p.vivo && p.cartela(`<div class="fimI ${emp ? '' : ganhei ? 'ganhou' : 'perdeu'}"><h2>${t}</h2><p>Por ${MOTIVO[f.m] || f.m}.${nota ? ' ' + nota : ''}</p>${extra}${revanche ? `<button class="cta wide" data-a="jRevanche">Revanche</button>` : ''}<div class="row two">${x ? `<button class="soft" data-a="jAnalisa" data-v="${x.id}">Analisar</button>` : ''}<button class="soft" data-pa="fechaCartela">Ver tabuleiro</button></div></div>`), 700)
+    j.revanche = revanche; return x
+  }
+  const relogioDe = k => k === 'livre' ? null : [TEMPOS[k][1] * 1000, TEMPOS[k][2] * 1000]
+  function contraRobo(k, lado, tmp, abre, troca) {
+    const eu = lado === '?' ? Math.random() < .5 ? 'w' : 'b' : lado, ele = eu === 'w' ? 'b' : 'w', n = k === 'max' ? 'Stockfish' : nomeR(k), a = ab(abre), meuR = cfg.pz?.r
+    const v = { s: 'mesa', tipo: 'robo', titulo: a ? a.nome : `Contra ${n}`, monta: () => {
+      const j = U.monta(v, { eu, nomes: { [eu]: cfg.profile?.name || 'Você', [ele]: k === 'max' ? n : `${n} (${eloDe(k)})` }, caras: { [eu]: cara(meuVisual()), [ele]: k === 'max' ? ic(I.board, 30) : `<span class="avatar">${boneco(k, { cab: 1 })}</span>` }, relogio: relogioDe(tmp), lances: a ? a.base : [], cegas: cfg.blind,
+        botoes: p => `<button class="soft" data-a="jDica">Dica</button><button class="soft" data-a="jVolta" ${p.H.length < 2 ? 'disabled' : ''}>Voltar</button><button class="soft" data-a="jDesiste">Desistir</button>`, aoJogar: () => responde(j),
+        aoFim: f => { const c = placar(k), i = f.r === '=' ? 1 : f.r === eu ? 0 : 2; if (!j.ajuda && j.P.H.length > 8) setCfg({ bots: { ...cfg.bots, [k]: c.map((x, q) => x + (q === i)) } }); U.fechaPartida(j, f, { rival: n, rr: k === 'max' ? 0 : eloDe(k), revanche: () => contraRobo(k, ele, tmp, abre && a.lado === eu ? '' : abre, true), nota: j.ajuda && f.r === eu ? 'Com ajuda, não conta no placar.' : '' }) } })
+      j.k = k; j.eu = eu; if (j.P.vez !== eu) responde(j); else pronta().catch(() => 0)
+    } }
+    if (troca) back(); go('mesa', v)
+  }
+  async function responde(j) {
+    const p = j.P, n = p.H.length; if (p.acabou || p.eu === p.vez) return
+    try {
+      const t0 = Date.now(), [e, jeito] = ROBOS[j.k] || [3000, 'natural'], m = j.k === 'max' ? (await evaluate(p.c.fen(), 700)).best : await lanceHumano(p.c.fen(), e, { jeito, hist: p.san })
+      const falta = pausa(n, e) * (p.t && p.relogioDe(p.vez) < 3e4 ? .25 : 1) - (Date.now() - t0); if (falta > 0) await new Promise(r => setTimeout(r, falta))
+      if (p.morta || p.acabou || p.H.length !== n) return; p.aplica(m)
+    } catch (x) { console.error(x); toast(x.message, true) }
+  }
+  U.jogaAbertura = a => { F.ab = a.k; F.lado = a.lado; const r = cfg.pz?.r || 1000, k = Object.entries(ROBOS).sort((x, y) => Math.abs(x[1][0] - r) - Math.abs(y[1][0] - r))[0][0]; folhaR(k) }
+  const sai = () => { J?.P?.para(); J?.aoSair?.(); J = null; back() }
+  Object.assign(A, {
+    robo: k => { setCfg({ robo: k }); folhaR(k) }, jLado: (l, el) => { F.lado = l; el.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === el)) }, jTempo: (l, el) => { F.tempo = l; el.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === el)) },
+    jVai: k => { closeSheet(); const x = { ...F }; F.ab = ''; contraRobo(k, x.lado, x.tempo, x.ab) },
+    local: () => sheet(`<h2>Dois jogadores aqui</h2><p>Passem o celular a cada lance.</p><div class="fld"><span>Relógio</span><div class="scroll">${seg('jTempo', Object.entries(TEMPOS).map(([a, x]) => [a, x[0]]), F.tempo)}</div></div><button class="cta wide" data-a="localVai">Começar</button>`),
+    localVai: () => { closeSheet(); const v = { tipo: 'local', titulo: 'Dois jogadores', monta: () => { const j = U.monta(v, { eu: '*', nomes: { w: 'Brancas', b: 'Pretas' }, relogio: relogioDe(F.tempo), botoes: p => `<button class="soft" data-a="jVolta" ${p.H.length ? '' : 'disabled'}>Voltar</button><button class="soft" data-a="jEmpata">Empate</button><button class="soft" data-a="jDesiste">Desistir</button>`, aoFim: f => U.fechaPartida(j, f, { rival: '', revanche: () => { back(); A.localVai() } }) }) } }; go('mesa', v) },
+    jSai: () => { const p = J?.P; if (!p || p.acabou || p.H.length < 2) return sai(); sheet(`<h2>Sair da partida?</h2><p>${J.tipo === 'online' ? 'Conta como desistência.' : 'Ela não fica guardada.'}</p><button class="danger solid" data-a="jSaiSim">Sair</button><button class="ghost" data-a="closeSheet">Continuar jogando</button>`) },
+    jSaiSim: () => { closeSheet(); J?.desiste?.(); sai() }, jGira: () => { const p = J?.P; if (p) { p.b.flip = !p.b.flip; p.b.draw(); const [a, b] = p.root.querySelectorAll('.faixa'), m = p.root.querySelector('.mesaP'); p.root.insertBefore(b, m); m.after(a) } },
+    jDica: async () => { const j = J, p = j?.P; if (!p?.minha || j.pensa) return; j.pensa = 1; j.ajuda = 1; const n = p.H.length; const e = await evaluate(p.c.fen(), 500).catch(() => null); j.pensa = 0; if (!e || p.H.length !== n || p.v != null) return; p.b.setas = [[e.best.slice(0, 2), e.best.slice(2, 4), 'ok']]; p.b.draw() },
+    jVolta: () => { const j = J, p = j.P; if (p.acabou) return; if (p.eu === '*') return p.volta(1); if (p.eu !== p.vez) return; j.ajuda = 1; p.volta(2) },
+    jDesiste: () => sheet('<h2>Desistir?</h2><button class="danger solid" data-a="jDesisteSim">Desistir</button><button class="ghost" data-a="closeSheet">Continuar</button>'),
+    jDesisteSim: () => { closeSheet(); const p = J.P; if (J.desiste) return J.desiste(); const q = p.eu === '*' ? p.vez : p.eu; p.termina({ r: q === 'w' ? 'b' : 'w', m: 'abandono' }) }, jEmpata: () => J.P.termina({ r: '=', m: 'acordo' }),
+    jRevanche: () => { const f = J?.revanche; if (f) f() }, jAnalisa: id => { J?.P?.para(); J?.aoSair?.(); J = null; back(); go('ptJogo', { id }) },
+  })
+  U.voltaMesa = () => { if (top().s === 'mesa' && J?.P && !J.P.acabou && J.P.H.length > 1) { A.jSai(); return true } if (top().s === 'mesa') { J?.P?.para(); J?.aoSair?.(); J = null } return false }
+  void [db, put, Chess, weakMove]
+}

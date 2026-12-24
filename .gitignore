@@ -1,0 +1,13 @@
+.gradle/
+build/
+local.properties
+node_modules/
+.idea/
+# A chave que assina o app nunca entra no repositório.
+chave/
+*.p12
+*.jks
+segredos*.txt
+# Gerados na hora.
+web/capivarada-navegador.html
+app/src/main/assets/pz/

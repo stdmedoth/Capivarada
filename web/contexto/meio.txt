@@ -1,0 +1,75 @@
+## abert
+Por que um cavalo costuma ir para f3 || @ || As brancas começam a partida. Por que o cavalo de g1 costuma ir para f3, e não para h3?
+O que é ganhar um tempo || @e4 d5 exd5 Qxd5 Nc3 || O cavalo branco acabou de sair para c3 e ganhou um tempo. O que é ganhar um tempo?
+Quando o roque é proibido || Ke1 Ra1 Rh1 Pa2 Pb2 Pc2 Pf2 Pg2 Ph2 / Ke8 - || As brancas querem fazer o roque. Em que caso ele é proibido?
+O que significa Bb5 || @e4 e5 Nf3 Nc6 || As brancas vão jogar Bb5. O que essa anotação significa?
+Depois de 1. e4 e5 2. Qh5 || @e4 e5 Qh5 || As brancas jogaram a dama para h5 já no segundo lance. Qual é a crítica a esse lance?
+Um rival avançou só peões da borda || @a4 e5 h4 || Você joga de pretas. O rival, de brancas, só avançou peões da borda. Qual é a melhor resposta?
+Que casa o bispo de c4 mira || @e4 e5 Nf3 Nc6 Bc4 || Esta é a Abertura Italiana. Que casa o bispo de c4 mira?
+O que é um peão isolado || @e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Bd2 Bxd2+ Nbxd2 d5 exd5 Nxd5 Qb3 || O peão branco de d4 é um peão isolado. O que isso quer dizer?
+Na Italiana, para que serve o lance c3 || @e4 e5 Nf3 Nc6 Bc4 Bc5 c3 || Na Abertura Italiana, as brancas acabaram de jogar c3. Para que serve esse lance?
+Na linha com d4, o que as brancas ganham || @e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Bd2 Bxd2+ Nbxd2 d5 exd5 Nxd5 Qb3 || Nesta linha da Italiana, as brancas ficaram com um peão isolado em d4. O que ganham em troca?
+O que as brancas recebem pelo peão || @e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 || No Gambito Evans, as brancas entregaram o peão de b4. O que recebem em troca?
+Para que serve a4 na linha com d3 || @e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Be7 O-O O-O Re1 d6 a4 || As brancas acabaram de jogar a4. Para que serve esse lance?
+O que torna um gambito correto || @e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 || Gambito é entregar material na abertura, como as brancas fizeram com o peão de b4. O que torna um gambito correto?
+Por que as brancas jogam Bb5 || @e4 e5 Nf3 Nc6 Bb5 || Na Ruy López, as brancas põem o bispo em b5. Por quê?
+Na variante das trocas, por que || @e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 || As brancas trocaram o bispo pelo cavalo de c6, e as pretas ficaram com dois peões na coluna c. Por que agora as brancas querem trocar o resto das peças?
+No final da berlinense || @e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 d4 Nd6 Bxc6 dxc6 dxe5 Nf5 Qxd8+ Kxd8 || Na defesa berlinense, o rei preto perde o roque e fica em d8. Por que ele não corre tanto perigo ali?
+Quem é o alvo do bispo em b5 || @e4 e5 Nf3 Nc6 Bb5 || O bispo branco foi para b5. Quem é o alvo dele?
+O que são peões dobrados || @e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 || As pretas acabaram de ficar com peões dobrados. O que são peões dobrados?
+O que as brancas ganham com 3. d4 || @e4 e5 Nf3 Nc6 d4 || Na Abertura Escocesa, as brancas jogam d4 no terceiro lance. O que ganham com isso?
+Na Escocesa clássica, contra o que || @e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 || Na Escocesa clássica, as pretas põem o bispo em c5. Contra o que elas jogam?
+Por que as pretas evitam retomar com Nxd5 || @e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 || As pretas jogam. Por que evitam retomar o peão de d5 com o cavalo (Nxd5)?
+Na Petrov, depois de Nxe5 || @e4 e5 Nf3 Nf6 Nxe5 || Na defesa Petrov, as brancas tomaram o peão de e5. Qual é o lance correto das pretas?
+Contra Ng5 atacando f7 || @e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 || As pretas jogam. O cavalo de g5 e o bispo de c4 atacam f7. A melhor resposta é:
+Que vantagem de longo prazo as pretas || @e4 c5 Nf3 d6 d4 cxd4 Nxd4 || Esta é a Siciliana aberta. Que vantagem de longo prazo as pretas obtêm?
+Na Alapin, por que as pretas podem || @e4 c5 c3 d5 exd5 Qxd5 || Na Siciliana Alapin, a dama preta saiu cedo para d5. Por que ela não precisa temer o cavalo branco em c3?
+Na Siciliana fechada, qual é o plano || @e4 c5 Nc3 Nc6 g3 g6 Bg2 Bg7 d3 d6 Be3 || Esta é a Siciliana fechada. Qual é o plano das brancas?
+Qual destas não é função de a6 || @e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 || As pretas acabaram de jogar a6, o lance que define a Najdorf. Qual destas **não** é função dele?
+Que casa fica fraca quando as pretas jogam e5 || @e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 || Na Najdorf, as pretas acabaram de jogar e5. Que casa fica fraca na posição delas?
+O que é uma cravada || @e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Bg5 e6 || O bispo de g5 crava o cavalo preto de f6. O que é uma cravada?
+No ataque inglês, onde fica o rei branco || @e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6 f3 || As brancas armam o ataque inglês contra a Najdorf. Onde o rei branco vai ficar depois do roque?
+Por que as brancas querem jogar Bh6 || @e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 || Contra o Dragão, as brancas alinham dama e bispo para jogar Bh6. Por quê?
+O que é um buraco em uma posição || @e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 e5 || Ao jogar e5, as pretas criaram um buraco na própria posição. O que é um buraco?
+No Dragão, qual é a peça preta || @e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 || Esta é a Siciliana Dragão. Qual é a peça preta mais valiosa?
+Que casa as pretas entregam na Sveshnikov || @e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 e5 || Esta é a Siciliana Sveshnikov. Ao jogar e5, que casa as pretas entregam?
+Onde as pretas atacam a cadeia d4-e5 || @e4 e6 d4 d5 e5 || Na Francesa, os peões brancos de d4 e e5 formam uma cadeia. Onde as pretas a atacam?
+Por que alguém escolhe Nd2 em vez de Nc3 || @e4 e6 d4 d5 || As brancas jogam contra a Francesa. Por que alguém escolhe Nd2 em vez de Nc3?
+Qual é a peça-problema das pretas || @e4 e6 d4 d5 e5 || Esta é a defesa Francesa. Qual é a peça das pretas que dá mais problema?
+Qual é a vantagem da Caro-Kann || @e4 c6 d4 d5 || A Caro-Kann apoia d5 com o peão de c6. A Francesa faz isso com o de e6. Qual é a vantagem da Caro-Kann?
+O que h4 ameaça na Caro-Kann || @e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 || Na Caro-Kann clássica, as brancas acabaram de jogar h4. O que esse lance ameaça?
+Na Caro-Kann clássica, por que as pretas jogam Nd7 || @e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3 Nd7 || As pretas acabaram de jogar Nd7. Por quê?
+Que princípio a Escandinava quebra || @e4 d5 exd5 Qxd5 || Esta é a defesa Escandinava. Que princípio de abertura as pretas quebram de propósito?
+O que a Alekhine quer dos peões || @e4 Nf6 || Na defesa Alekhine, o cavalo preto provoca os peões brancos logo no primeiro lance. O que as pretas querem deles?
+Na Pirc, qual é o contragolpe || @e4 d6 d4 Nf6 Nc3 g6 f4 Bg7 Nf3 O-O || Na defesa Pirc, as brancas ocuparam o centro. Qual é o contragolpe das pretas?
+Qual ideia une Alekhine e Pirc || @e4 d6 d4 Nf6 Nc3 g6 || Esta é a defesa Pirc. Que ideia ela tem em comum com a Alekhine, que começa com 1. e4 Nf6?
+Se as pretas tomam em c4 || @d4 d5 c4 dxc4 || No gambito da dama, as pretas tomaram o peão de c4. O que acontece com esse peão?
+Qual é o objetivo do ataque de minoria || @d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 Be7 e3 O-O Bd3 || As brancas podem avançar os peões de a e b contra os três peões pretos daquele lado. É o ataque de minoria. Qual é o objetivo?
+No gambito da dama aceito, por que || @d4 d5 c4 dxc4 || As pretas aceitaram o gambito da dama. Por que as brancas jogam Nf3 antes de recuperar o peão de c4?
+Por que as brancas jogam a4 na Eslava || @d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 || Na defesa Eslava, as pretas tomaram em c4, e as brancas acabaram de jogar a4. Por quê?
+Qual é o cuidado de ordem no Londres || @d4 d5 || As brancas querem armar o sistema Londres, com peões em d4 e e3 e o bispo de c1 ativo. Que cuidado precisam ter com a ordem dos lances?
+Qual é a peça-chave da Catalã || @d4 Nf6 c4 e6 g3 d5 Bg2 Be7 Nf3 O-O O-O || Esta é a abertura Catalã. Qual é a peça-chave das brancas?
+Eslava e Caro-Kann têm em comum || @d4 d5 c4 c6 || Esta é a defesa Eslava. O que ela tem em comum com a Caro-Kann, que começa com 1. e4 c6?
+Com o centro fechado, onde as pretas || @d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7 || Na Índia do rei, o centro está fechado. Onde as pretas atacam?
+Que casa a cravada da Nimzo || @d4 Nf6 c4 e6 Nc3 Bb4 || Na Nimzo-índia, o bispo de b4 crava o cavalo de c3. Que casa essa cravada ajuda a controlar?
+Na semi-eslava, como o bispo || @d4 d5 c4 c6 Nf3 Nf6 Nc3 e6 e3 Nbd7 Bd3 || Na semi-eslava, o bispo preto de c8 está preso atrás dos peões. Como ele entra em jogo?
+Qual defesa entrega o centro || @d4 Nf6 c4 || As brancas ocupam o centro com os peões. Qual defesa das pretas entrega esse centro de propósito, para depois atacá-lo com c5?
+## tat
+O rei está em xeque de torre || Kg1 Re8 Pg2 Ph2 / Kg8 Bd6 Pf7 Pg7 Ph7 b || A torre branca dá xeque, e o rei preto não tem para onde ir. É mate?
+Por que h3 ou h6 evita || Kg1 Rd1 Pf2 Pg2 Ph2 / Kg8 Re8 Pf7 Pg7 Ph7 w || Os dois reis estão fechados atrás dos próprios peões, e uma torre na última fila daria mate. Por que h3 (ou h6, para as pretas) evita isso?
+No mate com a dama encostada || Kf6 Qg7 / Kh8 b || A dama branca dá mate encostada no rei preto. O que não pode faltar nesse mate?
+Por que começar o cálculo pelos xeques || Kg1 Qb3 Nh6 Pg2 Ph2 / Kh8 Rf8 Pg7 Ph7 w || As brancas procuram um mate em poucos lances. Por que começar o cálculo pelos xeques?
+No mate sufocado, quem tira || Kg1 Nf7 Pg2 Ph2 / Kh8 Rg8 Pg7 Ph7 b || O cavalo branco dá um mate sufocado. Quem tira as casas do rei preto?
+Se não há xeque nem captura || Kc6 Rh1 / Ka8 w || As brancas jogam. Nenhum xeque dá mate agora, e não há o que capturar. O que procurar?
+O rival tem duas respostas || Kg1 Ra6 Rb5 / Ke6 b || As brancas deram xeque, e o rei preto pode fugir para mais de uma casa. O que fazer ao calcular?
+Na escada, o que faz a torre || Kg1 Ra6 Rb5 / Ke6 b || No mate da escada, a torre de a6 dá xeque. O que faz a de b5?
+Depois de cada lance calculado || Kg1 Qb3 Nh6 Pg2 Ph2 / Kh8 Rf8 Pg7 Ph7 w || As brancas têm um mate em dois. Ao calcular lances à frente, o que é preciso fazer depois de cada um?
+Você dá um cavalo e recebe uma torre || Kg1 Ne5 Re1 / Kg8 Rf7 Pg7 Ph7 w || As brancas tomam a torre de f7 com o cavalo, e o rei preto retoma. O saldo das brancas é:
+Que sinal avisa que pode haver || Ke1 Qd1 / Ke8 Rh4 w || As brancas jogam e têm um ataque duplo. Que sinal, em geral, avisa que pode haver um?
+Por que o garfo com xeque || Ke1 Nc7 / Ke8 Qa8 b || O cavalo branco dá xeque e ataca a dama ao mesmo tempo, um garfo. Por que o garfo com xeque é o mais forte?
+Uma peça é atacada duas vezes || Kg1 Rd1 Bb3 Pf2 Pg2 Ph2 / Kg8 Rd8 Nd5 Pf7 Pg7 Ph7 w || A peça preta de d5 é atacada duas vezes e defendida uma. Em geral, isso quer dizer que:
+Qual é a diferença entre cravada e espeto || Kg1 Bc4 / Kg8 Rf7 - || O bispo de c4 crava a torre: se ela sair, o rei fica em xeque. Qual é a diferença entre cravada e espeto?
+Quais peças podem cravar || Kg1 Bc4 / Kg8 Rf7 - || O bispo de c4 crava a torre de f7 no rei. Quais peças podem fazer uma cravada?
+Uma peça rival está cravada || Kg1 Bb5 Pd4 / Ke8 Nc6 Pf7 Pg7 w || As brancas jogam, e o cavalo preto de c6 está cravado no rei. Qual costuma ser o melhor jeito de aproveitar?
+O que torna o xeque descoberto || Kg1 Re1 Ne4 / Ke8 Qb6 w || Se o cavalo de e4 sair, a torre dá xeque: é o xeque descoberto. O que o torna tão forte?
+Antes de jogar uma tática || Ke1 Nd5 / Ke8 Qa8 w || As brancas viram um garfo de cavalo em c7. Antes de jogar uma tática assim, vale conferir:

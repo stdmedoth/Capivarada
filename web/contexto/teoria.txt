@@ -1,0 +1,108 @@
+## finais:0:0
+Desenhar o quadrado, com exemplos || Pd4 / -
+## finais:0:1
+Contar a oposição || Kd4 / Kd6 w
+## finais:0:2
+Três casas que ganham || Pe4 / -
+Casas-chave, peão por peão || Pb2 / -
+O peão da torre, com exemplo || Kg6 Ph4 / Kg8 w
+## finais:1:0
+Lance a lance no tabuleiro || Kh1 Pa4 / Kh7 Pa6 Pb7 w
+Outras colunas e o que solta || Kh1 Pb5 / Kh7 Pb6 Pa7 -
+## finais:1:1
+Do outro lado do tabuleiro || Kd3 Ph4 / Kd6 Pg7 Ph6 b
+## finais:1:2
+Remédios, com casas || Kd3 Pa4 / Kd6 Pa6 Pb7 b
+## finais:2:0
+Quem consegue perder um tempo || Kf5 Pe4 Ph2 / Kd4 Pe5 w
+## finais:2:1
+A ruptura, lance a lance || =
+## finais:3:1
+Os dois tempos, com casas || =
+## finais:3:2
+A ponte, com casas || Kg8 Pg7 Rf1 / Ke7 Rh2 w
+## finais:3:3
+Achar a cor da casa de promoção || Kg5 Be3 Ph5 / Kg8 w
+## abert:0:0
+Centro || @e4 e5
+Como ler os lances || @e4 e5 Nf3 Nc6
+## abert:1:0
+Por que Bc4 || @e4 e5 Nf3 Nc6 Bc4 Bc5
+Jogar d4 na hora: o centro aberto || @e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+
+## abert:1:1
+O que é um gambito || @e4 e5 Nf3 Nc6 Bc4 Bc5 b4
+Quando as pretas jogam Nf6 || @e4 e5 Nf3 Nc6 Bc4 Nf6
+## abert:1:2
+A ideia de Bb5 || @e4 e5 Nf3 Nc6 Bb5
+A troca em c6 || @e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6
+A defesa berlinense || @e4 e5 Nf3 Nc6 Bb5 Nf6
+## abert:1:3
+Abrir o centro cedo || @e4 e5 Nf3 Nc6 d4
+## abert:1:4
+O ataque Ng5 || @e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5
+Petrov: copiar com cuidado || @e4 e5 Nf3 Nf6 Nxe5
+## abert:2:0
+Um peão da ala por um do centro || @e4 c5
+Fugir da teoria: Alapin e fechada || @e4 c5
+## abert:2:1
+Para que serve a6 || @e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6
+O ataque inglês || @e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3
+A linha principal, 6. Bg5 || @e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Bg5
+## abert:2:2
+O bispo do Dragão || @e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7
+O buraco da Sveshnikov || @e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 e5
+## abert:3:0
+A cadeia e sua base || @e4 e6 d4 d5 e5
+Defender e4 com um cavalo || @e4 e6 d4 d5
+## abert:3:1
+A mesma parede, com a janela aberta || @e4 c6 d4 d5
+A clássica e o avanço h4 || @e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5
+## abert:3:2
+Escandinava || @e4 d5
+Alekhine: provocar os peões || @e4 Nf6 e5 Nd5 d4
+Pirc: centro entregue || @e4 d6 d4 Nf6 Nc3 g6
+## abert:4:0
+Um gambito que não é bem um gambito || @d4 d5 c4
+A troca e o ataque de minoria || @d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5
+## abert:4:1
+Eslava || @d4 d5 c4 c6
+Sistema Londres || @d4 d5 Bf4
+Catalã || @d4 Nf6 c4 e6 g3 d5 Bg2
+## abert:4:2
+Índia do rei || @d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5
+Nimzo-índia || @d4 Nf6 c4 e6 Nc3 Bb4
+Grünfeld e semi-eslava || @d4 Nf6 c4 g6 Nc3 d5
+## fin1:0:0
+Antes de tudo: como ler os lances || @
+## fin3:0:0
+Como ela vira a oposição direta || =
+## fin3:0:1
+Quando o peão já andou mais || Pd5 / -
+## fin3:0:3
+A captura en passant || =
+Tudo depende de quem joga || Kd3 Pa4 / Kd6 Pa6 Pb7 b
+## fin4:0:3
+Como termina || =
+As casas de quem defende || =
+## fin4:0:4
+Outro exemplo || Pd4 / -
+## fin4:0:5
+O candidato avança primeiro || =
+## fin4:1:0
+Qual bispo é o certo || =
+## fin4:2:0
+A ponte, em três passos || =
+Um xeque de preparação || Kg8 Pg7 Rf4 / Ke7 Rh1 w
+## fin4:2:1
+Etapa 1: a torre na sexta fila || =
+Etapa 2: o peão pisou na sexta, a torre desce || Kd5 Pe6 Ra7 / Ke8 Rb6 b
+## fin5:0:1
+O do meio primeiro || =
+## fin5:0:2
+O triângulo || =
+Por que ele não faz o mesmo || =
+## fin5:0:3
+O corpo do rei fecha a passagem || =
+Onde o rei precisa chegar || =
+## fin5:1:3
+Um bispo, duas tarefas || =
