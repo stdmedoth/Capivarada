@@ -9,6 +9,8 @@ const call = (m, path, body) => new Promise((ok, no) => { const id = 'c' + ++seq
 
 /** Conteúdo pronto em que ninguém mexeu: cada aparelho monta o seu, e a nuvem não precisa guardar. */
 const intocado = (k, o) => k === 'cards' ? o.id.startsWith('n:') && (o.hold || o.seed) && !o.fsrs?.last_review : k === 'courses' ? o.builtin && !o.on && !o.joinedAt && !o.units.some(u => u.lessons.some(l => l.done || l.best != null)) : k === 'decks' ? !!(o.off && (o.native || o.seed)) : false
+/** Partida que veio do Chess.com ou do Lichess não sobe: outro aparelho busca direto de lá, e a nuvem guarda só o que é daqui. */
+const deFora = (k, id) => k === 'partidas' && /^(cc|li):/.test(id)
 /** Quando algo foi mexido pela última vez, para decidir entre duas versões. */
 const age = (k, o) => k === 'cards' ? +new Date(o.fsrs?.last_review || 0) || o.createdAt || 0 : k === 'logs' ? o.t : k === 'medals' || k === 'dias' ? o.at || 0 : k === 'partidas' ? o.anT || o.t || 0 : o.createdAt || 0
 /** Progresso não se perde: junta as lições feitas nos dois aparelhos, e as medalhas ficam com o melhor. */
@@ -27,21 +29,27 @@ export function cloud(U) {
   const keep = list => N.putMany('mudou', JSON.stringify(list.map(d => [`${d.k}|${d.id}`, JSON.stringify(d)])))
   U.signed = () => !!who; U.cloudOn = on; U.cloudCall = call
   read()
-  if (on()) for (const d of JSON.parse(N.loadAll('mudou') || '[]')) dirty.set(`${d.k}|${d.id}`, d)
+  if (on()) { const velhas = []; for (const d of JSON.parse(N.loadAll('mudou') || '[]')) deFora(d.k, d.id) ? velhas.push(`${d.k}|${d.id}`) : dirty.set(`${d.k}|${d.id}`, d); if (velhas.length) N.del('mudou', JSON.stringify(velhas)) }
 
-  const mark = (k, ids, gone, t = Date.now()) => { const L = ids.map(id => ({ k, id, t, ...(gone ? { del: 1 } : {}) })); L.forEach(d => dirty.set(`${d.k}|${d.id}`, d)); keep(L) }
-  watch.fn = (k, ids, gone) => { if (!who || !cfg.account) return; mark(k, ids, gone); clearTimeout(timer); timer = setTimeout(() => sync(true), 20000) }
+  const mark = (k, ids0, gone, t = Date.now()) => { const ids = ids0.filter(id => !deFora(k, id)); if (!ids.length) return; const L = ids.map(id => ({ k, id, t, ...(gone ? { del: 1 } : {}) })); L.forEach(d => dirty.set(`${d.k}|${d.id}`, d)); keep(L) }
+  watch.fn = (k, ids, gone) => { if (!who || !cfg.account) return; mark(k, ids, gone); clearTimeout(timer); timer = setTimeout(() => sync(true), 60000) }
 
   const shared = () => Object.fromEntries(SHARED.filter(k => cfg[k] != null).map(k => [k, cfg[k]]))
   const pack = d => { const o = d.k === 'cfg' ? shared() : db[d.k].get(d.id); return { tipo: d.k, id: d.id, quando: d.t, apagado: !!d.del || !o, dados: d.del || !o ? null : JSON.stringify(o) } }
 
+  /** O que este aparelho mandou volta na busca seguinte. Primeiro vem só a lista; o conteúdo é pedido apenas do que mudou em outro lugar. */
+  const mandei = new Map(), lote = async rows => {
+    const falta = rows.filter(r => !r.apagado && (KINDS.includes(r.tipo) || r.tipo === 'cfg')), por = {}; for (const r of falta) (por[r.tipo] ??= []).push(r)
+    for (const [k, L] of Object.entries(por)) for (let i = 0; i < L.length; i += 60) { const parte = L.slice(i, i + 60), ids = parte.map(r => `"${r.id.replace(/["\\]/g, '\\$&')}"`).join(','), D = await call('GET', `itens?select=id,dados,quando&tipo=eq.${k}&id=in.(${encodeURIComponent(ids)})`), m = new Map(D.map(x => [x.id, x])); for (const r of parte) { const x = m.get(r.id); if (x) { r.dados = x.dados; r.quando = x.quando } } }
+    return rows.filter(r => r.apagado || r.dados != null)
+  }
   async function pull() {
-    const since = cfg.syncAt || '', q = `itens?select=tipo,id,dados,quando,apagado,mudou${since ? '&mudou=gte.' + encodeURIComponent(since) : ''}&order=mudou,tipo,id&limit=1000&offset=`
+    const since = cfg.syncAt || '', q = `itens?select=tipo,id${since ? '' : ',dados'},quando,apagado,mudou${since ? '&mudou=gte.' + encodeURIComponent(since) : ''}&order=mudou,tipo,id&limit=1000&offset=`
     let last = since, n = 0; const prontos = [], fora = new Set()
     for (let at = 0; ; at += 1000) {
-      const rows = await call('GET', q + at), ups = {}, gone = {}
+      const todas = await call('GET', q + at), ups = {}, gone = {}; for (const r of todas) if (r.mudou > last) last = r.mudou
+      const novas = todas.filter(r => !deFora(r.tipo, r.id) && mandei.get(`${r.tipo}|${r.id}`) !== r.quando && !(r.tipo === 'cfg' && r.quando === cfg.envCfg)), rows = since ? await lote(novas) : novas
       for (const r of rows) {
-        if (r.mudou > last) last = r.mudou
         if (r.tipo === 'cards' && r.apagado) fora.add(r.id); if (r.tipo === 'decks' && !r.apagado && r.id.startsWith('s:') && !db.decks.has(r.id)) prontos.push(r.id)
         const key = `${r.tipo}|${r.id}`, mine = dirty.get(key), here = r.tipo === 'cfg' ? null : db[r.tipo]?.get(r.id)
         if (r.tipo === 'cfg') { if (!mine || mine.t < r.quando) { setCfg(JSON.parse(r.dados || '{}'), true); dirty.delete(key); n++ } continue }
@@ -53,7 +61,7 @@ export function cloud(U) {
       }
       for (const k in ups) put(k, ups[k], true)
       for (const k in gone) del(k, gone[k], true)
-      if (rows.length < 1000) break
+      if (todas.length < 1000) break
     }
     if (prontos.length) U.curar(prontos, fora)
     // Uma folga curta cobre gravações que terminaram fora de ordem no servidor.
@@ -66,6 +74,7 @@ export function cloud(U) {
       // Um banco criado antes dos pontos recusa as linhas de "dias": o resto sobe assim mesmo.
       const all = [...dirty.values()].filter(d => !pula.has(d.k)), k = all[0]?.k === 'dias', L = all.filter(d => (d.k === 'dias') === k).slice(0, 300); if (!L.length) break
       try { await call('POST', 'itens?on_conflict=dono,tipo,id', L.map(pack)) } catch (e) { if (k && /erro 4/.test(e.message)) { pula.add('dias'); velho = true; continue } throw e }
+      for (const d of L) { mandei.set(`${d.k}|${d.id}`, d.t); if (d.k === 'cfg') setCfg({ envCfg: d.t }, true) } if (mandei.size > 5000) mandei.clear()
       const done = L.filter(d => dirty.get(`${d.k}|${d.id}`) === d).map(d => `${d.k}|${d.id}`)
       done.forEach(k => dirty.delete(k)); N.del('mudou', JSON.stringify(done))
     }
@@ -84,9 +93,9 @@ export function cloud(U) {
       const mine = [...db.courses.values()].filter(c => c.builtin && c.on).map(c => c.id)
       if (some.length) dropUntouched()
       setCfg({ account: who.id, syncAt: '' }, true)
-      for (const k of KINDS) { const by = new Map(); for (const o of db[k].values()) { if (intocado(k, o)) continue; const t = age(k, o); by.has(t) ? by.get(t).push(o.id) : by.set(t, [o.id]) } const L = []; for (const [t, ids] of by) for (const id of ids) { const d = { k, id, t }; dirty.set(`${k}|${id}`, d); L.push(d) } if (L.length) keep(L) }
+      for (const k of KINDS) { const by = new Map(); for (const o of db[k].values()) { if (intocado(k, o) || deFora(k, o.id)) continue; const t = age(k, o); by.has(t) ? by.get(t).push(o.id) : by.set(t, [o.id]) } const L = []; for (const [t, ids] of by) for (const id of ids) { const d = { k, id, t }; dirty.set(`${k}|${id}`, d); L.push(d) } if (L.length) keep(L) }
       mark('cfg', ['s'], false, some.length ? 1 : Date.now())
-      busy = false; await sync(true); setCfg({ native: 0, builtins: [] }, true); U.settle(); for (const id of mine) if (!db.courses.get(id)?.on) U.join(id); toast(`Conta conectada: ${who.email || who.name || ''}`)
+      busy = false; await sync(true); setCfg({ native: 0, builtins: [] }, true); U.settle(); for (const id of mine) if (!db.courses.get(id)?.on) U.join(id); toast(`Conta conectada: ${who.email || who.name || ''}`); setTimeout(() => U.contasSync?.(), 800)
     } catch (e) { fail(e) }
     busy = false; if (!['priv', 'pessoa', 'lesson', 'lista', 'review'].includes(top().s)) draw() // não redesenha por baixo do dedo de quem já foi adiante
   }

@@ -82,8 +82,7 @@ Um padrão comum: a dama dá xeque em **a4** e ataca uma peça solta em **b4** o
 - Se parece **de graça**, procure o xeque dele.
 - Se sua peça está **cravada**, não conte com ela.
 - Se você ainda **não rocou**, cuidado ao abrir o centro.
-t solta:1
-t m1:1
+t abertura:2
 ## Estruturas que se repetem | Saber o plano só de olhar os peões.
 # Carlsbad | jogar o ataque de minorias.
 = Dois contra três | Pa2 Pb2 Pd4 Pe3 Pf2 Pg2 Ph2 Kg1 / Pa7 Pb7 Pc6 Pd5 Pf7 Pg7 Ph7 Kg8 -

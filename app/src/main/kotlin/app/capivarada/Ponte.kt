@@ -101,6 +101,21 @@ class Ponte(private val tela: MainActivity) {
     @JavascriptInterface
     fun lojaGerir() = loja.gerir()
 
+    /** E-mail de contato do app, ou vazio se não foi configurado. */
+    @JavascriptInterface
+    fun contato(): String = BuildConfig.CONTATO
+
+    /** Abre o e-mail já escrito para o contato do app. Quem envia é sempre a pessoa. */
+    @JavascriptInterface
+    fun escrever(assunto: String, texto: String): Boolean {
+        val para = "mailto:" + BuildConfig.CONTATO + "?subject=" + Uri.encode(assunto) + "&body=" + Uri.encode(texto)
+        return BuildConfig.CONTATO.isNotEmpty() && tela.abrirFora(Intent(Intent.ACTION_SENDTO, Uri.parse(para)))
+    }
+
+    /** Versão do app e do Android, para o relato de um problema. */
+    @JavascriptInterface
+    fun versao(): String = "Capivarada ${BuildConfig.VERSION_NAME}, Android ${android.os.Build.VERSION.RELEASE}, ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}"
+
     /** Abre um site no navegador. */
     @JavascriptInterface
     fun site(endereco: String) {
@@ -191,6 +206,10 @@ class Ponte(private val tela: MainActivity) {
 
     @JavascriptInterface
     fun avisoAjustes() = tela.ajustesDeAviso()
+
+    /** Mantém a tela acesa enquanto há um tabuleiro para pensar. */
+    @JavascriptInterface
+    fun acesa(sim: Boolean) = tela.manterAcesa(sim)
 
     /** Toque leve nas respostas. Usa a vibração do sistema, sem permissão extra. */
     @JavascriptInterface

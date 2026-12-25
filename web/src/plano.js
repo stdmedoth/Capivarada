@@ -14,7 +14,10 @@ export function planos(U) {
   /** Sem conta ligada, sem regras baixadas ou com a cobrança desligada, tudo é livre. */
   const vale = () => { try { return U.cloudOn() && !!C()?.cobrar } catch { return false } }
   /** Offline, o premium vale até vencer; sem falar com o servidor, no máximo 30 dias. */
-  const premium = () => { const z = Z(); return !vale() || (U.signed() && z.tipo && z.tipo !== 'gratuito' && Date.now() < Math.min(z.ate ?? Infinity, (z.em || 0) + 30 * DIA)) }
+  /** Três dias de presente, depois do primeiro Raio-X. Fica no aparelho e na conta, e vale uma vez. */
+  const presente = () => { const g = cfg.gift; return !!g && Date.now() < g.ate && Date.now() > g.de - DIA }
+  U.podePresente = () => vale() && !cfg.gift && !!C()?.dias_teste && !premium() && !!U.rx?.()
+  const premium = () => { const z = Z(); return !vale() || presente() || (U.signed() && z.tipo && z.tipo !== 'gratuito' && Date.now() < Math.min(z.ate ?? Infinity, (z.em || 0) + 30 * DIA)) }
   const lim = k => { const v = C()?.[k]; return premium() || v == null ? Infinity : v }
   const cursos = () => myCourses().filter(c => c.builtin).length
   U.premium = premium
@@ -120,24 +123,26 @@ export function planos(U) {
   }
   U.podeRever = quieto => { const n = lim('limite_revisoes'); if (P.doDia().r < n) return true; const f = () => barrar('Você completou as revisões de hoje', `O gratuito inclui ${pl(n, 'cartão', 'cartões')} por dia. O que faltou fica para amanhã.`); quieto ? setTimeout(f, 700) : f(); return false }
   U.usoLinha = () => { if (premium()) return ''; const t = lim('limite_tarefas'), f = P.doDia().tf, v = vd(); return `<button class="uso" data-a="premium"><span>Plano gratuito${v.max < Infinity ? `: ${v.n} de ${pl(v.max, 'vida', 'vidas')}${v.falta ? `, mais uma em ${espera(v.falta)}` : ''}` : t < Infinity ? `: ${Math.min(f, t)} de ${t} tarefas hoje` : ''}</span><b>Premium</b></button>` }
-  const NOME = { assinatura: 'Premium', cortesia: 'Premium, cortesia', teste: 'Teste do Premium', gratuito: 'Plano gratuito' }
+  /** O plano que vale agora: o presente só aparece para quem não tem outro. */
+  const zona = () => { const z = Z(); return presente() && !(U.signed() && z.tipo && z.tipo !== 'gratuito' && Date.now() < (z.ate ?? Infinity)) ? { ...z, tipo: 'presente', ate: cfg.gift.ate } : z }
+  const NOME = { assinatura: 'Premium', cortesia: 'Premium, cortesia', teste: 'Teste do Premium', presente: 'Premium de presente', gratuito: 'Plano gratuito' }
   U.planoLinha = () => {
     if (!vale() && !Z().admin) return ''
-    const z = Z(), p = premium(), falta = z.ate ? Math.ceil((z.ate - Date.now()) / DIA) : 0
-    return `${vale() ? `<section class="block plano ${p ? 'sim' : ''}"><div><h2>${NOME[p ? z.tipo : 'gratuito']}</h2><p>${p ? (z.ate ? `Vai até ${dt(z.ate)}${falta <= 3 ? `, ${falta <= 1 ? 'último dia' : `faltam ${falta} dias`}` : ''}.` : 'Sem data para acabar.') : vd().max < Infinity ? 'Cada erro gasta uma vida.' : 'Com alguns limites.'}</p></div><button class="${p && z.tipo !== 'teste' ? 'soft' : 'cta'}" data-a="premium">${p && z.tipo !== 'teste' ? 'Detalhes' : 'Ver o Premium'}</button></section>` : ''}${z.admin ? '<button class="soft lead" data-a="admin">Administração</button>' : ''}`
+    const z = zona(), p = premium(), falta = z.ate ? Math.ceil((z.ate - Date.now()) / DIA) : 0
+    return `${vale() ? `<section class="block plano ${p ? 'sim' : ''}"><div><h2>${NOME[p ? z.tipo : 'gratuito']}</h2><p>${p ? (z.ate ? `Vai até ${dt(z.ate)}${falta <= 3 ? `, ${falta <= 1 ? 'último dia' : `faltam ${falta} dias`}` : ''}.` : 'Sem data para acabar.') : vd().max < Infinity ? 'Cada erro gasta uma vida.' : 'Com alguns limites.'}</p></div><button class="${p && !['teste', 'presente'].includes(z.tipo) ? 'soft' : 'cta'}" data-a="premium">${p && !['teste', 'presente'].includes(z.tipo) ? 'Detalhes' : 'Ver o Premium'}</button></section>` : ''}${z.admin ? '<button class="soft lead" data-a="admin">Administração</button>' : ''}`
   }
 
   const dia = n => n == null ? 'Sem limite' : n
   V.premium = v => {
-    const z = Z(), c = C(), p = premium(), logado = U.signed()
+    const z = zona(), c = C(), p = premium(), logado = U.signed()
     const bar = `<div class="bar">${btnIc('back', 'back', 'Voltar')}<span></span></div>`
     if (!vale()) return `${bar}<header class="hero"><h1>Tudo liberado</h1><p class="sub">Este app está sem limites agora. Aproveite.</p></header>`
-    const assina = p && z.tipo !== 'teste', testa = !p && c.dias_teste && !z.teste_usado, dias = pl(c.dias_teste, 'dia', 'dias')
+    const assina = p && !['teste', 'presente'].includes(z.tipo), testa = !p && c.dias_teste && !z.teste_usado, dias = pl(c.dias_teste, 'dia', 'dias')
     const lin = (t, a, b = 'Sem limite', s = '') => `<li><span>${t}${s ? `<small>${s}</small>` : ''}</span><em>${a}</em><b>${b}</b></li>`
-    return `${bar}<header class="premH"><span>${boneco('capi', { h: 'feliz', n: 7 })}</span><h1>${assina ? 'Você é Premium' : 'Um treino feito para você'}</h1><p>${p ? (z.ate ? `${z.tipo === 'teste' ? 'Seu teste vai' : 'Seu acesso vai'} até ${dt(z.ate)}.` : 'Seu acesso não tem data para acabar.') : c.limite_vidas != null ? 'Erre quantas vezes precisar. No Premium, as vidas não acabam.' : (U.fraquezas?.().length ? 'Você já viu onde perde pontos. Aqui está o plano para corrigir, semana a semana.' : 'Um plano feito das suas partidas, com todas as linhas, lições e puzzles abertos.')}</p></header><main class="form">
+    return `${bar}<header class="premH"><span>${boneco('capi', { h: 'feliz', n: 7 })}</span><h1>${assina ? 'Você é Premium' : 'Um treino feito para você'}</h1><p>${p ? (z.ate ? `${z.tipo === 'teste' ? 'Seu teste vai' : z.tipo === 'presente' ? 'Seu presente vai' : 'Seu acesso vai'} até ${dt(z.ate)}.` : 'Seu acesso não tem data para acabar.') : c.limite_vidas != null ? 'Erre quantas vezes precisar. No Premium, as vidas não acabam.' : (U.fraquezas?.().length ? 'Você já viu onde perde pontos. Aqui está o plano para corrigir, semana a semana.' : 'Um plano feito das suas partidas, com todas as linhas, lições e puzzles abertos.')}</p></header><main class="form">
     ${testa ? `<div class="testaP"><button class="cta wide" data-a="${logado ? 'testar' : 'login'}">Testar grátis por ${dias}</button><p class="tip">Sem cartão. No fim, você volta sozinho para o gratuito.</p></div>` : ''}
     ${venda()}
-    <section class="block"><ul class="compP"><li class="cab"><span></span><em>Grátis</em><b>Premium</b></li>${lin('Raio-X do seu jogo', 'A maior fraqueza', 'Completo', 'com exemplos das suas partidas')}${lin('Plano da semana', 'Não', 'Sim', 'um foco novo toda segunda')}${lin('Partida explicada', '1 por semana', 'Todas', 'pelo professor')}${lin('Enfrente a lenda', '1 por semana', 'Todas')}${c.limite_vidas != null ? lin('Vidas', c.limite_vidas, undefined, `no grátis, uma volta a cada ${c.horas_vida || 4}h`) : ''}${lin('Puzzles', c.limite_puzzles ?? 'Livre', 'Livre', 'por dia')}${lin('Análises de partida', c.limite_analises ?? 'Livre', 'Livre', 'por dia')}${lin('Linhas', c.gratis_linhas ?? 'Todas', 'Todas', 'em cada abertura')}${lin('Linhas matadoras', c.gratis_linhas == null ? 'Sim' : 'Não', 'Sim')}${lin('Fundamentos e finais', c.gratis_unidades == null ? 'Tudo' : pl(c.gratis_unidades, 'parte', 'partes'), 'Tudo', c.gratis_unidades == null ? '' : 'de cada curso')}${lin('História do xadrez', 'Tudo', 'Tudo')}${lin('Robôs e partidas online', 'Sim', 'Sim')}</ul></section></main>`
+    <section class="block"><ul class="compP"><li class="cab"><span></span><em>Grátis</em><b>Premium</b></li>${lin('Raio-X do seu jogo', 'A maior fraqueza', 'Completo', 'com exemplos das suas partidas')}${lin('Puzzles das suas partidas', '1 por dia', 'Todos')}${lin('Plano da semana', 'Não', 'Sim', 'um foco novo toda segunda')}${lin('Antes e depois', 'O principal', 'Completo', 'o que melhorou no seu jogo')}${lin('Partida explicada', '1 por semana', 'Todas', 'pelo professor')}${lin('Enfrente a lenda', '1 por semana', 'Todas')}${c.limite_vidas != null ? lin('Vidas', c.limite_vidas, undefined, `no grátis, uma volta a cada ${c.horas_vida || 4}h`) : ''}${lin('Puzzles', c.limite_puzzles ?? 'Livre', 'Livre', 'por dia')}${lin('Análises de partida', c.limite_analises ?? 'Livre', 'Livre', 'por dia')}${lin('Linhas', c.gratis_linhas ?? 'Todas', 'Todas', 'em cada abertura')}${lin('Linhas matadoras', c.gratis_linhas == null ? 'Sim' : 'Não', 'Sim')}${lin('Fundamentos e finais', c.gratis_unidades == null ? 'Tudo' : pl(c.gratis_unidades, 'parte', 'partes'), 'Tudo', c.gratis_unidades == null ? '' : 'de cada curso')}${lin('História do xadrez', 'Tudo', 'Tudo')}${lin('Robôs e partidas online', 'Sim', 'Sim')}</ul></section></main>`
   }
   const TEMPO = { P1W: ['por semana', '1 semana'], P1M: ['por mês', '1 mês'], P3M: ['a cada 3 meses', '3 meses'], P6M: ['a cada 6 meses', '6 meses'], P1Y: ['por ano', '1 ano'] }, MESES = { P1M: 1, P3M: 3, P6M: 6, P1Y: 12 }
   const prazo = p => { const m = /^P(\d+)([DWMY])$/.exec(p); return m ? pl(+m[1], ...{ D: ['dia', 'dias'], W: ['semana', 'semanas'], M: ['mês', 'meses'], Y: ['ano', 'anos'] }[m[2]]) : p }
@@ -175,5 +180,13 @@ export function planos(U) {
     planoSel: q => { top().plano = q; draw() },
     lojaRestaura: () => { closeSheet(); if (!U.signed()) return A.login(); if (!N.lojaCompras) return toast('A Play Store não está disponível aqui.', true); L.modo = 'restaura'; N.lojaCompras() }, lojaGerir: () => N.lojaGerir?.(), politica: () => N.site(U.politica()),
   })
+  // ---------- presente ----------
+  A.gifVer = () => sheet(`<div class="ganhou"><span class="quemb grande">${boneco('capi', { h: 'feliz', n: 7 })}</span><h2>3 dias de Premium, de presente</h2><p>Abra o relatório completo, refaça os seus próprios erros e treine sem limite. Sem cartão e sem conta: depois de 3 dias, volta sozinho para o gratuito.</p></div><button class="cta wide" data-a="gifAbre">Começar meus 3 dias</button><button class="ghost" data-a="closeSheet">Guardar para depois</button>`)
+  A.gifAbre = () => { if (!U.podePresente()) return closeSheet(); const de = Date.now(); setCfg({ gift: { de, ate: de + 3 * DIA } }); closeSheet(); som('medalha', 2); confetti(true); draw(); toast(`Aproveite até ${new Date(de + 3 * DIA).toLocaleDateString('pt-BR', { weekday: 'long' })}`); U.rxAmplia() }
+  A.gifFim = () => { setCfg({ gift: { ...cfg.gift, fim: 1 } }); A.premium() }
+  U.presenteCard = () => { const g = cfg.gift, c = (a, t, s) => `<button class="resume" style="--c:#FFC445" data-a="${a}"><i>${art('spark')}</i><span><b>${t}</b><small>${s}</small></span></button>`
+    if (U.podePresente()) return c('gifVer', 'Um presente para você', '3 dias de Premium, sem cartão'); if (!g || !vale()) return ''
+    if (presente()) { const h = Math.ceil((g.ate - Date.now()) / 36e5); return zona().tipo !== 'presente' || h > 30 ? '' : c('premium', h > 1 ? `Seu presente acaba em ${h} horas` : 'Última hora do seu presente', 'Veja como continuar') }
+    return !premium() && !g.fim && Date.now() < g.ate + 6 * DIA ? c('gifFim', 'Seus 3 dias acabaram', 'Veja o que continua aberto no Premium') : '' }
   void back
 }

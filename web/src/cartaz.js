@@ -50,11 +50,12 @@ export async function pinta(tipo, o, formato) {
   }
   if (tipo === 'semana') {
     let y = texto(o.titulo, topo, alto ? 136 : 116, 700, 'Bricolage', W - 100, 1); y = texto(o.sub, y + 6, 46, 600, 'Figtree') + (alto ? 60 : 24)
-    const hb = alto ? 840 : 660, x0 = 70, w = W - 140, n = o.barras.length, passo = (w - 90) / n, m = Math.max(1, ...o.barras.map(b => b[1])), ch = y + hb - 96, max = hb - (alto ? 540 : 400)
-    placa(x0, y, w, hb, 56, '#fff'); await boneco(o.eu, 'festaA', W * .5, ch - max - 16, alto ? 470 : 340, { rosto: 'feliz' })
+    const L = o.numeros, filas = Math.ceil(L.length / 3), linhaN = alto ? 176 : 146, hb = (alto ? 840 : 660) - (filas - 1) * (alto ? 150 : linhaN), x0 = 70, w = W - 140, n = o.barras.length, passo = (w - 90) / n, m = Math.max(1, ...o.barras.map(b => b[1])), ch = y + hb - (o.eixo ? 134 : 96), tamB = alto ? filas > 1 ? 400 : 470 : filas > 1 ? 270 : 340, max = hb - (alto ? filas > 1 ? 470 : 540 : filas > 1 ? 330 : 400) - (o.eixo ? 26 : 0)
+    placa(x0, y, w, hb, 56, '#fff'); await boneco(o.eu, 'festaA', W * .5, ch - max - 16, tamB, { rosto: 'feliz' })
     placa(x0 + 45, ch - max - 26, w - 90, 12, 6, INK)
     o.barras.forEach(([d, v], i) => { const h = v ? Math.max(26, v / m * (max - 20)) : 12, x = x0 + 45 + i * passo; placa(x + 12, ch - h, passo - 24, h, Math.min(22, h / 2), v ? v === m ? '#FF7A5C' : INK : '#D3DAEA'); g.fillStyle = INK; g.font = '600 38px Figtree'; g.fillText(d, x + passo / 2, ch + 58) })
-    const L = o.numeros; L.forEach(([a, b], i) => { const x = W * (i + .5) / L.length, yy = y + hb + (alto ? 46 : 24); g.font = `700 ${alto ? 92 : 78}px Bricolage`; g.fillStyle = INK; g.fillText(a, x, yy + 74); g.font = '600 36px Figtree'; g.fillText(b, x, yy + 124) })
+    if (o.eixo) { g.fillStyle = 'rgb(23 27 61 / .62)'; g.font = '600 32px Figtree'; g.fillText(o.eixo, W / 2, y + hb - 30) }
+    L.forEach(([a, b], i) => { const r = Math.floor(i / 3), nr = Math.min(3, L.length - r * 3), x = 70 + (W - 140) * (i % 3 + .5) / nr, yy = y + hb + (alto ? 46 : 20) + r * linhaN; g.font = `700 ${alto ? 88 : 70}px Bricolage`; g.fillStyle = INK; g.fillText(a, x, yy + (alto ? 74 : 60)); g.font = `600 ${alto ? 36 : 33}px Figtree`; g.fillText(b, x, yy + (alto ? 124 : 104)) })
   }
   if (tipo === 'pos') {
     let y = texto(o.titulo, topo, alto ? 120 : 100, 700, 'Bricolage', W - 120, 1); y = texto(o.sub, y + 4, 46, 600, 'Figtree') + (alto ? 60 : 26)

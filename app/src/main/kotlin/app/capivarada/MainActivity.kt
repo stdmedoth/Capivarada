@@ -15,6 +15,8 @@ import android.provider.Settings
 import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.WindowInsets
+import android.view.WindowManager
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -51,6 +53,12 @@ class MainActivity : Activity() {
                 convite(volta)
                 Convite.daLoja(applicationContext) { js("__convite('$it')") }
                 veioDoAviso(intent)
+            }
+
+            // Com pouca memória, o Android pode encerrar a página. Sem isto o app fecharia junto: aqui ele só recarrega.
+            override fun onRenderProcessGone(view: WebView, detalhe: RenderProcessGoneDetail): Boolean {
+                if (!isFinishing) recreate()
+                return true
             }
 
             // Links dentro de cartões abrem no navegador; nada de fora carrega aqui dentro.
@@ -145,6 +153,11 @@ class MainActivity : Activity() {
             .setType("application/json")
             .putExtra(Intent.EXTRA_TITLE, nome)
         if (!abrir(pedir, SALVAR)) js("__saved(false)")
+    }
+
+    fun manterAcesa(sim: Boolean) = runOnUiThread {
+        if (sim) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
     /** "sim", "nao", "forte" ou "leve". Respeita a opção de toque do Android. */

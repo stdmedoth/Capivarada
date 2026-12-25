@@ -30,7 +30,7 @@ export function jogar(U) {
   V.jogar = () => {
     const E = Object.entries(ROBOS), atual = cfg.robo && ROBOS[cfg.robo] ? cfg.robo : 'tuca', n = U.partidas().length
     return `<header class="hero sm comduo"><h1>Jogar</h1><button class="dq" data-a="duMexe" data-cena="parado" aria-label="Seu duelista"></button></header><main class="form">
-    ${U.onlineBox()}
+    ${U.mesaCard()}${U.onlineBox()}
     <section class="block"><h2>Contra os robôs</h2><p class="tip">Eles abrem como gente, gostam de certos lances e erram como se erra naquele nível.</p><div class="robos">${E.map(([k, [e]]) => { const [v] = placar(k); return `<button data-a="robo" data-v="${k}" class="${k === atual ? 'on' : ''}"><span>${boneco(k, { cab: 1 })}</span><b>${esc(nomeR(k).replace(/^(Professor|Seu) /, ''))}</b><small>${e}${v ? ' ✓' : ''}</small></button>` }).join('')}<button data-a="robo" data-v="max"><span class="max">${ic(I.board, 34)}</span><b>Stockfish</b><small>Máxima</small></button></div></section>
     <div class="trs"><button class="tr" data-a="local"><b>Dois jogadores aqui</b><small>Um celular, um tabuleiro</small></button><button class="tr" data-a="dDuelos"><b>Duelo de táticas</b><small>Mesmos problemas para os dois</small></button><button class="tr" data-a="lendas"><b>Enfrente a lenda</b><small>Decida no lugar de um campeão</small></button><button class="tr" data-a="trainer"><b>Jogar uma posição</b><small>Cole um FEN ou os lances</small></button><button class="tr" data-a="analisar"><b>Tabuleiro de análise</b><small>Com a Stockfish ao lado</small></button></div>
     <button class="line" data-a="partidas">${ic(I.file)} Minhas partidas${n ? ` (${n})` : ''}</button></main>`
@@ -62,17 +62,24 @@ export function jogar(U) {
     p.palco?.acaba(emp ? .5 : ganhei ? 1 : 0); j.revanche = revanche; return x
   }
   const relogioDe = k => k === 'livre' ? null : [TEMPOS[k][1] * 1000, TEMPOS[k][2] * 1000]
-  function contraRobo(k, lado, tmp, abre, troca) {
+  function contraRobo(k, lado, tmp, abre, troca, volta) {
     const eu = lado === '?' ? Math.random() < .5 ? 'w' : 'b' : lado, ele = eu === 'w' ? 'b' : 'w', n = k === 'max' ? 'Stockfish' : nomeR(k), a = ab(abre), meuR = cfg.pz?.r
     const v = { s: 'mesa', tipo: 'robo', titulo: a ? a.nome : `Contra ${n}`, monta: () => {
-      const j = U.monta(v, { eu, nomes: { [eu]: cfg.profile?.name || 'Você', [ele]: k === 'max' ? n : `${n} (${eloDe(k)})` }, caras: { [eu]: cara(meuVisual()), [ele]: k === 'max' ? ic(I.board, 30) : `<span class="avatar">${boneco(k, { cab: 1 })}</span>` }, palco: { bot: k }, relogio: relogioDe(tmp), lances: a ? a.base : [], cegas: cfg.blind,
-        botoes: p => `<button class="soft" data-a="jDica">Dica</button><button class="soft" data-a="jVolta" ${p.H.length < 2 ? 'disabled' : ''}>Voltar</button><button class="soft" data-a="jDesiste">Desistir</button>`, aoJogar: m => { j.P.palco.meuLance(j.P, m); responde(j) },
-        aoFim: f => { const c = placar(k), i = f.r === '=' ? 1 : f.r === eu ? 0 : 2; if (!j.ajuda && j.P.H.length > 8) setCfg({ bots: { ...cfg.bots, [k]: c.map((x, q) => x + (q === i)) } }); U.fechaPartida(j, f, { rival: n, rr: k === 'max' ? 0 : eloDe(k), revanche: () => contraRobo(k, ele, tmp, abre && a.lado === eu ? '' : abre, true), nota: j.ajuda && f.r === eu ? 'Com ajuda, não conta no placar.' : '' }) } })
-      j.k = k; j.eu = eu
+      const j = U.monta(v, { eu, nomes: { [eu]: cfg.profile?.name || 'Você', [ele]: k === 'max' ? n : `${n} (${eloDe(k)})` }, caras: { [eu]: cara(meuVisual()), [ele]: k === 'max' ? ic(I.board, 30) : `<span class="avatar">${boneco(k, { cab: 1 })}</span>` }, palco: { bot: k }, relogio: relogioDe(tmp), lances: volta ? volta.san : a ? a.base : [], cegas: cfg.blind,
+        botoes: p => `<button class="soft" data-a="jDica">Dica</button><button class="soft" data-a="jVolta" ${p.H.length < 2 ? 'disabled' : ''}>Voltar</button><button class="soft" data-a="jDesiste">Desistir</button>`, aoJogar: m => { guardaMesa(j); j.P.palco.meuLance(j.P, m); responde(j) },
+        aoFim: f => { setCfg({ mesa: null }); const c = placar(k), i = f.r === '=' ? 1 : f.r === eu ? 0 : 2; if (!j.ajuda && j.P.H.length > 8) setCfg({ bots: { ...cfg.bots, [k]: c.map((x, q) => x + (q === i)) } }); U.fechaPartida(j, f, { rival: n, rr: k === 'max' ? 0 : eloDe(k), revanche: () => contraRobo(k, ele, tmp, abre && a.lado === eu ? '' : abre, true), nota: j.ajuda && f.r === eu ? 'Com ajuda, não conta no placar.' : '' }) } })
+      j.k = k; j.eu = eu; j.tmp = tmp; j.abre = abre || ''
+      if (volta) { j.ajuda = volta.ajuda; if (j.P.t && volta.t) { j.P.t = { ...volta.t }; j.P.anda = Date.now() } j.P.pinta(); pronta().catch(() => 0); j.P.palco.uma('oi'); if (j.P.vez !== eu) responde(j); return }
       entrada({ eu, nomes: [cfg.profile?.name || 'Você', n], subs: [eu === 'w' ? 'Brancas' : 'Pretas', `${eu === 'w' ? 'Pretas' : 'Brancas'}, força ${k === 'max' ? 'máxima' : eloDe(k)}`], bot: k, curta: troca }).then(() => { pronta().catch(() => 0); if (j.P.morta) return; j.P.palco.uma('oi'); j.P.palco.acorda(j.P); if (j.P.vez !== eu) responde(j) })
     } }
     if (troca) back(); go('mesa', v)
   }
+  /** A partida contra o robô fica guardada a cada lance: fechar o app, receber uma ligação ou sair não perde nada. */
+  const guardaMesa = j => { const p = j.P; if (p.acabou || p.H.length < 2) return; setCfg({ mesa: { k: j.k, eu: j.eu, tmp: j.tmp, abre: j.abre, san: p.san, ajuda: j.ajuda || 0, at: Date.now(), ...(p.t ? { t: { w: Math.max(1000, p.relogioDe('w')), b: Math.max(1000, p.relogioDe('b')) } } : {}) } }) }
+  /** O cartão que chama de volta. Aparece em Jogar e em Hoje. */
+  U.mesaCard = () => { const m = cfg.mesa; if (!m || !(m.k === 'max' || ROBOS[m.k])) return ''; return `<button class="resume" style="--c:#8FA4FF" data-a="jRetoma"><i>${m.k === 'max' ? ic(I.board, 30) : boneco(m.k, { cab: 1 })}</i><span><b>Continuar a partida</b><small>Contra ${m.k === 'max' ? 'Stockfish' : nomeR(m.k)}, no lance ${Math.floor(m.san.length / 2) + 1}</small></span></button>` }
+  // No relógio, o tempo para enquanto o app está em segundo plano: contra robô, uma ligação não pode custar a partida.
+  document.addEventListener('visibilitychange', () => { const j = J, p = j?.P; if (!p || j.tipo !== 'robo' || p.acabou) return; if (document.hidden) { guardaMesa(j); if (p.t && p.anda) { p.t[p.vez] = p.relogioDe(p.vez); p.anda = 0; j.pausa = 1 } } else if (j.pausa) { j.pausa = 0; p.anda = Date.now() } })
   async function responde(j) {
     const p = j.P, n = p.H.length; if (p.acabou || p.eu === p.vez) return
     try {
@@ -80,8 +87,14 @@ export function jogar(U) {
       const m = ev ? ev.best : await lanceHumano(p.c.fen(), e, { jeito, hist: p.san, info })
       const falta = pausa(n, e) * (p.t && p.relogioDe(p.vez) < 3e4 ? .25 : 1) - (Date.now() - t0); if (falta > 0) await new Promise(r => setTimeout(r, falta))
       clearTimeout(pensa); if (p.palco.h === 'pensa') p.palco.humor('ok'); if (p.morta || p.acabou || p.H.length !== n) return
-      const x = p.aplica(m), r = p.H.length > 5 && p.H.length < 14 && p.fen === START ? reconhece(p.san, p.eu).nome : ''; if (x) p.palco.lanceDele(p, x, { antes: j.x, agora: info.x, abertura: r && r.split(/[:,]/)[0] }); j.x = info.meu
-    } catch (x) { console.error(x); toast(x.message, true) }
+      const x = p.aplica(m); if (x && !p.acabou) guardaMesa(j); const r = p.H.length > 5 && p.H.length < 14 && p.fen === START ? reconhece(p.san, p.eu).nome : ''; if (x) p.palco.lanceDele(p, x, { antes: j.x, agora: info.x, abertura: r && r.split(/[:,]/)[0] }); j.x = info.meu
+      j.tropecos = 0
+    } catch (x) {
+      // O robô nunca deixa a pessoa esperando: tenta mais uma vez e, se a engine não abrir, joga um lance qualquer que seja válido.
+      console.error(x); if (p.morta || p.acabou || p.H.length !== n) return
+      if ((j.tropecos = (j.tropecos || 0) + 1) < 2) return setTimeout(() => !p.morta && p.H.length === n && responde(j), 1200)
+      const L = p.c.moves({ verbose: true }), T = L.filter(m => m.captured), m = (T.length ? T : L)[Math.random() * (T.length || L.length) | 0]; if (m && p.aplica(m.san) && !p.acabou) guardaMesa(j)
+    }
   }
   U.jogaAbertura = a => { F.ab = a.k; F.lado = a.lado; const r = cfg.pz?.r || 1000, k = Object.entries(ROBOS).sort((x, y) => Math.abs(x[1][0] - r) - Math.abs(y[1][0] - r))[0][0]; folhaR(k) }
   const sai = () => { J?.P?.para(); J?.aoSair?.(); J = null; back() }
@@ -89,12 +102,12 @@ export function jogar(U) {
   Object.assign(A, {
     robo: k => { setCfg({ robo: k }); folhaR(k) }, jLado: (l, el) => { F.lado = l; el.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === el)) }, jTempo: (l, el) => { F.tempo = l; el.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === el)) },
     jFalas: (l, el) => { setCfg({ semFalas: l === 'n' }); el.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === el)) },
-    plAbre: () => J?.P.palco.bandeja(), plReage: i => J?.P.palco.reage(+i), plToca: () => { const q = J?.P.palco; if (!q || q.fim) return; som('cutuca', 5); q.diz('toque', { sempre: true }) },
+    plAbre: () => Palco.atual?.bandeja(), plReage: i => Palco.atual?.reage(+i), plToca: () => { const q = Palco.atual; if (!q || q.fim) return; som('cutuca', 5); q.diz('toque', { sempre: true }) },
     jVai: k => { closeSheet(); const x = { ...F }; F.ab = ''; contraRobo(k, x.lado, x.tempo, x.ab) },
     local: () => sheet(`<h2>Dois jogadores aqui</h2><p>Passem o celular a cada lance.</p><div class="fld"><span>Relógio</span><div class="scroll">${seg('jTempo', Object.entries(TEMPOS).map(([a, x]) => [a, x[0]]), F.tempo)}</div></div><button class="cta wide" data-a="localVai">Começar</button>`),
     localVai: () => { closeSheet(); const v = { tipo: 'local', titulo: 'Dois jogadores', monta: () => { const j = U.monta(v, { eu: '*', nomes: { w: 'Brancas', b: 'Pretas' }, palco: { vis: deNome('visita') }, aoJogar: m => { const D = m.color === 'w' ? j.P.palco.Deu : j.P.palco.Dele; if (m.captured && m.captured !== 'p') D.reage(m.captured === 'q' ? 'palmas' : 'ginga'); else if (j.P.c.inCheck()) D.reage('vem') }, relogio: relogioDe(F.tempo), botoes: p => `<button class="soft" data-a="jVolta" ${p.H.length ? '' : 'disabled'}>Voltar</button><button class="soft" data-a="jEmpata">Empate</button><button class="soft" data-a="jDesiste">Desistir</button>`, aoFim: f => U.fechaPartida(j, f, { rival: '', revanche: () => { back(); A.localVai() } }) }); entrada({ eu: 'w', nomes: ['Brancas', 'Pretas'], subs: ['Começam', 'Respondem'], vis: deNome('visita') }) } }; go('mesa', v) },
-    jSai: () => { const p = J?.P; if (!p || p.acabou || p.H.length < 2) return sai(); sheet(`<h2>Sair da partida?</h2><p>${J.tipo === 'online' ? 'Conta como desistência.' : 'Ela não fica guardada.'}</p><button class="danger solid" data-a="jSaiSim">Sair</button><button class="ghost" data-a="closeSheet">Continuar jogando</button>`) },
-    jSaiSim: () => { closeSheet(); J?.desiste?.(); sai() }, jGira: () => { const p = J?.P; if (p) { p.b.flip = !p.b.flip; p.b.draw(); const [a, b] = p.root.querySelectorAll('.faixa'), m = p.root.querySelector('.mesaP'); p.root.insertBefore(b, m); m.after(a) } },
+    jSai: () => { const p = J?.P; if (!p || p.acabou || p.H.length < 2) return sai(); sheet(`<h2>Sair da partida?</h2><p>${J.tipo === 'online' ? 'Conta como desistência.' : J.tipo === 'robo' ? 'Ela fica guardada. Para continuar, toque nela em Jogar.' : 'Ela não fica guardada.'}</p><button class="danger solid" data-a="jSaiSim">Sair</button><button class="ghost" data-a="closeSheet">Continuar jogando</button>`) },
+    jSaiSim: () => { closeSheet(); if (J?.tipo === 'robo') guardaMesa(J); J?.desiste?.(); sai() }, jRetoma: () => { const m = cfg.mesa; if (!m) return; closeSheet(); contraRobo(m.k, m.eu, m.tmp, m.abre, false, m) }, jGira: () => { const p = J?.P; if (p) { p.b.flip = !p.b.flip; p.b.draw(); const [a, b] = p.root.querySelectorAll('.faixa'), m = p.root.querySelector('.mesaP'); p.root.insertBefore(b, m); m.after(a) } },
     jDica: async () => { const j = J, p = j?.P; if (!p?.minha || j.pensa) return; j.pensa = 1; j.ajuda = 1; const n = p.H.length; const e = await evaluate(p.c.fen(), 500).catch(() => null); j.pensa = 0; if (!e || p.H.length !== n || p.v != null) return; p.b.setas = [[e.best.slice(0, 2), e.best.slice(2, 4), 'ok']]; p.b.draw(); p.palco.diz('dica', { n: p.H.length }) },
     jVolta: () => { const j = J, p = j.P; if (p.acabou) return; if (p.eu === '*') return p.volta(1); if (p.eu !== p.vez) return; j.ajuda = 1; j.x = null; p.volta(2); p.palco.diz('volta', { n: p.H.length + 3 }) },
     jDesiste: () => sheet('<h2>Desistir?</h2><button class="danger solid" data-a="jDesisteSim">Desistir</button><button class="ghost" data-a="closeSheet">Continuar</button>'),

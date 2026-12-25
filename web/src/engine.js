@@ -20,7 +20,9 @@ function boot() {
     const r = until('readyok'); w.postMessage('isready'); await Promise.race([r, dead])
   })().catch(e => { booting = null; w?.terminate(); throw e })
 }
-const run = fn => { const p = tail.then(boot).then(fn); tail = p.catch(() => {}); return p }
+/** Se o Android derrubar a engine para liberar memória, ela é aberta de novo e o pedido é refeito uma vez. */
+const morre = () => { booting = null; lines = []; try { w?.terminate() } catch { /* já se foi */ } w = null }
+const run = fn => { const p = tail.then(boot).then(fn).catch(e => { console.warn(e); morre(); return boot().then(fn) }); tail = p.catch(() => {}); return p }
 
 const le = (l) => { const w3 = / wdl (\d+) (\d+) (\d+)/.exec(l)?.slice(1).map(Number) || [0, 1000, 0], s = /score (cp|mate) (-?\d+)/.exec(l), pv = (/ pv (.*)/.exec(l)?.[1] || '').split(' ').filter(Boolean); return { win: w3[0] / 1000, draw: w3[1] / 1000, loss: w3[2] / 1000, x: (w3[0] + w3[1] / 2) / 1000, mate: s?.[1] === 'mate' ? +s[2] : null, cp: s?.[1] === 'cp' ? +s[2] : null, best: pv[0], pv, prof: +(/ depth (\d+)/.exec(l)?.[1] || 0) } }
 /** Avalia do ponto de vista de quem joga: x é a pontuação esperada (0 a 1), win/loss são probabilidades. */

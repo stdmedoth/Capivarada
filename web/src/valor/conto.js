@@ -7,7 +7,7 @@ import { ab } from '../aber/catalogo.js'
 import { boneco } from '../elenco.js'
 import { guiaAb, nomeDe } from '../professores.js'
 import { falar, cala } from '../voz.js'
-import { CATS, classifica } from './raiox.js'
+import { CATS, SUBS, classifica } from './raiox.js'
 import { segunda } from './meta.js'
 import { calm } from '../fx.js'
 
@@ -32,13 +32,13 @@ export function cenas(p, an = p.an) {
   if (vi == null) C.push({ t: p.res === 1 ? 'Sem susto' : 'Sem uma virada', i: n, x: [], txt: p.res === 1 ? 'Ninguém errou feio de uma vez. Você ganhou somando pequenas vantagens, e isso é jogar bem.' : 'Não houve um lance que decidiu. A partida escapou aos poucos, em lances só um pouco piores.' })
   else { const s = san(vi), h = H[vi]; C.push(meu(vi) ? { t: eu(vi) >= 40 ? 'Aqui virou' : 'Aqui escapou', i: vi, x: [[h.from, h.to, 'no'], ...(s ? [[s.from, s.to, 'ok']] : [])], txt: `Você jogou ${num(vi)}, e sua chance caiu de ${eu(vi)}% para ${eu(vi + 1)}%.${s ? ` O lance era ${s.san}: ${min(explica(F[vi], s.san, H[vi - 1]))}` : ''}` } : { t: 'Aqui você assumiu', i: vi + 1, x: [[h.from, h.to, 'no']], txt: `O rival jogou ${num(vi)} e abriu a porta: sua chance foi de ${eu(vi)}% para ${eu(vi + 1)}%.${H[vi + 1] ? ` Você respondeu ${num(vi + 1)}${an.T[vi + 1] === 'melhor' ? ', o melhor lance.' : ['erro', 'capivarada', 'impreciso'].includes(an.T[vi + 1]) && san(vi + 1) ? `. Havia melhor: ${san(vi + 1).san}.` : '.'}` : ''}` }) }
   // 3. O que treinar: o tipo do pior erro.
-  const E = classifica(p, an).E.sort((x, y) => y[2] - x[2]), e = E[0], cat = e?.[0] || (p.fim === 'tempo' && p.res < 1 ? 'tempo' : null), G = E.filter(x => x[0] === cat).length
+  const E = classifica(p, an).E.sort((x, y) => y[2] - x[2]), e = E[0], cat = e?.[0] || (p.fim === 'tempo' && p.res < 1 ? 'tempo' : null), G = E.filter(x => x[0] === cat).length, sub = e && SUBS[cat]?.[e[3]]
   if (!cat) C.push({ t: 'O que treinar', i: n, x: [], txt: 'Você não fez nenhum erro grave. Guarde esta partida e repita o que deu certo.' })
   else {
     // Se o erro mais caro já apareceu na virada, mostra outro do mesmo tipo. Sem outro, joga o lance certo no tabuleiro.
     const outro = e && e[1] === vi ? E.find(x => x[0] === cat && x[1] !== vi) : null, i = (outro || e)?.[1] ?? n, s = e && san(i), h = H[i], joga = e && !outro && i === vi && s
-    if (joga) C.push({ t: 'O que treinar', cat, i, joga: s.san, x: [], txt: `Era para ser assim: ${s.san}. O tipo do erro foi ${CATS[cat].t.toLowerCase()}. ${CATS[cat].d}` })
-    else C.push({ t: 'O que treinar', cat, i, x: e ? [[h.from, h.to, 'no'], ...(s ? [[s.from, s.to, 'ok']] : [])] : [], txt: `${CATS[cat].t}${G > 1 ? `: aconteceu ${G} vezes nesta partida` : ''}. ${e && i !== vi ? `${outro ? 'Olhe este também:' : 'O caso mais caro foi'} ${num(i)}${s ? `, quando havia ${s.san}` : ''}. ` : ''}${CATS[cat].d}` }) }
+    if (joga) C.push({ t: 'O que treinar', cat, sub: e[3], i, joga: s.san, x: [], txt: `Era para ser assim: ${s.san}. ${CATS[cat].t}: ${min(sub?.[0] || 'erro grave')}. ${sub?.[1] || CATS[cat].d}` })
+    else C.push({ t: 'O que treinar', cat, sub: (outro || e)?.[3], i, x: e ? [[h.from, h.to, 'no'], ...(s ? [[s.from, s.to, 'ok']] : [])] : [], txt: `${CATS[cat].t}${G > 1 ? `: aconteceu ${G} vezes nesta partida` : ''}. ${e && i !== vi ? `${outro ? 'Olhe este também:' : 'O caso mais caro foi'} ${num(i)}${s ? `, quando havia ${s.san}` : ''}. ` : ''}${SUBS[cat]?.[(outro || e)?.[3]]?.[1] || CATS[cat].d}` }) }
   const L = C.map(x => ({ ...x, fen: F[x.i] })); L.F = F; L.H = H; return L
 }
 export function conto(U) {
@@ -55,7 +55,7 @@ export function conto(U) {
     const p = db.partidas.get(v.id), L = daqui(v.id), q = quem(p); v.i ??= 0
     const pilha = (cls, f) => `<div class="pilha ${cls}">${L.map((x, i) => `<div data-c="${i}" class="${i === v.i ? 'on' : ''}" ${i === v.i ? '' : 'inert'}>${f(x, i)}</div>`).join('')}</div>`
     return `<div class="bar">${btnIc('back', 'x', 'Fechar')}<div class="ctoP">${L.map((x, i) => `<button data-a="ctoVai" data-v="${i}" class="${i <= v.i ? 'on' : ''}" aria-label="Momento ${i + 1}: ${esc(x.t)}" aria-current="${i === v.i}"><i></i></button>`).join('')}</div><button class="round" data-a="ctoFala" aria-label="Ouvir">${ic('<path d="M4 10v4h4l5 4V6l-5 4zM16 9a4 4 0 010 6"/>')}</button></div>
-    <article class="face chess conto"><div class="ctoH"><p class="tag">Contra ${esc(p.rival)}</p>${pilha('', x => `<h1>${x.t}</h1>`)}</div><div id="ctb"></div><div class="ctoT" aria-live="polite"><div class="profL"><span class="quemb" id="ctq">${boneco(q, { h: cara(p, v.i) })}</span><div class="expl"><p class="fala"><b>${esc(nomeDe(q))}</b></p>${pilha('', x => `<p class="fala">${esc(x.txt)}</p>`)}</div></div>${pilha('ctoB', x => x.cat ? `<button class="soft" data-a="rxLic" data-v="${U.licaoDe(x.cat)}">Estudar: ${esc(U.nomeLicao(U.licaoDe(x.cat)))}</button><button class="soft" data-a="pzTema" data-v="${CATS[x.cat].z}">Puzzles deste tipo</button>` : '')}</div></article>
+    <article class="face chess conto"><div class="ctoH"><p class="tag">Contra ${esc(p.rival)}</p>${pilha('', x => `<h1>${x.t}</h1>`)}</div><div id="ctb"></div><div class="ctoT" aria-live="polite"><div class="profL"><span class="quemb" id="ctq">${boneco(q, { h: cara(p, v.i) })}</span><div class="expl"><p class="fala"><b>${esc(nomeDe(q))}</b></p>${pilha('', x => `<p class="fala">${esc(x.txt)}</p>`)}</div></div>${pilha('ctoB', x => x.cat ? `<button class="soft" data-a="rxLic" data-v="${U.licaoDe(x.cat, x.sub)}">Estudar: ${esc(U.nomeLicao(U.licaoDe(x.cat, x.sub)))}</button><button class="soft" data-a="pzTema" data-v="${SUBS[x.cat]?.[x.sub]?.[3] || CATS[x.cat].z}">Puzzles deste tipo</button>` : '')}</div></article>
     <footer class="foot"><button class="ghost" data-a="ctoAnda" data-v="-1" ${v.i ? '' : 'disabled'}>Voltar</button><button class="cta" data-a="ctoAnda" data-v="1">${BOT[v.i]}</button></footer>`
   }
   const cara = (p, i) => i === 1 && p.res < 1 ? 'pensa' : 'feliz'

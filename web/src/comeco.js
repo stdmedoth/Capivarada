@@ -15,10 +15,10 @@ const TEMPOS = [[5, '5 minutos', 'Leve', 10, 6], [10, '10 minutos', 'Bom para co
 /** O que o passo da aparência muda. */
 const VIS = ['duelista', 'cen', 'tom', 'tabu']
 export function comeco(U) {
-  const { V, A, btnIc, go, draw, top, tab, toast } = U
+  const { V, A, after, btnIc, go, draw, top, tab, toast } = U
   let F
   const novo = () => ({ nome: cfg.profile?.name || '', nivel: cfg.alvo?.nivel ?? null, alvo: cfg.alvo?.alvo || '', estilo: cfg.alvo?.estilo || '', min: cfg.alvo?.min || 0, hora: null, fora: new Set() })
-  const passos = () => ['oi', 'nome', 'visual', 'nivel', 'alvo', 'estilo', 'contas', 'tempo', ...(U.temLembrete?.() ? ['hora'] : []), 'plano']
+  const passos = () => ['oi', 'nome', 'visual', 'nivel', 'alvo', 'estilo', 'contas', ...(U.rxPronto() ? ['raiox'] : []), 'tempo', ...(U.temLembrete?.() ? ['hora'] : []), 'plano']
   const op = (a, v, t, s, on) => `<button class="opc" data-a="${a}" data-v="${v}" aria-pressed="${!!on}"><b>${t}</b>${s ? `<small>${s}</small>` : ''}</button>`, fala = (t, h = 'ok') => `<div class="falaC"><span class="quemb">${boneco('capi', { h })}</span><h1>${t}</h1></div>`
   const sug = () => SUG[F.estilo || 'solido'][F.nivel ?? 1].map(ab).filter(Boolean)
   V.comeco = v => {
@@ -30,12 +30,14 @@ export function comeco(U) {
     if (v.p === 'nivel') return tela(fala('Como está seu xadrez?', 'pensa'), `<div class="opcs">${NIVEIS.map(([t, s], k) => op('obNivel', k, t, s, F.nivel === k)).join('')}</div>`, pe('Continuar', F.nivel != null))
     if (v.p === 'alvo') return tela(fala(n ? `O que você quer, ${n}?` : 'O que você quer?'), `<div class="opcs">${Object.entries(ALVOS).map(([k, [t, s]]) => op('obAlvo', k, t, s, F.alvo === k)).join('')}</div>`, pe('Continuar', F.alvo))
     if (v.p === 'estilo') return tela(fala('Que jogo combina com você?', 'pensa'), `<div class="opcs">${Object.entries(ESTILO).map(([k, [t, s]]) => op('obEstilo', k, t, s, F.estilo === k)).join('')}</div>`, pe('Continuar', F.estilo))
-    if (v.p === 'contas') return tela(fala('Você joga em algum site?', 'feliz'), `<p class="sub">Com suas partidas, eu descubro o que você joga e onde erra. Dá para ligar os dois, ou nenhum.</p>${U.contasBox()}`, pe('Continuar'))
+    if (v.p === 'contas') return tela(fala('Você joga em algum site?', 'feliz'), `<p class="sub">Com suas partidas, eu descubro o que você joga e onde erra. Dá para ligar os dois, ou nenhum.</p>${U.contasBox()}`, pe(U.importando() ? 'Buscando suas partidas…' : U.rxPronto() ? 'Ver onde eu erro' : 'Continuar', !U.importando()))
+    if (v.p === 'raiox') return tela(fala(U.rxLendo() ? 'Deixa eu olhar suas partidas' : 'É aqui que você perde pontos', U.rxLendo() ? 'pensa' : 'ok'), U.rxComeco(), pe(U.rxLendo() ? 'Seguir enquanto eu leio' : 'Continuar'))
     if (v.p === 'tempo') return tela(fala('Quanto tempo por dia?'), `<p class="sub">Pouco todo dia funciona melhor que muito de vez em quando.</p><div class="opcs">${TEMPOS.map(([m, t, s]) => op('obMin', m, t, s, F.min === m)).join('')}</div>`, pe('Continuar', F.min))
     if (v.p === 'hora') return tela(fala('Quando eu te chamo?', 'feliz'), `<p class="sub">Um aviso por dia, só se houver treino.</p><div class="opcs">${HORAS.map(([h, t]) => op('obHora', h, t, h ? `Às ${h}h` : '', F.hora === h)).join('')}</div>`, pe('Continuar', F.hora != null))
     const m = TEMPOS.find(t => t[0] === F.min) || TEMPOS[1]
-    return tela(fala(n ? `Seu treino está pronto, ${n}` : 'Seu treino está pronto', 'feliz'), `<section class="block"><h2>Aberturas para começar</h2>${sug().map(a => `<label class="chk"><input type="checkbox" data-ob="${a.k}" ${F.fora.has(a.k) ? '' : 'checked'}> <span><b>${esc(a.nome)}</b><small>${a.lado === 'w' ? 'De brancas' : 'De pretas'}. ${esc(a.ideia)}</small></span></label>`).join('')}</section><section class="block"><h2>Todo dia</h2><p>Rever o que está na hora, 5 puzzles e uma coisa nova. ${m[1]}${F.hora ? `, às ${F.hora}h` : ''}.</p>${F.nivel < 2 ? '<p class="tip">Também abri os Fundamentos para você: lições de dois minutos.</p>' : ''}</section>`, pe(F.nivel ? 'Aprender a primeira linha' : 'Fazer a primeira lição', true, '<button class="ghost" data-a="obFim">Só olhar o app</button>'))
+    return tela(fala(n ? `Seu treino está pronto, ${n}` : 'Seu treino está pronto', 'feliz'), `<section class="block"><h2>Aberturas para começar</h2>${sug().map(a => `<label class="chk"><input type="checkbox" data-ob="${a.k}" ${F.fora.has(a.k) ? '' : 'checked'}> <span><b>${esc(a.nome)}</b><small>${a.lado === 'w' ? 'De brancas' : 'De pretas'}. ${esc(a.ideia)}</small></span></label>`).join('')}</section>${U.fraquezas().length ? `<section class="block"><h2>Seu foco</h2><p>${U.nomeFraqueza(U.fraquezas()[0])}. Os seus próprios erros entram no treino como puzzles.</p></section>` : ''}<section class="block"><h2>Todo dia</h2><p>Rever o que está na hora, 5 puzzles e uma coisa nova. ${m[1]}${F.hora ? `, às ${F.hora}h` : ''}.</p>${F.nivel < 2 ? '<p class="tip">Também abri os Fundamentos para você: lições de dois minutos.</p>' : ''}</section>`, pe(F.nivel ? 'Aprender a primeira linha' : 'Fazer a primeira lição', true, '<button class="ghost" data-a="obFim">Só olhar o app</button>'))
   }
+  after.comeco = v => { if (v.p !== 'raiox') return; U.rxRoda(); after.raiox(v) }
   document.addEventListener('change', e => { const k = e.target.dataset?.ob; if (k) e.target.checked ? F.fora.delete(k) : F.fora.add(k) })
   document.addEventListener('input', e => { if (e.target.id === 'obnome') F.nome = e.target.value.trim() })
   const entra = k => { if (!joined(db.courses.get('c:' + k))) U.join('c:' + k) }

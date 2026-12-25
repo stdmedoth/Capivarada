@@ -67,7 +67,7 @@ export function conquistas(U) {
     mostra()
   }
   // Só comemora em telas calmas: no meio de uma pergunta, espera.
-  const calma = () => !['review', 'lesson', 'lista', 'sessao', 'play', 'drills', 'edit'].includes(top().s) || !!document.querySelector('.end')
+  const calma = () => !U.jogando()
   function mostra() {
     if (!fila.length || document.querySelector('#layer').innerHTML || !calma()) return
     const L = fila.shift(), k = L[0]

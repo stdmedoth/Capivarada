@@ -251,5 +251,5 @@ Acontece em toda partida. Volte aos princípios:
 = Ganância custa caro
 Peão envenenado, dama buscando b2, cavalo que toma e fica preso. A regra: antes de aceitar um presente, pergunte **por que ele está ali**.
 ? O adversário deixou um peão de graça perto da sua dama. O que fazer? | Calcular se a dama consegue voltar | Tomar rápido | Ignorar sempre | Às vezes é presente, às vezes é isca.
-t solta:2
+t abertura:2
 `

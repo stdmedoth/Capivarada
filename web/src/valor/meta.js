@@ -55,14 +55,14 @@ export function meta(U) {
   const recado = m => m.r >= m.alvo ? 'Você chegou lá.' : m.dias <= 0 ? 'O prazo acabou. Escolha uma data nova.' : `${m.dif >= 0 ? (m.dif ? `${pl(m.dif, 'ponto', 'pontos')} à frente do ritmo.` : 'No ritmo certo.') : `${pl(-m.dif, 'ponto', 'pontos')} atrás do ritmo.`} ${m.dias > 1 ? 'Faltam' : 'Falta'} ${pl(m.dias, 'dia', 'dias')}.`
   U.metaCard = () => {
     const m = U.metaDe(); if (!m) return ''
-    if (m.r >= m.alvo && !cfg.meta.ok) { setCfg({ meta: { ...cfg.meta, ok: Date.now() } }); setTimeout(() => { som('medalha', 3, .1); confetti(true); sheet(`<div class="ganhou"><span class="quemb grande">${boneco('capi', { h: 'feliz', n: 7 })}</span><h2>Você chegou a ${m.alvo}</h2><p>Saiu de ${m.de} e cumpriu a meta${m.dias > 0 ? ` ${pl(m.dias, 'dia', 'dias')} antes do prazo` : ''}.</p></div><button class="cta wide" data-a="metaNova">Escolher a próxima</button><button class="ghost" data-a="closeSheet">Depois</button>`) }, 700) }
+    if (m.r >= m.alvo && !cfg.meta.ok) { setCfg({ meta: { ...cfg.meta, ok: Date.now() } }); setTimeout(() => U.quando(() => { som('medalha', 3, .1); confetti(true); sheet(`<div class="ganhou"><span class="quemb grande">${boneco('capi', { h: 'feliz', n: 7 })}</span><h2>Você chegou a ${m.alvo}</h2><p>Saiu de ${m.de} e cumpriu a meta${m.dias > 0 ? ` ${pl(m.dias, 'dia', 'dias')} antes do prazo` : ''}.</p></div><button class="cta wide" data-a="metaNova">Escolher a próxima</button><button class="ghost" data-a="closeSheet">Depois</button>`) }), 700) }
     return `<button class="metaC" data-a="metaVai"><span class="metaH"><b>Meta: ${m.alvo}</b><small>${recado(m)}</small></span>${trilho(m)}</button>`
   }
 
   /** Lugar fixo, no alto de Você: meta, resumo da semana e Raio-X. */
   U.evolucao = () => {
     const m = U.metaDe(), b = (a, c, i, t, s) => `<button class="resume" style="--c:${c}" data-a="${a}"><i>${ic(i, 22)}</i><span><b>${t}</b><small>${s}</small></span></button>`
-    return `<section class="evol">${b(m ? 'metaVai' : 'metaNova', '#62D292', I.path, m ? `Minha meta: ${m.alvo}` : 'Criar minha meta', m ? recado(m) : 'Um rating e uma data')}${b('resVai', '#8FE0B4', I.chart, 'Resumo da semana', 'O que mudou no seu jogo')}${b('raioxVai', '#8FA4FF', I.eye, 'Raio-X do seu jogo', 'Onde você mais perde pontos')}</section>`
+    return `<section class="evol">${b(m ? 'metaVai' : 'metaNova', '#62D292', I.path, m ? `Minha meta: ${m.alvo}` : 'Criar minha meta', m ? recado(m) : 'Um rating e uma data')}${b('resVai', '#8FE0B4', I.chart, 'Resumo da semana', 'O que mudou no seu jogo')}${b('raioxVai', '#8FA4FF', I.eye, 'Raio-X do seu jogo', 'Onde você mais perde pontos')}${U.antesLinha(b)}</section>`
   }
 
   // ---------- tela ----------

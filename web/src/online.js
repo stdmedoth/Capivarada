@@ -54,7 +54,8 @@ export function online(U) {
       if (r.proxima && !v.parou) { v.parou = true; rpc('partida_estado', { qual: r.proxima }).then(x => { if (!x || top() !== v) return; p.para(); back(); abre(x) }, fail) }
     }
     g.lances.split(' ').filter(Boolean).forEach(l => p.aplica(l)); acerta(); p.pinta()
-    ciclo(v, 1000, async () => { if (enviando) return; const r = await rpc('partida_estado', { qual: g.id }); if (r && !enviando) chega(r); if (v.falhas === 0 && v.caiu) { v.caiu = 0; toast('Conexão de volta') } }); j.aoSair = () => { v.parou = true; lido = 0 }
+    let pula = 0, quietoDesde = Date.now(), nAntes = -1
+    ciclo(v, 1000, async () => { if (enviando) return; if (p.H.length !== nAntes) { nAntes = p.H.length; quietoDesde = Date.now(); pula = 0 } if (pula-- > 0) return; const parada = Date.now() - quietoDesde; pula = g.estado !== 'jogo' ? 2 : p.vez === p.eu ? 2 : parada > 40000 ? 2 : parada > 15000 ? 1 : 0; const r = await rpc('partida_estado', { qual: g.id }); if (r && !enviando) chega(r); if (v.falhas === 0 && v.caiu) { v.caiu = 0; toast('Conexão de volta') } }); j.aoSair = () => { v.parou = true; lido = 0 }
   }
   Object.assign(A, {
     onProcura: k => procura(k), onVolta: () => abre(info.jogo), onAmigo: () => sheet(`<h2>Jogar com um amigo</h2><p>Escolha o ritmo. Não vale rating.</p><div class="tempos">${[...Object.entries(TEMPOS).filter(([k]) => k !== 'livre'), ['0+0', ['Sem relógio']]].map(([k, t]) => `<button data-a="onCria" data-v="${k}"><b>${t[0]}</b></button>`).join('')}</div>`),

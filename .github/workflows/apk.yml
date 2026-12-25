@@ -76,6 +76,7 @@ jobs:
           CHAVE_ARQUIVO: ${{ runner.temp }}/chave.p12
           CHAVE_SENHA: ${{ secrets.CHAVE_SENHA }}
           PAGINA: ${{ vars.PAGINA }}
+          CONTATO: ${{ vars.CONTATO }}
         run: gradle :app:assembleRelease :app:bundleRelease --no-daemon --stacktrace
 
       - name: Renomear

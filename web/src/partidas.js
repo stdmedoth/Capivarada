@@ -29,18 +29,19 @@ export function partidas(U) {
   U.guardaPartida = p => { const r = reconhece(p.lances.split(' '), p.eu); put('partidas', { ...p, k: r.k, ab: r.nome, eco: r.eco, n: p.lances.split(' ').length }); return db.partidas.get(p.id) }
 
   // ---------- contas ----------
-  let indo = ''
+  let indo = ''; const tem = f => { for (const p of db.partidas.values()) if (p.fonte === f) return true; return false } // aparelho novo: a conta veio, as partidas ainda não
   async function importa(fonte, quieto) {
     const c = contas()[fonte]; if (!c || indo) return 0; indo = fonte; if (!quieto) draw()
     try {
-      const L = await busca(fonte, c.nome, { max: c.em ? 300 : 200, desde: c.ate || 0, passo: n => { const e = $('#imp'); if (e) e.textContent = `${n} partidas…` } }), novas = L.filter(p => !db.partidas.has(p.id))
+      const L = await busca(fonte, c.nome, { max: c.em ? 300 : 200, desde: tem(fonte) ? c.ate || 0 : 0, passo: n => { const e = $('#imp'); if (e) e.textContent = `${n} partidas…` } }), novas = L.filter(p => !db.partidas.has(p.id))
       if (novas.length) put('partidas', novas.map(p => { const r = reconhece(p.lances.split(' '), p.eu); return { ...p, k: r.k, ab: r.nome, eco: r.eco, n: p.lances.split(' ').length } }))
       const u = L[0]; setCfg({ contas: { ...contas(), [fonte]: { ...contas()[fonte], nome: u?.nome || c.nome, em: Date.now(), ate: Math.max(c.ate || 0, ...L.map(p => p.t)) } } })
       if (!quieto) toast(novas.length ? `${pl(novas.length, 'partida importada', 'partidas importadas')}` : 'Nenhuma partida nova'); return novas.length
-    } catch (e) { if (!quieto) fail(e); else console.warn(e); return -1 } finally { indo = ''; if (['partidas', 'planoAb', 'contas', 'home'].includes(top().s)) draw() }
+    } catch (e) { if (!quieto) fail(e); else console.warn(e); return -1 } finally { indo = ''; if (['partidas', 'planoAb', 'contas', 'home', 'comeco', 'raiox'].includes(top().s) && !U.rxLendo?.()) draw() }
   }
+  U.importando = () => !!indo
   /** Ao abrir o app, busca o que foi jogado desde a última vez. */
-  U.contasSync = async () => { for (const f of ['chesscom', 'lichess']) if (contas()[f] && Date.now() - (contas()[f].em || 0) > 36e5) await importa(f, true) }
+  U.contasSync = async () => { for (const f of ['chesscom', 'lichess']) if (contas()[f] && (Date.now() - (contas()[f].em || 0) > 36e5 || !tem(f))) await importa(f, true); U.rxSegue?.() }
   U.contasBox = curto => { const L = ['chesscom', 'lichess']; return `<section class="block contas">${curto ? '' : '<h2>Suas contas</h2>'}${L.map(f => { const c = contas()[f]; return `<div class="cat"><span class="nome"><b>${SITE[f]}</b><small ${indo === f ? 'id="imp"' : ''}>${indo === f ? 'Buscando…' : c ? `@${esc(c.nome)}, ${pl(todas().filter(p => p.fonte === f).length, 'partida', 'partidas')}` : 'Não ligada'}</small></span>${c ? `<button class="join" data-a="ctaAtual" data-v="${f}" ${indo ? 'disabled' : ''}>Atualizar</button><button class="round" data-a="ctaMenu" data-v="${f}" aria-label="Opções da conta ${SITE[f]}">${ic(I.gear, 20)}</button>` : `<button class="join" data-a="ctaLiga" data-v="${f}">Ligar</button>`}</div>` }).join('')}${curto ? '' : '<p class="tip">Só o nome de usuário. O app lê as partidas públicas e nunca pede sua senha.</p>'}</section>` }
 
   // ---------- filtros ----------
@@ -143,7 +144,7 @@ export function partidas(U) {
   Object.assign(A, {
     partidas: f => go('partidas', { f: f ? JSON.parse(f) : {} }), partida: id => go('ptJogo', { id }),
     ctaLiga: f => sheet(`<h2>Ligar ${SITE[f]}</h2><p>Escreva seu nome de usuário de lá. As partidas precisam estar públicas, que é o normal.</p><label class="fld"><span>Usuário</span><input id="ctan" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40"></label><button class="cta wide" data-a="ctaOk" data-v="${f}">Buscar minhas partidas</button>`),
-    ctaOk: async f => { const n = $('#ctan').value.trim().replace(/^@/, ''); if (!/^[\w-]{2,40}$/.test(n)) return toast('Confira o nome de usuário.', true); closeSheet(); const antes = contas(); setCfg({ contas: { ...antes, [f]: { nome: n } } }); if (await importa(f) < 0 && !todas().some(p => p.fonte === f)) { const { [f]: _, ...o } = contas(); setCfg({ contas: o }); draw() } },
+    ctaOk: async f => { const n = $('#ctan').value.trim().replace(/^@/, ''); if (!/^[\w-]{2,40}$/.test(n)) return toast('Confira o nome de usuário.', true); closeSheet(); const antes = contas(); setCfg({ contas: { ...antes, [f]: { nome: n } } }); if (await importa(f) < 0 && !todas().some(p => p.fonte === f)) { const { [f]: _, ...o } = contas(); setCfg({ contas: o }); draw() } else if (top().s !== 'comeco' && top().s !== 'raiox' && !cfg.rxOf && !U.rx() && U.rxPronto()) { setCfg({ rxOf: 1 }); sheet(`<div class="ganhou"><span class="quemb grande">${boneco('capi', { h: 'feliz' })}</span><h2>Suas partidas chegaram</h2><p>Quer ver onde você mais perde pontos? Em uns 15 segundos já mostro o principal.</p></div><button class="cta wide" data-a="rxAgora">Fazer o Raio-X</button><button class="ghost" data-a="closeSheet">Agora não</button>`) } },
     ctaAtual: f => importa(f), ctaMenu: f => sheet(`<h2>${SITE[f]}</h2><p>@${esc(contas()[f].nome)}</p><button class="soft" data-a="ctaMais" data-v="${f}">Buscar partidas mais antigas</button><button class="danger" data-a="ctaTira" data-v="${f}">Desligar e tirar as partidas daqui</button><button class="ghost" data-a="closeSheet">Fechar</button>`),
     ctaMais: async f => { closeSheet(); const c = contas()[f]; setCfg({ contas: { ...contas(), [f]: { ...c, ate: 0, em: 0 } } }); indo = ''; const n0 = todas().filter(p => p.fonte === f).length; const L = await busca(f, c.nome, { max: n0 + 300 }).catch(e => (fail(e), [])); const N = L.filter(p => !db.partidas.has(p.id)); N.forEach(U.guardaPartida); setCfg({ contas: { ...contas(), [f]: { ...c, em: Date.now(), ate: Math.max(c.ate || 0, ...L.map(p => p.t)) } } }); draw(); toast(N.length ? `${pl(N.length, 'partida antiga', 'partidas antigas')}` : 'Não há mais antigas') },
     ctaTira: f => { closeSheet(); del('partidas', todas().filter(p => p.fonte === f).map(p => p.id)); const { [f]: _, ...o } = contas(); setCfg({ contas: o }); draw(); toast('Conta desligada') },

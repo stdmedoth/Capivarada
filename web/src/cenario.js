@@ -64,10 +64,15 @@ export function aparencia(U) {
   /** Troca na hora tudo o que está à vista, sem redesenhar a tela nem mexer na partida. */
   const troca = () => { vesteTabuleiro(); document.querySelectorAll('[data-fundo]').forEach(f => { f.innerHTML = paisagem() }); document.querySelectorAll('[data-a=visC]').forEach(b => { b.querySelector('.miniC').innerHTML = paisagem(b.dataset.v) }) }
   Object.assign(A, {
-    visual: () => { sheet(`<h2>Aparência</h2>${U.visualBox(['tabuleiro', 'cenario', 'cor'])}`); U.cenas?.(U.top()); mostra() },
+    visual: () => { sheet(`<h2>Aparência</h2>${U.visualBox(['tabuleiro', 'cenario', 'cor'])}<div class="fld"><span>Personagens embaixo do tabuleiro</span><div class="seg" role="group">${[['s', 'Mostrar'], ['n', 'Esconder']].map(([k, t]) => `<button data-a="visP" data-v="${k}" aria-pressed="${(k === 'n') === !!cfg.limpo}">${t}</button>`).join('')}</div></div>`); U.cenas?.(U.top()); mostra() },
+    visP: (k, el) => { limpa(k === 'n'); el.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === el)) },
+    plEsconde: () => { limpa(true); U.toast('Personagens escondidos. Para mostrar de novo, toque na paleta, no alto da tela.') },
     visAba: (k, el) => { el.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === el)); document.querySelector('#visE').innerHTML = E[k](); mostra() },
     visT: (k, el) => { setCfg({ tabu: k }); marca(el); troca() }, visC: (k, el) => { setCfg({ cen: k }); marca(el); troca() }, visO: (k, el) => { setCfg({ tom: k }); marca(el); troca() },
   })
+  /** Tela limpa: sem os personagens, o tabuleiro fica maior e centralizado. */
+  const veste = () => { document.documentElement.dataset.limpo = cfg.limpo ? 'on' : 'off' }, limpa = on => { setCfg({ limpo: on }); veste() }
+  U.vesteLimpo = veste; veste()
   const mostra = () => document.querySelectorAll('#layer .escV, #visE .escV').forEach(e => { const b = e.querySelector('[aria-pressed=true]'); if (b) e.scrollLeft = b.offsetLeft - e.offsetLeft - e.clientWidth / 2 + b.clientWidth / 2 })
   const ABA = { duelista: 'Duelista', tabuleiro: 'Tabuleiro', cenario: 'Cenário', cor: 'Cor' }
   /** A prévia com as abas de escolha. Usada na folha Aparência e na primeira abertura. */

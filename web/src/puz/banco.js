@@ -28,5 +28,12 @@ export function prepara(p) {
   return { type: 'chess', pid: p.id, r: p.r, t: p.t, f0, erro: erro?.san, erroSq: erro && [erro.from, erro.to], fen, side, moves, front: `${w ? 'Brancas' : 'Pretas'} jogam e ${mate ? `dão mate em ${Math.ceil(moves.length / 2)}` : p.t.includes('defesa') ? 'se salvam' : 'ganham'}` }
 }
 /** Código curto para mandar um problema a alguém, e a volta. */
-export const codigo = p => btoa(`${p.f}|${p.m}|${p.r}|${p.t.join(' ')}`).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_')
-export function deCodigo(s) { try { const p = linha(atob(s.trim().replace(/^.*#p=/, '').replace(/-/g, '+').replace(/_/g, '/')), 0, 'x'); if (!p.r || !p.t.every(t => t in TEMAS || /^m\d$/.test(t) || t === 'linha')) return null; prepara(p); return { ...p, id: 'x' + s.slice(0, 12) } } catch { return null } }
+/** de: { s: segundos, nome } põe junto o tempo de quem desafia. Versões antigas do app ignoram essa parte. */
+export const codigo = (p, de) => btoa(`${p.f}|${p.m}|${p.r}|${p.t.join(' ')}${de ? `|~${de.s}~${encodeURIComponent(de.nome.slice(0, 16))}` : ''}`).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_')
+export function deCodigo(s) {
+  try {
+    const cru = atob(s.trim().replace(/^.*#p=/s, '').replace(/-/g, '+').replace(/_/g, '/')), p = linha(cru, 0, 'x'), d = /^~(\d{1,4})~(.*)$/.exec(cru.split('|')[4] || '')
+    if (!p.r || !p.t.every(t => t in TEMAS || /^m\d$/.test(t) || t === 'linha')) return null; prepara(p); let nome = ''; try { nome = d ? decodeURIComponent(d[2]).replace(/[<>&"]/g, '').slice(0, 16) : '' } catch { /* sem nome */ }
+    return { ...p, id: 'x' + s.trim().replace(/^.*#p=/s, '').slice(0, 12), ...(d ? { des: { s: Math.max(1, +d[1]), nome: nome || 'um amigo' } } : {}) }
+  } catch { return null }
+}

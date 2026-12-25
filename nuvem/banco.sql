@@ -1101,8 +1101,10 @@ create or replace function public.partida_estado(qual uuid) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare p public.partidas; eu uuid := auth.uid();
 begin
-  update public.partidas set w_vista = case when w = eu then now() else w_vista end, b_vista = case when b = eu then now() else b_vista end where id = qual and eu in (w, b);
-  if not found then return null; end if;
+  if not exists (select 1 from public.partidas where id = qual and eu in (w, b)) then return null; end if;
+  -- Grava o sinal de vida só de 4 em 4 segundos: cada gravação custa muito mais que uma leitura.
+  update public.partidas set w_vista = case when w = eu then now() else w_vista end, b_vista = case when b = eu then now() else b_vista end
+    where id = qual and coalesce(case when w = eu then w_vista else b_vista end, 'epoch') < now() - interval '4 seconds';
   p := interno.partida_ajusta(qual); return interno.partida_json(p);
 end $$;
 -- Um lance. quantos: em que ponto quem joga acha que a partida está. fim e motivo quando o lance encerra a partida.

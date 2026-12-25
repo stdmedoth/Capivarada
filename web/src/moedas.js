@@ -26,7 +26,7 @@ export function moedas(U) {
     ${L.length ? `<section class="block"><h2>Últimas</h2>${L.map(([d, k, v]) => `<div class="lanc"><span>${NOME[k.split(':')[0]] || 'Moedas'}<small>${dt(d)}</small></span><b class="${v < 0 ? 'sai' : ''}">${v > 0 ? '+' : '−'}${Math.abs(v)}</b></div>`).join('')}</section>` : ''}</main>`
   }
   const antes = U.conquistas
-  U.conquistas = ja => { antes(ja); if (P.confereAposta()) { som('medalha', 3, .1); confetti(true); toast(`Você venceu a aposta da semana: ${M.premio} moedas`) } }
+  U.conquistas = ja => { antes(ja); if (P.confereAposta()) U.quando(() => { som('medalha', 3, .1); confetti(true); toast(`Você venceu a aposta da semana: ${M.premio} moedas`) }) }
   Object.assign(A, {
     cofre: () => go('cofre'),
     salvaVer: () => { const s = P.salvavel(); if (s) sheet(`<h2>Recuperar ${pl(s.n, 'dia', 'dias')} de sequência?</h2><p>Custa ${M.salvar} moedas, e você tem ${P.moedas()}. Dá para fazer isso 2 vezes por mês.</p><button class="cta wide" data-a="salvaJa">Recuperar por ${M.salvar} moedas</button><button class="ghost" data-a="closeSheet">Agora não</button>`) },

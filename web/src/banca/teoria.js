@@ -378,6 +378,8 @@ export const TEORIA = `
 - As brancas ficam com dois peões centrais contra um.
 - A coluna c é das brancas.
 - Os dois lados sempre rocam para o mesmo lado.
++ As brancas costumam jogar d4 e trocar um peão central pelo peão c.
+- As pretas ficam sem nenhum peão no centro.
 # indiarei | o centro travado da Índia do Rei
 + Com o centro travado, cada lado ataca em uma ala.
 + As pretas costumam jogar f5 e avançar na ala do rei.
@@ -665,6 +667,8 @@ export const TEORIA = `
 - O ideal é gastar o mesmo tempo em todos os lances.
 - Sobrar metade do tempo ao perder é sinal de bom uso.
 - Os lances de abertura conhecidos pedem o maior tempo.
++ Uma recaptura óbvia pode ser feita depressa, depois de uma conferida.
+- Quando o rival está sem tempo, você também deve jogar correndo.
 # vantagem | jogar com vantagem de material
 + Simplifique trocando peças, e não peões.
 + Reduza o contra-ataque antes de ganhar mais.
@@ -686,6 +690,10 @@ export const TEORIA = `
 - Só vale a pena analisar as vitórias.
 - Basta ver a nota de precisão.
 - O computador explica o motivo de cada erro.
++ Compare o que você pensou na hora com o que era verdade.
++ Uma partida perdida costuma ensinar mais que uma vitória fácil.
+- O certo é olhar só os lances do rival.
+- Análise serve para decorar a partida inteira.
 # estudar | o que estudar em cada nível
 + No começo, tática e não entregar peças rendem mais.
 + Finais básicos ajudam em todos os níveis.
@@ -693,6 +701,12 @@ export const TEORIA = `
 - Iniciante deve decorar vinte lances de cada abertura.
 - Finais só importam acima de 2000.
 - Jogar muito dispensa revisar erros.
++ Resolver problemas todo dia, mesmo poucos, rende mais que uma vez por mês.
++ Rever as próprias derrotas mostra o que treinar em seguida.
++ Partidas mais lentas ensinam mais que muitas partidas relâmpago.
+- O melhor treino é jogar só partidas de um minuto.
+- Quem está abaixo de 1200 precisa começar pelos finais de torre avançados.
+- Treinar um tema uma vez basta para nunca mais esquecer.
 # formatura | o que fica dos fundamentos
 + Segurança do rei, peças ativas e centro guiam a abertura.
 + Todo plano começa pelo que o rival ameaça.

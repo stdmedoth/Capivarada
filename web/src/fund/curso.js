@@ -14,7 +14,7 @@ export function pos(s) {
   let f = ''; for (let r = 8; r; r--) { let v = 0; for (const c of 'abcdefgh') { const p = B[c + r]; if (p) { f += (v || '') + p; v = 0 } else v++ } f += (v || '') + (r > 1 ? '/' : '') }
   return `${f} ${vez === 'b' ? 'b' : 'w'} ${roque || '-'} - 0 1`
 }
-const NOMES = { corredor: 'mate do corredor', m1: 'mate em 1', m2: 'mate em 2', garfo: 'garfo', linha: 'peças alinhadas', solta: 'peça solta', sac: 'sacrifício', quieto: 'lance tranquilo', cravada: 'cravada', espeto: 'espeto', descoberto: 'ataque descoberto', defensor: 'remover o defensor', desvio: 'desvio', atracao: 'atração', presa: 'peça presa' }
+const NOMES = { abertura: 'golpe na abertura', corredor: 'mate do corredor', m1: 'mate em 1', m2: 'mate em 2', garfo: 'garfo', linha: 'peças alinhadas', solta: 'peça solta', sac: 'sacrifício', quieto: 'lance tranquilo', cravada: 'cravada', espeto: 'espeto', descoberto: 'ataque descoberto', defensor: 'remover o defensor', desvio: 'desvio', atracao: 'atração', presa: 'peça presa' }
 const salto = {}
 /** Problemas do banco para uma lição, sem repetir entre lições. */
 function doBanco(tema, n) {

@@ -1,8 +1,9 @@
 import { aparencia, vesteTabuleiro } from './cenario.js'
 import { quadro, montaQuadro, temQuadro, tocaCasas } from './quadro.js'
 import './style.css'
-import { N, db, cfg, load, put, del, setCfg, cardsOf, myDecks, newDeck, dropDeck, uid, exportAll, importBackup } from './store.js'
+import { N, db, cfg, load, put, del, setCfg, cardsOf, myDecks, newDeck, dropDeck, uid, exportAll, importBackup, watch } from './store.js'
 import * as S from './sched.js'
+import { notacao } from './notacao.js'
 import { esc, rich, line, text, cloze, clozeOrds, clozeText, unCloze, same } from './render.js'
 import { Board, Chess, START, goodFen, parseLine, lineText } from './board.js'
 import { SEED } from './seed.js'
@@ -42,6 +43,7 @@ import { conta } from './conta.js'
 import { admin } from './admin.js'
 import { chamar } from './chamar.js'
 import { raiox } from './valor/raiox.js'
+import { meus } from './valor/meus.js'
 import { meta } from './valor/meta.js'
 import { resumo } from './valor/resumo.js'
 import { conto } from './valor/conto.js'
@@ -91,22 +93,83 @@ window.__back = () => {
 const FLOOD = {}; let corAntes = ''
 const mq = matchMedia('(prefers-color-scheme: dark)')
 const dark = () => cfg.theme === 'dark' || (cfg.theme === 'auto' && mq.matches)
+/** Telas em que se fica parado pensando: nelas o celular não apaga. Depois de 10 minutos sem toque, volta ao normal. */
+const PENSA = new Set(['mesa', 'pz', 'sessao', 'partida', 'lenda', 'play', 'linha', 'duelo', 'procura']); let luz = false, tLuz = 0
+const acesa = on => { clearTimeout(tLuz); if (on) tLuz = setTimeout(() => acesa(false), 6e5); if (on !== luz) { luz = on; try { N.acesa?.(on) } catch { /* sem suporte */ } } }
+addEventListener('pointerdown', () => { if (PENSA.has(top().s)) acesa(true) }, { passive: true })
+// Telas em que a pessoa está jogando ou respondendo. Nada aparece por cima delas: comemorações e avisos esperam a tela acabar.
+const JOGO = new Set([...PENSA, 'review', 'lesson', 'lista', 'drills', 'edit', 'sala', 'comeco', 'conto'])
+U.jogando = () => { const v = top(); return JOGO.has(v.s) && !(v.s === 'duelo' && v.d?.fim) && !app.querySelector('.end') }
+let espera = [], tEsp
+/** Faz agora se a tela está calma; senão guarda para quando ela acabar. */
+U.quando = f => { espera.push(f); escoa() }
+const escoa = () => { clearTimeout(tEsp); if (espera.length) tEsp = setTimeout(() => { if (espera.length && !U.jogando() && !layer.innerHTML) espera.shift()(); escoa1() }, 400) }
+const escoa1 = () => { if (espera.length && !U.jogando()) tEsp = setTimeout(escoa, 2600) }
+U.pensando = () => PENSA.has(top().s)
 function draw(reset) {
   const v = top()
   document.documentElement.dataset.theme = dark() ? 'dark' : 'light'
   const flood = FLOOD[v.s] ? FLOOD[v.s](v) : v.s === 'review' || v.s === 'deck' ? col(db.decks.get(v.s === 'review' ? R.card?.deckId ?? R.ids[0] : v.id)) : null
   const cor = flood || U.bg(dark()); if (reset && corAntes && corAntes !== cor) onda(corAntes, cor); corAntes = cor
   const barra = !reset || fx === 'deal' ? app.querySelector('.bar .prog i')?.style.width : ''
-  document.documentElement.style.setProperty('--flood', flood || 'var(--bg)')
+  document.documentElement.style.setProperty('--flood', flood || 'var(--bg)'); document.documentElement.dataset.cor = flood ? 'on' : 'off'
   U.look(dark(), flood); if (U.tabV !== cfg.tabu) { U.tabV = cfg.tabu; vesteTabuleiro() }
   app.className = v.s === 'lista' ? 'v-lesson v-lista' : 'v-' + v.s; app.dataset.fx = calm() ? '' : fx; fx = ''
-  app.innerHTML = V[v.s](v) + (['home', 'learn', 'jogar', 'puzzles', 'social', 'stats'].includes(v.s) ? nav(v.s) : '')
-  if (reset) scrollTo(0, 0)
+  let tela; try { tela = V[v.s](v) } catch (e) { console.error(e); registra(e); tela = `<div class="bar">${stack.length > 1 ? btnIc('back', 'back', 'Voltar') : ''}<span></span></div><div class="end"><span class="quemb grande">${boneco('capi', { h: 'triste' })}</span><h1>Esta tela tropeçou</h1><p>Seu progresso está guardado. Volte ao início e tente de novo. Se continuar, me conte o que aconteceu.</p><button class="cta" data-a="tab" data-v="home">Ir para o início</button>${U.relato?.() ? '<button class="ghost left" data-a="relatar">Relatar problema</button>' : ''}</div>` }
+  // Trocar de pergunta não encolhe a página de repente: a altura fica até o deslize terminar.
+  const segue = reset && v === telaAntes && CENA.has(v.s); telaAntes = v; if (reset) app.style.minHeight = segue && scrollY > 0 ? scrollY + innerHeight + 'px' : ''
+  app.innerHTML = tela + (['home', 'learn', 'jogar', 'puzzles', 'social', 'stats'].includes(v.s) ? nav(v.s) : '')
+  if (reset && !segue) scrollTo(0, 0)
   N.bars(flood || U.bg(dark()), !!flood || !dark())
   if (barra && !calm()) { const i = app.querySelector('.bar .prog i'); if (i && i.style.width !== barra) i.animate([{ width: barra }, { width: i.style.width }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' }) }
-  after[v.s]?.(v); U.cenas?.(v); U.conqFila?.(); U.conviteFila?.(); if (U.pzEspera && cfg.welcomed) { const s = U.pzEspera; U.pzEspera = ''; setTimeout(() => A.pzAbre(s), 300) }
+  acesa(PENSA.has(v.s)); try { after[v.s]?.(v) } catch (e) { fail(e) } U.cenas?.(v); escoa(); U.conqFila?.(); U.conviteFila?.(); if (U.pzEspera && cfg.welcomed) { const s = U.pzEspera; U.pzEspera = ''; setTimeout(() => A.pzAbre(s), 300) }
   if (reset) app.querySelectorAll('[data-count]').forEach(countUp)
+  cabe(v, !reset); if (reset && CENA.has(v.s)) centra(v)
 }
+// ---------- o que importa no meio da tela ----------
+const CENA = new Set(['partida', 'lista', 'lesson', 'sessao', 'review', 'linha', 'pz', 'drills', 'mesa', 'play', 'lenda'])
+let telaAntes = null, rola = 0
+for (const n of ['pointerdown', 'wheel', 'keydown', 'touchstart']) addEventListener(n, () => rola++, { passive: true, capture: true })
+/** Pergunta com tabuleiro: ele encolhe o que for preciso para o texto, o tabuleiro e as respostas aparecerem juntos. */
+const PERGUNTA = new Set(['partida', 'lista', 'lesson', 'sessao', 'review'])
+const pecasDaCena = () => [...app.querySelectorAll('.q, .board, .opts, .vezT, .turn, .face textarea, .mesaP, .faixa')].map(e => e.getBoundingClientRect()).filter(r => r.height > 0)
+const livre = () => { const pe = app.querySelector('.foot'); return innerHeight - (pe && getComputedStyle(pe).position === 'sticky' ? pe.offsetHeight : 0) }
+let medida = null
+function cabe(v, igual) {
+  const B = app.querySelectorAll('.board'); if (!PERGUNTA.has(v.s) || B.length !== 1 || !app.querySelector('.q')) return
+  const b = B[0], O = app.querySelector('.opts')
+  // Responder não muda o tamanho de nada: vale a medida da chegada da pergunta.
+  if (igual && medida?.v === v && medida.q === app.querySelector('.q').textContent) { b.style.maxWidth = medida.w; b.style.margin = medida.w ? '0 auto' : ''; O?.classList.toggle('duas', medida.duas); return }
+  b.style.maxWidth = b.style.margin = ''; O?.classList.remove('duas')
+  const mede = () => { const L = pecasDaCena(); return Math.max(...L.map(r => r.bottom)) - Math.min(...L.map(r => r.top)) - livre() + 16 }
+  // Respostas curtas ficam lado a lado antes de o tabuleiro encolher.
+  let sobra = mede(); if (sobra > 0 && O && O.children.length > 2 && [...O.children].every(e => e.textContent.trim().length <= (innerWidth < 500 ? 17 : 24))) { O.classList.add('duas'); sobra = mede() }
+  const w = b.offsetWidth
+  if (sobra > 0 && w > 250) { b.style.maxWidth = Math.max(250, Math.floor(w - sobra)) + 'px'; b.style.margin = '0 auto' }
+  medida = { v, q: app.querySelector('.q').textContent, w: b.style.maxWidth, duas: !!O?.classList.contains('duas') }
+}
+addEventListener('resize', () => cabe(top()))
+/** Desliza até a pergunta e o tabuleiro ficarem no meio da tela. Qualquer toque da pessoa interrompe. */
+function centra(v) {
+  const eu = ++rola, E = document.scrollingElement, folga = app.style.minHeight; let max = Infinity
+  if (folga) { const y = E.scrollTop; app.style.minHeight = ''; max = E.scrollHeight - innerHeight; app.style.minHeight = folga; scrollTo(0, y) }
+  const solta = () => { if (E.scrollTop <= max + 1) app.style.minHeight = '' }, vivo = () => rola === eu && top() === v
+  const alvo = () => {
+    if (app.querySelector('.end')) return 0
+    const L = pecasDaCena(); if (!L.length) return 0
+    const H = livre(), a = Math.min(...L.map(r => r.top)), b = Math.max(...L.map(r => r.bottom)), h = b - a
+    // Se não couber tudo, o tabuleiro inteiro tem prioridade sobre o começo do texto.
+    const t = app.querySelector('.board')?.getBoundingClientRect(), y = h <= H - 12 ? a - (H - h) / 2 : t && t.height <= H - 12 ? Math.max(a - 6, t.bottom - H + 6) : a - 6
+    return Math.max(0, Math.min(max, E.scrollHeight - innerHeight, E.scrollTop + y))
+  }
+  requestAnimationFrame(() => {
+    if (!vivo()) return; const de = E.scrollTop, D = alvo() - de; if (Math.abs(D) < 10) return solta()
+    if (calm()) { scrollTo(0, de + D); return solta() }
+    const dur = Math.min(700, 380 + Math.abs(D) * .8); let t0 = null
+    requestAnimationFrame(function f(t) { if (!vivo()) return; t0 ??= t; const k = Math.min(1, (t - t0) / dur), s = k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2; scrollTo(0, de + (alvo() - de) * s); if (k < 1) requestAnimationFrame(f); else solta() })
+  })
+}
+U.centra = () => CENA.has(top().s) && centra(top())
 mq.addEventListener('change', () => draw())
 const nav = s => `<nav>${[['home', 'casa', 'Hoje'], ['learn', 'livro', 'Aprender'], ['jogar', 'peao', 'Jogar'], ['puzzles', 'target', 'Puzzles'], ['stats', 'chart', 'Você']].map(([k, i, l]) =>
   `<button data-a="tab" data-v="${k}" ${s === k || s === 'social' && k === 'stats' ? 'aria-current="page"' : ''}>${ic(I[i])}<span>${l}</span></button>`).join('')}</nav>`
@@ -240,7 +303,7 @@ V.edit = () => {
   ${t === 'chess' ? `<div class="fld"><span>Jogue a linha no tabuleiro</span><div id="ebd"></div><p class="moves" id="em">${esc(lineText(E.fen, E.moves)) || 'Nenhum lance ainda.'}</p>
     <div class="row two"><button class="soft" data-a="eUndo">${ic(I.undo, 20)} Voltar lance</button><button class="soft" data-a="eFlip">${ic(I.flip, 20)} Girar</button></div></div>
     <div class="fld"><span>Eu treino as</span>${seg('eside', [['w', 'Brancas'], ['b', 'Pretas']], E.side)}</div>
-    <details><summary>Colar PGN ou posição (FEN)</summary>${fld('lineIn', 'Lances ou PGN', '1. e4 e5 2. Nf3 Nc6')}${fld('fenIn', 'Posição inicial em FEN', 'Vazio para começar do início', 2)}<button class="soft" data-a="eLoad">Carregar no tabuleiro</button></details>` : ''}
+    <details><summary>Colar PGN ou posição (FEN)</summary>${fld('lineIn', 'Lances ou PGN', '1. e4 e5 2. Nf3 Nc6')}${fld('fenIn', 'Posição inicial em FEN', 'Vazio para começar do início', 2)}<button class="soft" data-a="eLoad" aria-label="Carregar no tabuleiro">Carregar no tabuleiro</button></details>` : ''}
   ${t === 'endgame' ? `${fld('fenIn', 'Posição em FEN, ou os lances até ela', '8/k4p2/3Kp3/8/4P3/8/8/8 w - - 0 1', 2)}<button class="soft" data-a="ePos">Carregar posição</button><div class="fld"><div id="epv"></div></div>
     <div class="fld"><span>Objetivo</span>${seg('egoal', [['win', 'Ganhar'], ['draw', 'Empatar'], ['plan', 'Achar bons lances']], E.goal)}</div><p class="tip">Você joga com quem tem a vez.</p>` : ''}
   ${fld('back', L[1], '')}
@@ -307,9 +370,13 @@ V.stats = () => {
   let cells = ''
   for (let i = 0; i < W * 7; i++) { const t = S.dayAdd(start, i), n = s.days[t] || 0; cells += t > s.t0 ? '<i class="off"></i>' : `<i data-l="${n ? Math.min(4, Math.ceil(n / hot * 4)) : 0}" title="${new Date(t).toLocaleDateString('pt-BR')}: ${n}"></i>` }
   const total = Object.values(s.kinds).reduce((a, b) => a + b, 0), KN = { guardado: 'Guardados para as próximas lições', novo: 'Novos', aprendendo: 'Aprendendo', jovem: 'Recentes', maduro: 'Firmes, 3 semanas ou mais' }
-  const q = P.sequencia(), se = P.janela(7), me = P.janela(30), max14 = P.ultimos(14)
+  const q = P.sequencia(), se = P.janela(7), me = P.janela(30)
+  // Cada barra diz de que dia, ou de que semana, ela é, e quanto vale.
+  const ver = top().pts || 7, U28 = P.ultimos(28), dd = d => new Date(d + 'T12:00'), dm = d => `${dd(d).getDate()}/${dd(d).getMonth() + 1}`
+  const B7 = ver === 7 ? U28.slice(-7).map(([d, n], i) => [i === 6 ? 'hoje' : i === 5 ? 'ontem' : dd(d).toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', ''), n, i === 6]) : [0, 1, 2, 3].map(w => { const L = U28.slice(w * 7, w * 7 + 7); return [w === 3 ? 'últimos<br>7 dias' : `${dm(L[0][0])} a<br>${dm(L[6][0])}`, L.reduce((s, x) => s + x[1], 0), w === 3] })
+  const mB = Math.max(1, ...B7.map(b => b[1])), curto = n => n > 9999 ? Math.round(n / 1000) + ' mil' : n.toLocaleString('pt-BR'), barrasP = `<div class="resB" style="grid-template-columns:repeat(${B7.length},1fr)" role="img" aria-label="Pontos: ${B7.map(b => `${b[0].replace('<br>', ' ')}, ${b[1]}`).join('; ')}">${B7.map(([t, n, h]) => `<div class="${h ? 'hj' : ''}"><b>${n ? curto(n) : ''}</b><i class="${n ? '' : 'nada'}" style="height:${n ? Math.max(6, n / mB * 96) : 3}px"></i><small>${t}</small></div>`).join('')}</div>`
   return `${U.vocePe('stats')}<header class="hero sm comduo"><div><h1>${q.now ? pl(q.now, 'dia seguido', 'dias seguidos') : 'Comece a sequência hoje'}</h1><p class="sub">${q.hoje ? '' : q.now ? 'Falta estudar hoje para continuar. ' : ''}${q.prot ? `Você tem ${pl(q.prot, 'protetor, que salva', 'protetores, e cada um salva')} um dia sem estudo.` : 'A cada 7 dias seguidos você ganha um protetor, que salva um dia sem estudo.'}</p></div><button class="dq" data-a="duMexe" data-cena="parado" aria-label="Seu duelista"></button></header><main class="form">${U.evolucao()}${U.nivelBox()}${U.estatXadrez()}
-  <section class="block"><h2>Pontos</h2>${U.colunas(max14.map(x => x[1]), 'Pontos por dia nas últimas duas semanas')}<div class="recs"><div><b>${P.doDia().xp.toLocaleString('pt-BR')}</b><small>hoje</small></div><div><b>${se.xp.toLocaleString('pt-BR')}</b><small>em 7 dias</small></div><div><b>${me.xp.toLocaleString('pt-BR')}</b><small>em 30 dias</small></div></div><p class="tip">Tempo de estudo: ${pl(se.min, 'minuto', 'minutos')} em 7 dias e ${pl(me.min, 'minuto', 'minutos')} em 30.</p></section>${U.recBox()}
+  <section class="block"><h2>Pontos</h2><div class="seg" role="group"><button data-a="ptsVer" data-v="7" aria-pressed="${ver === 7}">Dia a dia</button><button data-a="ptsVer" data-v="28" aria-pressed="${ver === 28}">Por semana</button></div>${barrasP}<div class="recs">${[[P.doDia().xp, 'hoje'], [se.xp, 'nos últimos 7 dias'], ...me.xp > se.xp ? [[me.xp, 'nos últimos 30 dias']] : []].map(([n, t]) => `<div><b>${n.toLocaleString('pt-BR')}</b><small>${t}</small></div>`).join('')}</div>${se.min || me.min ? `<p class="tip">Tempo de estudo: ${pl(se.min, 'minuto', 'minutos')} em 7 dias${me.min > se.min ? ` e ${pl(me.min, 'minuto', 'minutos')} em 30` : ''}.</p>` : ''}</section>${U.recBox()}
   <details class="block"><summary>Como ganhar pontos</summary><div class="body"><table><tr><td>Revisão no dia certo</td><td>10, ou 3 se errar</td></tr><tr><td>Questão de lição ou lista</td><td>5, ou 1 se errar</td></tr><tr><td>Treino livre</td><td>2 por acerto, até 100 respostas por dia</td></tr><tr><td>5, 10, 20… acertos seguidos</td><td>5, 10 e depois 15</td></tr><tr><td>Lição concluída</td><td>50</td></tr><tr><td>Prova de unidade</td><td>150</td></tr><tr><td>Medalha em lista</td><td>100, mais 50 se for ouro</td></tr><tr><td>Medalha renovada</td><td>80</td></tr><tr><td>Meta diária</td><td>50</td></tr><tr><td>Cada missão do dia</td><td>30</td></tr><tr><td>Sequência</td><td>5 por dia seguido, até 50</td></tr></table></div></details>
   ${s.today || s.retention != null ? `<p class="tip">${s.today ? pl(s.today, 'cartão revisado', 'cartões revisados') + ' hoje.' : ''} ${s.retention != null ? `Você lembrou ${Math.round(s.retention * 100)}% das revisões dos últimos 30 dias.` : ''}</p>` : ''}
   <section class="block"><h2>Últimas ${W} semanas</h2><div class="heat" role="img" aria-label="Respostas por dia nas últimas ${W} semanas">${cells}</div></section>
@@ -324,10 +391,11 @@ V.set = () => {
     <label class="fld"><span>Cartões novos por dia, em cada baralho</span><input type="number" inputmode="numeric" min="0" max="999" data-c="newPerDay" value="${cfg.newPerDay}"></label>
     <label class="fld"><span>Cartões novos por dia, somando tudo</span><input type="number" inputmode="numeric" min="0" max="999" data-c="newTotal" value="${cfg.newTotal}"></label><p class="tip">Vale quando você estuda vários baralhos juntos.</p>
     <div class="fld"><span>Quanto você quer lembrar</span>${seg('ret', [[.8, '80%'], [.85, '85%'], [.9, '90%'], [.95, '95%']], cfg.retention)}<p class="tip">Mais alto traz os cartões de volta mais cedo e aumenta as revisões.</p></div></section>
-  <section class="block"><h2>Xadrez</h2><label class="fld"><span>Força da engine no jogo livre</span><select data-c="elo">${[[1400, '1400'], [1600, '1600'], [1800, '1800'], [2000, '2000'], [2300, '2300'], [3000, 'Máxima']].map(([v, l]) => `<option value="${v}" ${+cfg.elo === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label><p class="tip">Nos treinos com objetivo, ela joga sempre com força máxima.</p></section>
+  <section class="block"><h2>Xadrez</h2><div class="fld" data-cru><span>Como escrever os lances</span>${seg('nota', [['en', 'Nf3'], ['fig', '♘\uFE0Ef3'], ['pt', 'Cf3']], cfg.nota || 'en')}<p class="tip">Nf3 é a internacional, usada nas lições e nos sites. Cf3 usa as letras em português: rei R, dama D, torre T, bispo B, cavalo C.</p></div><label class="fld"><span>Força da engine no jogo livre</span><select data-c="elo">${[[1400, '1400'], [1600, '1600'], [1800, '1800'], [2000, '2000'], [2300, '2300'], [3000, 'Máxima']].map(([v, l]) => `<option value="${v}" ${+cfg.elo === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label><p class="tip">Nos treinos com objetivo, ela joga sempre com força máxima.</p></section>
   <section class="block"><h2>Aparência</h2>${seg('theme', [['auto', 'Do sistema'], ['light', 'Claro'], ['dark', 'Escuro']], cfg.theme)}</section>
   <section class="block"><h2>Importar e guardar</h2><button class="soft" data-a="import">Importar arquivo</button><p class="tip">Aceita o backup que o próprio app salva (.json). Partidas em PGN entram pela tela Minhas partidas.</p>
     <button class="soft" data-a="export">Salvar backup</button><p class="tip">Tudo fica só neste aparelho. Salve um backup de vez em quando, no Drive por exemplo.</p></section>
+  <section class="block"><h2>Ajuda</h2>${U.relato() ? '<button class="soft" data-a="relatar">Relatar um problema ou dar uma ideia</button>' : ''}<button class="soft" data-a="avaliar">Avaliar na Play Store</button></section>
   ${U.politica() ? `<button class="line" data-a="politica">${ic(I.file)} Política de privacidade</button>` : ''}
   <p class="tip legal">Peças de xadrez: Cburnett e Rfc1394, Wikimedia Commons, CC BY-SA 3.0. Engine: Stockfish 19, GPL v3. Nomes de aberturas e a maior parte dos problemas: acervo aberto do Lichess, CC0. Figuras: Fluent Emoji, da Microsoft, licença MIT. O Capivarada não tem ligação com o Chess.com nem com o Lichess.</p>${(() => { let r = ''; try { r = N.codigo() } catch {} return r ? `<button class="mini" data-a="verCodigo" data-v="${esc(r)}">Capivarada é software livre, GPL v3. Ver o código</button>` : '' })()}</main>`
 }
@@ -342,7 +410,10 @@ async function shrink(f, max = 1500) {
   const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u)
   return c.toDataURL('image/jpeg', .85).split(',')[1]
 }
-const fail = e => { console.error(e); toast(e.message || 'Algo deu errado. Tente de novo.', true) }
+/** Erro de programa não vira texto em inglês na tela. A última falha fica guardada para o relato de problema. */
+const interno = e => !e?.message || ['SyntaxError', 'TypeError', 'ReferenceError', 'RangeError', 'DOMException'].includes(e.name) || /Java|Unexpected|undefined|null/.test(e.message)
+const registra = e => { try { U.falha = `${e?.name || ''} ${e?.message || e} ${String(e?.stack || '').split('\n').slice(1, 4).map(x => x.trim().slice(0, 90)).join(' < ')}`.slice(0, 500) } catch { /* sem relato */ } }
+const fail = e => { console.error(e); const x = interno(e); if (x) registra(e); toast(x ? 'Algo deu errado. Tente de novo.' : e.message, true) }
 const deckOpts = cur => { const g = {}; for (const d of myDecks()) (g[`${areaOf(d)} › ${subOf(d)}`] ??= []).push(d); return Object.keys(g).sort().map(k => `<optgroup label="${esc(k)}">${g[k].map(d => `<option value="${d.id}" ${d.id === cur ? 'selected' : ''}>${deckName(d)}</option>`).join('')}</optgroup>`).join('') }
 const pickPhoto = async () => { const [f] = await pickFile('image/*'); if (!f) return null; const n = `perfil-${uid()}.jpg`; N.mediaPut(n, await shrink(f, 320)); return n }
 const colorRow = cur => `<div class="colors" role="radiogroup" aria-label="Cor">${COLORS.map((c, i) => `<button data-a="color" data-v="${i}" role="radio" aria-checked="${i === cur}" aria-label="${CNAMES[i]}" style="--c:${c}"></button>`).join('')}</div>`
@@ -358,7 +429,7 @@ const endOf = c => { const x = new Chess(c.fen); c.moves.forEach(m => x.move(m))
 const readPos = t => { t = t.trim(); if (!t) throw new Error('Cole um FEN ou os lances.'); if (goodFen(t)) return t; if (/^[\w/]+ [wb]( |$)/.test(t)) throw new Error('Esse FEN não é uma posição válida.'); const r = parseLine(t); return endOf({ fen: r.fen, moves: r.moves }) }
 // Cada ação tem um dono só. Uma vez, "apagar baralho" caiu na de excluir a conta porque os nomes eram iguais.
 const A = new Proxy({
-  tab: v => tab(v), back, closeSheet,
+  tab: v => tab(v), back, closeSheet, ptsVer: v => { top().pts = +v; draw() },
   deck: id => go('deck', { id }),
   study: v => start(v === '*' ? myDecks().map(d => d.id) : [v]),
   cram: v => start([v], true),
@@ -424,17 +495,26 @@ const A = new Proxy({
   delCard: () => sheet(`<h2>Apagar este cartão?</h2><p>Não dá para desfazer.</p><button class="danger solid" data-a="delCard2">Apagar cartão</button><button class="ghost" data-a="closeSheet">Cancelar</button>`),
   delCard2: () => { const id = E.id; del('logs', [...db.logs.values()].filter(l => l.cardId === id).map(l => l.id)); del('cards', id); closeSheet(); stack.pop(); if (top().s === 'review') nextCard(); draw(true); toast('Cartão apagado') },
   // ajustes
-  ret: v => { setCfg({ retention: +v }); draw() }, theme: v => { setCfg({ theme: v }); draw() },
+  nota: v => { setCfg({ nota: v }); draw(); notacao() }, ret: v => { setCfg({ retention: +v }); draw() }, theme: v => { setCfg({ theme: v }); draw() },
   export: () => { N.save(`capivarada-${new Date().toLocaleDateString('sv')}.json`, exportAll()) },
   import: async () => {
     const [f] = await pickFile(''); if (!f) return
     toast('Importando…'); await new Promise(r => setTimeout(r, 60))
     try {
-      const m = pl(importBackup(JSON.parse(await f.text())), 'cartão restaurado', 'cartões restaurados')
+      let o; try { o = JSON.parse(await f.text()) } catch { throw new Error('Este arquivo não é um backup do Capivarada.') }
+      const m = pl(importBackup(o), 'cartão restaurado', 'cartões restaurados')
       U.settle(); tab('home'); toast(m)
     } catch (e) { fail(e) }
   },
 }, { set(t, k, v) { if (k in t) console.error('Ação repetida: ' + k); else t[k] = v; return true } })
+let semEspaco = 0
+watch.falhou = () => { if (Date.now() - semEspaco < 6e4) return; semEspaco = Date.now(); toast('Não consegui salvar. Veja se falta espaço no celular.', true) }
+addEventListener('error', e => e.error && registra(e.error)); addEventListener('unhandledrejection', e => registra(e.reason))
+U.relato = () => { try { return N.contato?.() || '' } catch { return '' } }
+Object.assign(A, {
+  relatar: () => { let v = ''; try { v = N.versao() } catch { /* sem versão */ } const ok = N.escrever('Capivarada: relato', `Conte o que aconteceu, ou a sua ideia:\n\n\n\n---\n${v}${U.falha ? `\nÚltima falha: ${U.falha}` : ''}`); if (!ok) toast('Não achei um app de e-mail neste celular.', true) },
+  avaliar: () => N.site('https://play.google.com/store/apps/details?id=app.capivarada'),
+})
 window.__saved = ok => ok ? toast('Backup salvo') : toast('Não consegui salvar o backup. Tente outra pasta.', true)
 
 let lastField
@@ -442,7 +522,8 @@ document.addEventListener('focusin', e => { if (e.target.matches('textarea[data-
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b || b.disabled) return
   // Um botão da folha que leva a outra tela fecha a folha. Vale para todas, sem cada ação precisar lembrar.
-  const folha = b.closest('#layer .sheet'), antes = top(); A[b.dataset.a](b.dataset.v, b)
+  const folha = b.closest('#layer .sheet'), antes = top()
+  try { const r = A[b.dataset.a](b.dataset.v, b); r?.catch?.(fail) } catch (e) { return fail(e) }
   if (folha && folha.isConnected && top() !== antes && $('.sheet', layer) === folha) closeSheet()
 })
 document.addEventListener('input', e => {
@@ -471,7 +552,7 @@ const areaDe = id => { const d = db.decks.get(id); return d ? areaOf(d) : 'Outro
 U.areaDe = areaDe
 /** Pontos que sobem na tela, e os bônus em um aviso curto. */
 P.aviso.fn = (p, L) => { U.conquistas?.(); if (L.length) setTimeout(() => som(L.some(x => /dias seguidos/.test(x[0])) ? 'sequencia' : 'bonus', 0, som.fim > Date.now() - 300 ? 1.7 : .45)); const t = p ? `+${p}` : '', b = L.map(([n, v]) => `${n}: +${v}`); if (!t && !b.length) return; const el = document.createElement('div'); el.className = 'ganho' + (b.length ? ' bonus' : ''); el.setAttribute('role', 'status'); el.innerHTML = `${t ? `<b>${t}</b>` : ''}${b.map(x => `<span>${esc(x)}</span>`).join('')}`; document.querySelectorAll('.ganho').forEach(x => x.remove()); document.body.append(el); setTimeout(() => el.remove(), b.length ? 2600 : 900) }
-aparencia(U); me(U); voz(U); aula(U); org(U); lembrar(U); planos(U); courses(U); partidas(U); aberturas(U); jogar(U); online(U); puzzles(U); hoje(U); cloud(U); social(U); treino(U); desafio(U); comeco(U); conquistas(U); moedas(U); loja(U); conta(U); admin(U); chamar(U); cerimonia(U); raiox(U); meta(U); resumo(U); conto(U); lendas(U)
+aparencia(U); me(U); voz(U); aula(U); org(U); lembrar(U); planos(U); courses(U); partidas(U); aberturas(U); jogar(U); online(U); puzzles(U); hoje(U); cloud(U); social(U); treino(U); desafio(U); comeco(U); conquistas(U); moedas(U); loja(U); conta(U); admin(U); chamar(U); cerimonia(U); raiox(U); meus(U); meta(U); resumo(U); conto(U); lendas(U)
 const abrir = () => {
 if (!cfg.seeded) {
   SEED.forEach((s, i) => { put('decks', { id: 's:' + s.key, name: s.name, color: s.color, createdAt: Date.now() + i, area: s.area, sub: s.sub, seed: true, off: true }); addCards(seedCards(s, 's:' + s.key)) })
@@ -482,6 +563,6 @@ U.settle = () => { U.seedCourses(); migrate(addCards); U.enrol(); syncNative(add
 U.settle(); U.moedasOi()
 draw(true); U.welcome(); U.replan(); U.planoSync(); U.desafioSync(); U.conviteSync(); setTimeout(() => U.contasSync(), 2500)
 }
-load()
+load(); notacao()
 // A primeira abertura monta os cursos e pode levar alguns segundos: mostra a tela antes de começar.
 if (cfg.seeded) abrir(); else { app.innerHTML = `<div class="abre">${boneco('capi', { h: 'feliz' })}<h1>Capivarada</h1><p>Arrumando as peças…</p></div>`; setTimeout(abrir, 60) }

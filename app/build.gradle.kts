@@ -24,6 +24,9 @@ android {
         val padrao = if ('/' in codigo) "https://${codigo.substringBefore('/').lowercase()}.github.io/${codigo.substringAfter('/')}/" else ""
         val pagina = System.getenv("PAGINA").orEmpty().ifBlank { padrao }
         buildConfigField("String", "PAGINA", "\"$pagina\"")
+        // E-mail que aparece em Relatar problema. Só entra se tiver cara de e-mail.
+        val contato = System.getenv("CONTATO").orEmpty().trim().takeIf { Regex("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+").matches(it) }.orEmpty()
+        buildConfigField("String", "CONTATO", "\"$contato\"")
     }
 
     buildFeatures { buildConfig = true }

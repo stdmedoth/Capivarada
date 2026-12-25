@@ -9,7 +9,7 @@ Enquanto isto não for feito, o app funciona inteiro no aparelho, sem conta, sem
 3. **Volta para o app.** Em **Authentication > URL Configuration**, adicione em **Redirect URLs** os dois endereços: `app.capivarada://login` e `app.capivarada://login/senha`
 4. **E-mails.** O serviço de e-mail que vem no Supabase só entrega para a equipe do projeto e manda 2 por hora.
    - **Para testar:** em **Authentication > Sign In / Providers > Email**, desligue **Confirm email**. A pessoa cria a conta e já entra.
-   - **Para publicar:** ligue de novo e configure um SMTP próprio em **Authentication > Emails**. Sem isso, "Esqueci a senha" não chega a ninguém.
+   - **Para publicar:** ligue de novo e configure um SMTP próprio em **Authentication > Emails**. **Isto é obrigatório para lançar:** o e-mail que vem com o Supabase só entrega para quem é do seu projeto, e só 2 por hora. Sem um SMTP próprio, ninguém de fora consegue confirmar a conta nem trocar a senha. O Resend e o Brevo têm plano grátis. Depois de ligar, aumente o limite em **Authentication > Rate Limits** (começa em 30 por hora). Quem entra com o Google não depende disso.
 5. **App.** Em **Project Settings > API Keys**, copie a chave pública, que começa com `sb_publishable_`, e edite `app/src/main/assets/nuvem.json` (ou use as variáveis `NUVEM_URL` e `NUVEM_CHAVE` do GitHub, como explica o README):
 
    ```json
@@ -90,7 +90,7 @@ A tela do Google mostra o endereço do projeto no Supabase, e não o nome do app
 
 Funcionam assim que a conta estiver ligada.
 
-- **Partidas online.** A tela pergunta por novidades uma vez por segundo. No plano gratuito do Supabase isso serve para começar; com muita gente jogando ao mesmo tempo, será preciso um plano pago ou trocar por Realtime.
+- **Partidas online.** A tela pergunta por novidades uma vez por segundo enquanto o rival pensa, e de 3 em 3 segundos quando a vez é da pessoa. No plano gratuito do Supabase isso serve para começar; com muita gente jogando ao mesmo tempo, será preciso um plano pago ou trocar por Realtime.
 - **Denúncias.** Você resolve em **Administração > Denúncias**.
 - **Convites.** O código do link fica na tabela `convites`, e quem chegou por quem, em `chegadas`. A busca por e-mail compara códigos embaralhados e só acha quem marcou “Deixar que me achem também”. Nenhum contato é guardado.
 - **Pontos.** Quem calcula é o aparelho. O banco limita a 5.000 por dia e recusa datas futuras, mas alguém com conhecimento técnico ainda pode inflar os próprios pontos.

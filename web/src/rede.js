@@ -7,6 +7,8 @@ const pega = url => new Promise((ok, no) => {
   espera.set(id, (st, c) => { clearTimeout(t); st >= 200 && st < 300 ? ok(c) : no(new Error(st === 404 ? 'Não achei esse usuário. Confira o nome.' : st === 429 ? 'O site pediu para esperar um pouco. Tente em um minuto.' : st === 0 ? window.__PREVIA ? 'Esta prévia não pode falar com outros sites. No app funciona; aqui, use Colar ou abrir PGN.' : 'Sem conexão com o site.' : `O site respondeu com erro ${st}.`)) })
   try { N.rede(id, url) } catch { window.__rede(id, 0, '') }
 })
+/** Às vezes chega uma página de aviso no lugar dos dados. */
+const js = t => { try { return JSON.parse(t) } catch { throw new Error('O site respondeu algo que não entendi. Tente de novo em alguns minutos.') } }
 const limpa = pgn => { let s = pgn.replace(/^\s*\[[^\]]*\]\s*$/gm, ' ').replace(/\{[^}]*\}/g, ' ').replace(/;[^\n]*/g, ' '); for (let p = ''; p !== s;) { p = s; s = s.replace(/\([^()]*\)/g, ' ') } return s.replace(/\d+\s*\.+/g, ' ').replace(/\$\d+/g, ' ').split(/\s+/).filter(t => t && !/^(1-0|0-1|1\/2-1\/2|\*)$/.test(t)).map(t => t.replace(/[!?]+$/, '')).join(' ') }
 const tag = (pgn, k) => new RegExp(`\\[${k}\\s+"([^"]*)"\\]`, 'i').exec(pgn)?.[1] || ''
 /** Ritmo pelo tempo: base em segundos mais 40 vezes o acréscimo. */
@@ -15,10 +17,10 @@ export const RITMO = { bullet: 'Bullet', blitz: 'Blitz', rapida: 'Rápida', clas
 const FIM = { checkmated: 'mate', resigned: 'abandono', timeout: 'tempo', abandoned: 'abandono', stalemate: 'afogamento', agreed: 'acordo', repetition: 'repetição', insufficient: 'material', '50move': '50 lances', timevsinsufficient: 'tempo', mate: 'mate', resign: 'abandono', outoftime: 'tempo', draw: 'empate' }
 
 async function chesscom(nome, max, desde, passo) {
-  const u = encodeURIComponent(nome.toLowerCase()), arq = JSON.parse(await pega(`https://api.chess.com/pub/player/${u}/games/archives`)).archives || [], O = []
+  const u = encodeURIComponent(nome.toLowerCase()), arq = js(await pega(`https://api.chess.com/pub/player/${u}/games/archives`)).archives || [], O = []
   for (const url of arq.reverse()) {
     if (O.length >= max) break
-    const J = (JSON.parse(await pega(url.replace('http:', 'https:'))).games || []).reverse(); let velho = false
+    const J = (js(await pega(url.replace('http:', 'https:'))).games || []).reverse(); let velho = false
     for (const g of J) {
       if (g.rules !== 'chess' || !g.pgn || O.length >= max) continue
       const t = g.end_time * 1000; if (t <= desde) { velho = true; break }
@@ -32,7 +34,7 @@ async function chesscom(nome, max, desde, passo) {
 }
 async function lichess(nome, max, desde, passo) {
   const c = await pega(`https://lichess.org/api/games/user/${encodeURIComponent(nome)}?max=${max}&moves=true&opening=false&clocks=false&evals=false&perfType=ultraBullet,bullet,blitz,rapid,classical,correspondence${desde ? `&since=${desde + 1}` : ''}`), O = []
-  for (const l of c.split('\n')) { if (!l.trim()) continue; const g = JSON.parse(l); if (g.variant !== 'standard' || !g.moves || g.initialFen) continue
+  for (const l of c.split('\n')) { if (!l.trim()) continue; const g = js(l); if (g.variant !== 'standard' || !g.moves || g.initialFen) continue
     const P = g.players, w = P.white.user?.name.toLowerCase() === nome.toLowerCase(), eu = w ? P.white : P.black, ele = w ? P.black : P.white
     O.push({ id: 'li:' + g.id, fonte: 'lichess', eu: w ? 'w' : 'b', nome: eu.user?.name || nome, rival: ele.user?.name || (ele.aiLevel ? `Stockfish nível ${ele.aiLevel}` : 'Anônimo'), r: eu.rating || 0, rr: ele.rating || 0, res: !g.winner ? .5 : g.winner === (w ? 'white' : 'black') ? 1 : 0, fim: FIM[g.status] || '', t: g.lastMoveAt || g.createdAt, tc: g.clock ? `${g.clock.initial}+${g.clock.increment}` : '', ritmo: g.clock ? ritmo(`${g.clock.initial}+${g.clock.increment}`) : 'diaria', url: 'https://lichess.org/' + g.id, lances: g.moves }) }
   passo?.(O.length); return O

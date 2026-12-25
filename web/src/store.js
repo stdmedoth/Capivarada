@@ -10,15 +10,21 @@ export const defaults = {
 }
 export let cfg = { ...defaults }
 /** Ajustes que acompanham a pessoa em outro aparelho. */
-export const SHARED = ['cen', 'tom', 'tabu', 'conq', 'rec', 'comp', 'tatAt', 'profile', 'goal', 'palette', 'texture', 'anim', 'areas', 'theme', 'newPerDay', 'newTotal', 'retention', 'elo', 'lastCourse', 'bankAt', 'welcomed', 'social', 'alvo', 'des', 'desn', 'duv', 'duelista', 'veio', 'chamaFora', 'contas', 'rep', 'pz', 'bots', 'tema', 'rx', 'meta', 'sem', 'lend', 'rpz', 'cto']
+export const SHARED = ['cen', 'nota', 'limpo', 'tom', 'tabu', 'conq', 'rec', 'comp', 'tatAt', 'profile', 'goal', 'palette', 'texture', 'anim', 'areas', 'theme', 'newPerDay', 'newTotal', 'retention', 'elo', 'lastCourse', 'bankAt', 'welcomed', 'social', 'alvo', 'des', 'desn', 'duv', 'duelista', 'veio', 'chamaFora', 'contas', 'rep', 'pz', 'bots', 'tema', 'rx', 'meta', 'sem', 'lend', 'rpz', 'cto', 'meus', 'adb', 'adv', 'gift']
 
+/** Um registro estragado não pode impedir o app de abrir: ele fica de fora, e o resto entra. */
+const le = k => { const s = N.loadAll(k); try { return JSON.parse(s) } catch (e) { console.warn(k, e); const O = []; let ini = -1, n = 0, dentro = false
+  for (let i = 1; i < s.length; i++) { const c = s[i]; if (dentro) { if (c === '\\') i++; else if (c === '"') dentro = false } else if (c === '"') dentro = true; else if (c === '{') { if (!n++) ini = i } else if (c === '}' && n && !--n) { try { O.push(JSON.parse(s.slice(ini, i + 1))) } catch { /* fica de fora */ } } }
+  return O } }
 export function load() {
   for (const k of Object.keys(db)) {
     db[k].clear()
-    for (const o of JSON.parse(N.loadAll(k))) db[k].set(o.id, o)
+    for (const o of le(k)) if (o?.id) db[k].set(o.id, o)
   }
-  cfg = { ...defaults, ...(JSON.parse(N.loadAll('cfg'))[0] || {}) }
+  cfg = { ...defaults, ...(le('cfg')[0] || {}) }
 }
+/** Grava no banco do aparelho. Se faltar espaço, avisa em vez de parar no meio: o que está na tela continua valendo. */
+const grava = (kind, pares) => { try { N.putMany(kind, JSON.stringify(pares)) } catch (e) { console.warn(e); watch.falhou?.() } }
 /** Quem quiser saber do que mudou (a sincronização) se registra aqui. */
 export const watch = { fn: null }
 export function put(kind, objs, quiet) {
@@ -26,7 +32,7 @@ export function put(kind, objs, quiet) {
   if (!objs.length) return
   if (!quiet) watch.fn?.(kind, objs.map(o => o.id), false)
   for (const o of objs) db[kind].set(o.id, o)
-  N.putMany(kind, JSON.stringify(objs.map(o => [o.id, JSON.stringify(o)])))
+  grava(kind, objs.map(o => [o.id, JSON.stringify(o)]))
 }
 export function del(kind, ids, quiet) {
   ids = [].concat(ids)
@@ -38,7 +44,7 @@ export function del(kind, ids, quiet) {
 export function setCfg(patch, quiet) {
   if (!quiet && Object.keys(patch).some(k => SHARED.includes(k))) watch.fn?.('cfg', ['s'], false)
   Object.assign(cfg, patch)
-  N.putMany('cfg', JSON.stringify([['s', JSON.stringify(cfg)]]))
+  grava('cfg', [['s', JSON.stringify(cfg)]])
 }
 /** Curso em que a pessoa entrou, e baralho que ela quer ver. Os de fora ficam só no catálogo. */
 export const joined = c => !!c && (c.on || !c.builtin), shown = d => !!d && !d.off
@@ -81,7 +87,7 @@ export function dropUntouched(kept = new Set(), withCourses = true) {
   }
 }
 export function importBackup(o) {
-  if (!o.app === 'capivarada' || !Array.isArray(o.decks) || !Array.isArray(o.cards)) throw new Error('Este arquivo não é um backup do Capivarada.')
+  if (o?.app !== 'capivarada' || !Array.isArray(o.decks) || !Array.isArray(o.cards)) throw new Error('Este arquivo não é um backup do Capivarada.')
   // Numa instalação nova, o conteúdo pronto ainda intocado dá lugar ao do backup.
   dropUntouched(new Set(o.decks.map(d => d.id)), !!o.courses?.length)
   for (const [n, b] of Object.entries(o.media || {})) N.mediaPut(n, b)
