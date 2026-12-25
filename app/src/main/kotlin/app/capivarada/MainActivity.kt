@@ -37,6 +37,8 @@ class MainActivity : Activity() {
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.settings.textZoom = 100
+        // Sem isto o WebView segura o som até um toque.
+        web.settings.mediaPlaybackRequiresUserGesture = false
         ponte = Ponte(this)
         web.addJavascriptInterface(ponte, "Native")
 

@@ -1,7 +1,6 @@
 // Stockfish 19 (versão leve) rodando no próprio aparelho, em um Worker.
 import { N } from './store.js'
 let w, booting, lines = [], tail = Promise.resolve()
-const bytes = b => Uint8Array.from(atob(b), c => c.charCodeAt(0))
 const until = (word, ms = 20000) => new Promise((ok, no) => {
   const got = [], t = setTimeout(() => { off(); no(new Error('A engine não respondeu.')) }, ms)
   const f = l => { got.push(l); if (l.startsWith(word)) { off(); ok(got) } }, off = () => { clearTimeout(t); lines = lines.filter(x => x !== f) }
@@ -9,13 +8,13 @@ const until = (word, ms = 20000) => new Promise((ok, no) => {
 })
 function boot() {
   return booting ??= (async () => {
-    const js = new TextDecoder().decode(bytes(N.asset('engine.js'))), wasm = bytes(N.asset('engine.wasm'))
-    // O código da engine busca o .wasm pela rede; aqui ele já vem junto.
-    const pre = 'let __w;const __q=[];self.fetch=()=>new Promise(r=>{const f=()=>r(new Response(__w,{headers:{"content-type":"application/wasm"}}));__w?f():__q.push(f)});self.addEventListener("message",e=>{if(e.data&&e.data.__wasm){__w=e.data.__wasm;__q.forEach(f=>f());e.stopImmediatePropagation()}});\n'
+    const js = new TextDecoder().decode(Uint8Array.from(atob(N.asset('engine.js')), c => c.charCodeAt(0))), wasm = N.asset('engine.wasm')
+    // O código da engine busca o .wasm pela rede; aqui ele já vem junto. São 2 MB: quem decodifica é o Worker, para a tela não travar.
+    const pre = 'let __w;const __q=[];self.fetch=()=>new Promise(r=>{const f=()=>r(new Response(__w,{headers:{"content-type":"application/wasm"}}));__w?f():__q.push(f)});self.addEventListener("message",e=>{if(e.data&&e.data.__wasm){const s=atob(e.data.__wasm),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);__w=u.buffer;__q.forEach(f=>f());e.stopImmediatePropagation()}});\n'
     w = new Worker(URL.createObjectURL(new Blob([pre, js], { type: 'text/javascript' })))
     const dead = new Promise((_, no) => { w.onerror = e => no(new Error('A engine não abriu neste aparelho. Atualize o Android System WebView. ' + (e.message || ''))) })
     w.onmessage = e => { if (typeof e.data === 'string') for (const f of [...lines]) f(e.data.trim()) }
-    w.postMessage({ __wasm: wasm.buffer }, [wasm.buffer])
+    w.postMessage({ __wasm: wasm })
     const u = until('uciok'); w.postMessage('uci'); await Promise.race([u, dead])
     w.postMessage('setoption name UCI_ShowWDL value true'); w.postMessage('setoption name Hash value 32')
     const r = until('readyok'); w.postMessage('isready'); await Promise.race([r, dead])
@@ -39,6 +38,8 @@ export const variasLinhas = (fen, n = 3, lim = 'movetime 350') => run(async () =
   try { const by = {}; for (const l of await p) { const k = / multipv (\d+) .*score .* wdl .* pv /.exec(l)?.[1]; if (k && !/bound/.test(l)) by[k] = le(l) } return Object.values(by) } finally { w.postMessage('setoption name MultiPV value 1') }
 })
 export const pronta = () => run(async () => true)
+/** Abre a engine com a tela parada, antes de alguém precisar dela. */
+export const aquece = (ms = 700) => { if (!booting) setTimeout(() => (window.requestIdleCallback || setTimeout)(() => pronta().catch(() => 0)), ms) }
 /** Lance do adversário com força limitada (elo) para o jogo livre. */
 export const weakMove = (fen, elo) => run(async () => {
   w.postMessage('setoption name UCI_LimitStrength value true'); w.postMessage('setoption name UCI_Elo value ' + elo); w.postMessage('position fen ' + fen)

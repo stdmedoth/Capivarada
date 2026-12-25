@@ -26,8 +26,8 @@ export class Palco {
     Object.assign(this, { raiz, o, ult: -9, disse: new Set(), T: [] })
     raiz.innerHTML = `${fundo()}<div class="ditoP" role="status" aria-live="polite" hidden></div><button class="pEu" data-a="plAbre" aria-label="Seu duelista. Toque para reagir"></button><div class="pEle">${o.bot ? `<button data-a="plToca" aria-label="Cutucar o adversário"></button>` : '<div></div>'}</div><button class="pRe" data-a="plAbre" aria-label="Reagir">${fig('waving-hand')}</button><div class="reaP" role="group" aria-label="Reações" hidden>${NR.map((k, i) => tenho('rea', k) ? `<button data-a="plReage" data-v="${i}" aria-label="${REACOES[k][0]}">${fig(REACOES[k][1])}</button>` : '').join('')}</div>`
     this.$ = s => raiz.querySelector(s); this.Deu = this.duelista(this.$('.pEu'), meuVisual())
-    // Tela baixa: sem lugar para os dois, sobra a fala.
-    const mede = () => { const h = raiz.clientHeight; if (h) { raiz.style.setProperty('--ph', h + 'px'); raiz.classList.toggle('baixo', h < 104) } }; mede(); if (window.ResizeObserver) (this.ro = new ResizeObserver(mede)).observe(raiz)
+    // O personagem tem um tamanho só durante a partida. Com altura, a fala fica por cima dele; sem altura, ao lado do rival.
+    const mede = () => { const h = raiz.clientHeight; if (h) { raiz.style.setProperty('--ph', h + 'px'); raiz.classList.toggle('baixo', h < 104); raiz.classList.toggle('medio', h < 168) } }; mede(); if (window.ResizeObserver) (this.ro = new ResizeObserver(mede)).observe(raiz)
     if (o.bot) this.humor('ok'); else this.Dele = this.duelista(this.$('.pEle > *'), o.vis)
   }
   duelista(e, vis) { const D = new Duelista(document.createElement('div'), vis); D.semCoroa = false; e.append(D.el); D.toca('entrada'); return D }

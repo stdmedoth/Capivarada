@@ -18,9 +18,12 @@ export async function entrada(o) {
   if (document.documentElement.dataset.anim === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches) return
   const eu = o.eu === 'b' ? 'b' : 'w', ele = eu === 'w' ? 'b' : 'w', minha = MINHA[Math.random() * 4 | 0], dela = o.bot ? DELE[o.bot] || 'k' : MINHA[Math.random() * 4 | 0]
   const peca = c => `<svg viewBox="0 0 40 40"><use href="#${c}"/></svg>`, nome = (i, q) => `<div class="enN" data-q="${i ? 'ele' : 'eu'}"><i>${peca(q + 'k')}</i><span><b>${esc(o.nomes[i])}</b><small>${esc(o.subs?.[i] || '')}</small></span></div>`
-  const e = document.createElement('div'); e.className = 'entraJ'; e.setAttribute('role', 'button'); e.setAttribute('aria-label', 'Pular a entrada')
+  const e = document.createElement('div'); e.className = 'entraJ prep'; e.setAttribute('role', 'button'); e.setAttribute('aria-label', 'Pular a entrada')
   e.innerHTML = `<div class="enF">${fundo()}</div><div class="enC"><i></i></div>${nome(1, ele)}<div class="enP"><div class="enE"></div><div class="enD"></div><b class="enV">VS</b></div><div class="enT">${['r', 'n', 'b'].map((t, i) => `<i style="--i:${i}">${peca(eu + t)}</i>`).join('')}<u></u>${['b', 'n', 'r'].map((t, i) => `<i style="--i:${2 - i}">${peca(ele + t)}</i>`).join('')}</div>${nome(0, eu)}`
   document.body.append(e)
+  // Primeiro o celular desenha tudo parado; só depois as animações começam. A partida embaixo fica escondida enquanto isso.
+  await new Promise(r => { const t = setTimeout(r, 400); requestAnimationFrame(() => requestAnimationFrame(() => { clearTimeout(t); r() })) }); e.classList.remove('prep')
+  const app = document.getElementById('app'), esconde = setTimeout(() => { app.style.visibility = 'hidden' }, 240)
   let pulou; const toque = new Promise(r => { pulou = r }), passa = ms => Promise.race([espera(ms), toque]); let fim = false
   e.addEventListener('click', () => { fim = true; pulou() })
   const vis = meuVisual(), D = new Duelista(document.createElement('div'), vis); e.querySelector('.enE').append(D.el); D.semCoroa = true; D.toca('entrada')
@@ -32,5 +35,5 @@ export async function entrada(o) {
   if (R) setTimeout(() => !fim && R.ergue(ele + dela), t2)
   await passa(t1); if (!fim) { D.ergue(eu + minha); e.classList.add('enArmas'); await passa(Math.max(0, t2 - t1) + 260) }
   if (!fim) { e.classList.add('enBate'); som('medalha', 0); await passa(o.curta ? 750 : 1450) }
-  e.classList.add('enSai'); await espera(fim ? 160 : 330); D.solta(); R?.solta(); e.remove(); void cfg
+  clearTimeout(esconde); app.style.visibility = ''; e.classList.add('enSai'); await espera(fim ? 160 : 330); D.solta(); R?.solta(); e.remove(); void cfg
 }

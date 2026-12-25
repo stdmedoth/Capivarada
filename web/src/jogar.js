@@ -4,7 +4,7 @@ import { esc } from './render.js'
 import { Chess, START } from './board.js'
 import { Partida } from './partida.js'
 import { ROBOS, lanceHumano, pausa } from './humano.js'
-import { weakMove, evaluate, pronta } from './engine.js'
+import { weakMove, evaluate, pronta, aquece } from './engine.js'
 import { QUEM, boneco } from './elenco.js'
 import { ABERTAS, ab, reconhece } from './aber/catalogo.js'
 import { cara, meuVisual } from './loja.js'
@@ -42,7 +42,7 @@ export function jogar(U) {
     <div class="fld"><span>Você joga de</span>${seg('jLado', [['w', 'Brancas'], ['?', 'Sorteio'], ['b', 'Pretas']], F.lado)}</div><div class="fld"><span>Relógio</span><div class="scroll">${seg('jTempo', Object.entries(TEMPOS).map(([a, x]) => [a, x[0]]), F.tempo)}</div></div>
     <div class="fld"><span>Comentários do robô</span>${seg('jFalas', [['s', 'Ligados'], ['n', 'Desligados']], cfg.semFalas ? 'n' : 's')}</div>
     <label class="fld"><span>Abertura</span><select id="jab"><option value="">Qualquer uma</option>${U.repertorio().length ? `<optgroup label="Meu repertório">${U.repertorio().map(a => `<option value="${a.k}" ${F.ab === a.k ? 'selected' : ''}>${esc(a.nome)}</option>`).join('')}</optgroup>` : ''}<optgroup label="Catálogo">${ABERTAS.filter(a => !U.repertorio().includes(a)).map(a => `<option value="${a.k}" ${F.ab === a.k ? 'selected' : ''}>${esc(a.nome)}</option>`).join('')}</optgroup></select></label>
-    <button class="cta wide" data-a="jVai" data-v="${k}">Jogar</button>`); U.cenas(top()) }
+    <button class="cta wide" data-a="jVai" data-v="${k}">Jogar</button>`); U.cenas(top()); aquece(450) }
   document.addEventListener('change', e => { if (e.target.id === 'jab') { F.ab = e.target.value; const a = ab(F.ab); if (a) { F.lado = a.lado; document.querySelectorAll('.sheet [data-a=jLado]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === F.lado)) } } })
 
   // ---------- a partida ----------
@@ -50,7 +50,7 @@ export function jogar(U) {
   V.mesa = v => `<div class="bar">${btnIc('jSai', 'x', 'Sair')}<h2>${esc(v.titulo || '')}</h2>${btnIc('visual', 'tinta', 'Aparência')}${btnIc('jGira', 'flip', 'Girar o tabuleiro')}</div><article class="face chess mesa" id="mesa"></article>`
   after.mesa = v => { if (J?.v === v && J.P) { $('#mesa').replaceWith(J.P.root); J.P.palco?.volta(); return } v.monta() }
   /** Cria a Partida dentro da tela atual e guarda para redesenhos não a perderem. */
-  U.monta = (v, o) => { const r = $('#mesa'); J = { v: top(), tipo: v.tipo, P: null }; J.P = new Partida(r, o); J.P.palco = new Palco(J.P.$('.palcoM'), { eu: o.eu, ...o.palco }); return J }
+  U.monta = (v, o) => { const r = $('#mesa'); J = { v: top(), tipo: v.tipo, P: null }; J.P = new Partida(r, { aoPre: () => { if (!cfg.vPre) { setCfg({ vPre: 1 }); toast('Pré-lance marcado. Para cancelar, toque no tabuleiro.') } }, ...o }); J.P.palco = new Palco(J.P.$('.palcoM'), { eu: o.eu, ...o.palco }); return J }
   /** Guarda em Minhas partidas e mostra a cartela com revanche. */
   U.fechaPartida = (j, f, { rival, rr = 0, r = 0, revanche, nota = '', extra = '' }) => {
     const p = j.P, eu = p.eu === '*' ? 'w' : p.eu, ganhei = f.r === eu, emp = f.r === '=', id = 'app:' + Date.now().toString(36); if (p.H.length < 2) { p.cartela(`<div class="fimI"><h2>Partida cancelada</h2><p>Nenhum dos dois chegou a jogar.</p><button class="cta wide" data-a="jSai">Fechar</button></div>`); return null }
@@ -68,8 +68,8 @@ export function jogar(U) {
       const j = U.monta(v, { eu, nomes: { [eu]: cfg.profile?.name || 'Você', [ele]: k === 'max' ? n : `${n} (${eloDe(k)})` }, caras: { [eu]: cara(meuVisual()), [ele]: k === 'max' ? ic(I.board, 30) : `<span class="avatar">${boneco(k, { cab: 1 })}</span>` }, palco: { bot: k }, relogio: relogioDe(tmp), lances: a ? a.base : [], cegas: cfg.blind,
         botoes: p => `<button class="soft" data-a="jDica">Dica</button><button class="soft" data-a="jVolta" ${p.H.length < 2 ? 'disabled' : ''}>Voltar</button><button class="soft" data-a="jDesiste">Desistir</button>`, aoJogar: m => { j.P.palco.meuLance(j.P, m); responde(j) },
         aoFim: f => { const c = placar(k), i = f.r === '=' ? 1 : f.r === eu ? 0 : 2; if (!j.ajuda && j.P.H.length > 8) setCfg({ bots: { ...cfg.bots, [k]: c.map((x, q) => x + (q === i)) } }); U.fechaPartida(j, f, { rival: n, rr: k === 'max' ? 0 : eloDe(k), revanche: () => contraRobo(k, ele, tmp, abre && a.lado === eu ? '' : abre, true), nota: j.ajuda && f.r === eu ? 'Com ajuda, não conta no placar.' : '' }) } })
-      j.k = k; j.eu = eu; pronta().catch(() => 0)
-      entrada({ eu, nomes: [cfg.profile?.name || 'Você', n], subs: [eu === 'w' ? 'Brancas' : 'Pretas', `${eu === 'w' ? 'Pretas' : 'Brancas'}, força ${k === 'max' ? 'máxima' : eloDe(k)}`], bot: k, curta: troca }).then(() => { if (j.P.morta) return; j.P.palco.uma('oi'); j.P.palco.acorda(j.P); if (j.P.vez !== eu) responde(j) })
+      j.k = k; j.eu = eu
+      entrada({ eu, nomes: [cfg.profile?.name || 'Você', n], subs: [eu === 'w' ? 'Brancas' : 'Pretas', `${eu === 'w' ? 'Pretas' : 'Brancas'}, força ${k === 'max' ? 'máxima' : eloDe(k)}`], bot: k, curta: troca }).then(() => { pronta().catch(() => 0); if (j.P.morta) return; j.P.palco.uma('oi'); j.P.palco.acorda(j.P); if (j.P.vez !== eu) responde(j) })
     } }
     if (troca) back(); go('mesa', v)
   }
@@ -85,6 +85,7 @@ export function jogar(U) {
   }
   U.jogaAbertura = a => { F.ab = a.k; F.lado = a.lado; const r = cfg.pz?.r || 1000, k = Object.entries(ROBOS).sort((x, y) => Math.abs(x[1][0] - r) - Math.abs(y[1][0] - r))[0][0]; folhaR(k) }
   const sai = () => { J?.P?.para(); J?.aoSair?.(); J = null; back() }
+  document.addEventListener('keydown', e => { if (e.target.matches?.('input,textarea,select') || top().s !== 'mesa') return; const k = { ArrowLeft: 'ant', ArrowRight: 'pro' }[e.key]; if (k) J?.P?.anda1(k) })
   Object.assign(A, {
     robo: k => { setCfg({ robo: k }); folhaR(k) }, jLado: (l, el) => { F.lado = l; el.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === el)) }, jTempo: (l, el) => { F.tempo = l; el.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === el)) },
     jFalas: (l, el) => { setCfg({ semFalas: l === 'n' }); el.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === el)) },

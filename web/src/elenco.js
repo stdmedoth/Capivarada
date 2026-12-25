@@ -37,7 +37,7 @@ export function boneco(id, o = {}) {
   const e = p.o, um = e.length < 2, rosto = p.ros + `<g class="b-olhos" style="transform-origin:${cx}px ${e[0][1]}px">${e.map((q, i) => olho(q, p.er, h, p.ek, p.pele, um || i ? 1 : -1)).join('')}</g>`
     + (p.br ? `<g class="b-testa">${e.map((q, i) => testa(q, p.er, h, p.br, p.bw, i ? 1 : -1)).join('')}</g>` : h === 'ok' ? p.lid || '' : h === 'triste' && !um ? e.map((q, i) => testa(q, p.er, h, K, 4.5, i ? 1 : -1)).join('') : '')
   const b = p.bo ? boca(p.bo, h, p.bcl) : '', ex = h === 'feliz' && p.ef || p.ex || ''
-  const cabeca = `<g ${cab}>${rosto}${p.nz || ''}${p.bs ? '' : b}${p.hf || ''}${ex}${p.bs ? b : ''}${p.pilha ? pilha(o.n ?? 3) : ''}</g>`
+  const cabeca = `<g ${cab}>${rosto}${p.nz || ''}${p.bs ? '' : b}${p.hf || ''}${ex}${p.bs ? b : ''}${p.pilha && !o.cab ? pilha(o.n ?? 3) : ''}</g>`
   const tras = p.hb ? `<g ${cab}>${p.hb}</g>` : ''
   const corpo = o.cab ? `${tras}${p.cor}${cabeca}` : `<ellipse class="b-som" cx="120" cy="272" rx="62" ry="7" fill="#171B3D" opacity=".14" stroke="none"/><g class="b-tudo">${p.rb ? `<g class="b-rabo">${p.rb}</g>` : ''}${p.per}<g class="b-ar">${tras}${p.ac ? p.cor + bracos : bracos + p.cor}${cabeca}${frente}</g></g>${h === 'dorme' ? '<g class="b-z"><path d="M186 40h16l-16 18h16M212 16h11l-11 13h11" stroke="#171B3D" stroke-width="4.5"/></g>' : ''}`
   const seed = [...id].reduce((s, c) => s + c.charCodeAt(0), 0) % 40 / 10
