@@ -55,7 +55,7 @@ export function listaFeita() { const r = mine(); r.ls++; r.tf = (r.tf || 0) + 1;
 const M = {
   n30: ['Responda 30 perguntas', 30, d => d.n], ok25: ['Acerte 25 respostas', 25, d => d.ok], pt150: ['Ganhe 150 pontos', 150, d => d.xp],
   c10: ['Acerte 10 seguidas', 10, d => d.c], t10: ['Estude por 10 minutos', 10, d => Math.floor(d.ms / 6e4)], c7: ['Acerte 7 seguidas', 7, d => d.c],
-  li1: ['Conclua uma lição', 1, d => d.li + d.pv], ls1: ['Faça uma lista de fixação', 1, d => d.ls], pz5: ['Resolva 5 puzzles', 5, d => d.pz], jg1: ['Jogue uma partida', 1, d => d.jg], ln1: ['Aprenda uma linha de abertura', 1, d => d.ln],
+  li1: ['Conclua uma lição', 1, d => d.li + d.pv], ls1: ['Faça um desafio da medalha', 1, d => d.ls], pz5: ['Resolva 5 puzzles', 5, d => d.pz], jg1: ['Jogue uma partida', 1, d => d.jg], ln1: ['Aprenda uma linha de abertura', 1, d => d.ln],
 }
 const seed = s => { let h = 7; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return (h ^ (h >>> 13)) >>> 0 }
 /** Missão de outra pessoa, pelo código. */

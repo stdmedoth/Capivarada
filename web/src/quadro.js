@@ -12,7 +12,7 @@ export const quadro = q => `${q.dia ? `<div id="dg"></div>${q.semVez ? '' : `<p 
 /** Monta o tabuleiro e o que foi citado. feito: já respondeu, então as casas da resposta aparecem em verde. */
 export function montaQuadro(q, feito, root = document) {
   const d = root.querySelector('#dg'); let b
-  if (q.dia && d) { b = new Board(d, { fen: q.dia, active: false, marca: casas(q.front.replace(/\{\{c\d+::(.*?)\}\}/g, feito ? '$1' : '')), certa: feito ? casas(q.options ? q.options[q.correct || 0] : q.type === 'cloze' ? '' : q.back) : [] }) }
+  if (q.dia && d) { b = new Board(d, { fen: q.dia, flip: !!q.flip, active: false, marca: casas(q.front.replace(/\{\{c\d+::(.*?)\}\}/g, feito ? '$1' : '')), certa: feito ? casas(q.options ? q.options[q.correct || 0] : q.type === 'cloze' ? '' : q.back) : [] }) }
   return b
 }
 /** No texto perto de um tabuleiro, cada nome de casa vira um botão que acende a casa. */

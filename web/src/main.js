@@ -41,6 +41,11 @@ import { loja } from './loja.js'
 import { conta } from './conta.js'
 import { admin } from './admin.js'
 import { chamar } from './chamar.js'
+import { raiox } from './valor/raiox.js'
+import { meta } from './valor/meta.js'
+import { resumo } from './valor/resumo.js'
+import { conto } from './valor/conto.js'
+import { lendas } from './valor/lendas.js'
 
 const $ = (s, r = document) => r.querySelector(s), app = $('#app'), layer = $('#layer')
 const COLORS = ['#FF7A5C', '#FFC445', '#62D292', '#58C9DC', '#8FA4FF', '#C2A0FF', '#FF9CC7', '#C6DE58']
@@ -303,8 +308,8 @@ V.stats = () => {
   for (let i = 0; i < W * 7; i++) { const t = S.dayAdd(start, i), n = s.days[t] || 0; cells += t > s.t0 ? '<i class="off"></i>' : `<i data-l="${n ? Math.min(4, Math.ceil(n / hot * 4)) : 0}" title="${new Date(t).toLocaleDateString('pt-BR')}: ${n}"></i>` }
   const total = Object.values(s.kinds).reduce((a, b) => a + b, 0), KN = { guardado: 'Guardados para as próximas lições', novo: 'Novos', aprendendo: 'Aprendendo', jovem: 'Recentes', maduro: 'Firmes, 3 semanas ou mais' }
   const q = P.sequencia(), se = P.janela(7), me = P.janela(30), max14 = P.ultimos(14)
-  return `${U.vocePe('stats')}<header class="hero sm comduo"><div><h1>${q.now ? pl(q.now, 'dia seguido', 'dias seguidos') : 'Comece a sequência hoje'}</h1><p class="sub">${q.hoje ? '' : q.now ? 'Falta estudar hoje para continuar. ' : ''}${q.prot ? `Você tem ${pl(q.prot, 'protetor, que salva', 'protetores, e cada um salva')} um dia sem estudo.` : 'A cada 7 dias seguidos você ganha um protetor, que salva um dia sem estudo.'}</p></div><button class="dq" data-a="duMexe" data-cena="parado" aria-label="Seu duelista"></button></header><main class="form">${U.nivelBox()}${U.estatXadrez()}
-  <section class="block"><h2>Pontos</h2>${U.colunas(max14.map(x => x[1]), 'Pontos por dia nas últimas duas semanas')}<div class="recs"><div><b>${P.doDia().xp.toLocaleString('pt-BR')}</b><small>hoje</small></div><div><b>${se.xp.toLocaleString('pt-BR')}</b><small>em 7 dias</small></div><div><b>${me.xp.toLocaleString('pt-BR')}</b><small>em 30 dias</small></div></div><p class="tip">Tempo de estudo: ${pl(se.min, 'minuto', 'minutos')} em 7 dias e ${pl(me.min, 'minuto', 'minutos')} em 30.</p>${se.xp ? '<button class="soft" data-a="chSemana">Compartilhar minha semana</button>' : ''}</section>${U.recBox()}
+  return `${U.vocePe('stats')}<header class="hero sm comduo"><div><h1>${q.now ? pl(q.now, 'dia seguido', 'dias seguidos') : 'Comece a sequência hoje'}</h1><p class="sub">${q.hoje ? '' : q.now ? 'Falta estudar hoje para continuar. ' : ''}${q.prot ? `Você tem ${pl(q.prot, 'protetor, que salva', 'protetores, e cada um salva')} um dia sem estudo.` : 'A cada 7 dias seguidos você ganha um protetor, que salva um dia sem estudo.'}</p></div><button class="dq" data-a="duMexe" data-cena="parado" aria-label="Seu duelista"></button></header><main class="form">${U.evolucao()}${U.nivelBox()}${U.estatXadrez()}
+  <section class="block"><h2>Pontos</h2>${U.colunas(max14.map(x => x[1]), 'Pontos por dia nas últimas duas semanas')}<div class="recs"><div><b>${P.doDia().xp.toLocaleString('pt-BR')}</b><small>hoje</small></div><div><b>${se.xp.toLocaleString('pt-BR')}</b><small>em 7 dias</small></div><div><b>${me.xp.toLocaleString('pt-BR')}</b><small>em 30 dias</small></div></div><p class="tip">Tempo de estudo: ${pl(se.min, 'minuto', 'minutos')} em 7 dias e ${pl(me.min, 'minuto', 'minutos')} em 30.</p></section>${U.recBox()}
   <details class="block"><summary>Como ganhar pontos</summary><div class="body"><table><tr><td>Revisão no dia certo</td><td>10, ou 3 se errar</td></tr><tr><td>Questão de lição ou lista</td><td>5, ou 1 se errar</td></tr><tr><td>Treino livre</td><td>2 por acerto, até 100 respostas por dia</td></tr><tr><td>5, 10, 20… acertos seguidos</td><td>5, 10 e depois 15</td></tr><tr><td>Lição concluída</td><td>50</td></tr><tr><td>Prova de unidade</td><td>150</td></tr><tr><td>Medalha em lista</td><td>100, mais 50 se for ouro</td></tr><tr><td>Medalha renovada</td><td>80</td></tr><tr><td>Meta diária</td><td>50</td></tr><tr><td>Cada missão do dia</td><td>30</td></tr><tr><td>Sequência</td><td>5 por dia seguido, até 50</td></tr></table></div></details>
   ${s.today || s.retention != null ? `<p class="tip">${s.today ? pl(s.today, 'cartão revisado', 'cartões revisados') + ' hoje.' : ''} ${s.retention != null ? `Você lembrou ${Math.round(s.retention * 100)}% das revisões dos últimos 30 dias.` : ''}</p>` : ''}
   <section class="block"><h2>Últimas ${W} semanas</h2><div class="heat" role="img" aria-label="Respostas por dia nas últimas ${W} semanas">${cells}</div></section>
@@ -434,7 +439,12 @@ window.__saved = ok => ok ? toast('Backup salvo') : toast('Não consegui salvar 
 
 let lastField
 document.addEventListener('focusin', e => { if (e.target.matches('textarea[data-f]')) lastField = e.target })
-document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a](b.dataset.v, b) })
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return
+  // Um botão da folha que leva a outra tela fecha a folha. Vale para todas, sem cada ação precisar lembrar.
+  const folha = b.closest('#layer .sheet'), antes = top(); A[b.dataset.a](b.dataset.v, b)
+  if (folha && folha.isConnected && top() !== antes && $('.sheet', layer) === folha) closeSheet()
+})
 document.addEventListener('input', e => {
   const t = e.target, d = t.dataset
   if (t.id === 'q') { top().q = t.value; $('#list').innerHTML = U.list(top()) }
@@ -461,7 +471,7 @@ const areaDe = id => { const d = db.decks.get(id); return d ? areaOf(d) : 'Outro
 U.areaDe = areaDe
 /** Pontos que sobem na tela, e os bônus em um aviso curto. */
 P.aviso.fn = (p, L) => { U.conquistas?.(); if (L.length) setTimeout(() => som(L.some(x => /dias seguidos/.test(x[0])) ? 'sequencia' : 'bonus', 0, som.fim > Date.now() - 300 ? 1.7 : .45)); const t = p ? `+${p}` : '', b = L.map(([n, v]) => `${n}: +${v}`); if (!t && !b.length) return; const el = document.createElement('div'); el.className = 'ganho' + (b.length ? ' bonus' : ''); el.setAttribute('role', 'status'); el.innerHTML = `${t ? `<b>${t}</b>` : ''}${b.map(x => `<span>${esc(x)}</span>`).join('')}`; document.querySelectorAll('.ganho').forEach(x => x.remove()); document.body.append(el); setTimeout(() => el.remove(), b.length ? 2600 : 900) }
-aparencia(U); me(U); voz(U); aula(U); org(U); lembrar(U); planos(U); courses(U); partidas(U); aberturas(U); jogar(U); online(U); puzzles(U); hoje(U); cloud(U); social(U); treino(U); desafio(U); comeco(U); conquistas(U); moedas(U); loja(U); conta(U); admin(U); chamar(U); cerimonia(U)
+aparencia(U); me(U); voz(U); aula(U); org(U); lembrar(U); planos(U); courses(U); partidas(U); aberturas(U); jogar(U); online(U); puzzles(U); hoje(U); cloud(U); social(U); treino(U); desafio(U); comeco(U); conquistas(U); moedas(U); loja(U); conta(U); admin(U); chamar(U); cerimonia(U); raiox(U); meta(U); resumo(U); conto(U); lendas(U)
 const abrir = () => {
 if (!cfg.seeded) {
   SEED.forEach((s, i) => { put('decks', { id: 's:' + s.key, name: s.name, color: s.color, createdAt: Date.now() + i, area: s.area, sub: s.sub, seed: true, off: true }); addCards(seedCards(s, 's:' + s.key)) })

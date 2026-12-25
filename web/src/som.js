@@ -22,6 +22,8 @@ function pronto() {
     saida.gain.value = nivel(); return cx
   } catch { return null }
 }
+/** Abre o áudio antes de precisar, num toque da pessoa. */
+export const acordaSom = () => { const c = pronto(); if (c && c.state !== 'running') c.resume().catch(() => 0) }
 /** Toca já, ou assim que o áudio acordar. Se ele não acordar, troca por um novo. */
 function toca(f) {
   const c = pronto(); if (!c) return

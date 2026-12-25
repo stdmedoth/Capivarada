@@ -35,7 +35,7 @@ export function me(U) {
   }
   U.bg = dark => (PALS[cfg.palette] || PALS.nevoa)[dark ? 2 : 1]
   /** Estante de medalhas. */
-  const shelf = () => { const M = [...db.medals.values()].filter(m => m.level), g = M.filter(m => m.level > 1).length, p = M.length - g; return `<section class="shelf"><div>${medalArt(g ? 2 : 0)}<b>${g}</b><small>de ouro</small></div><div>${medalArt(p ? 1 : 0)}<b>${p}</b><small>de prata</small></div><p>${M.length ? 'Cada medalha é uma seção dominada. Elas pedem renovação de tempos em tempos.' : 'Termine a lista de fixação de uma seção com 80% ou mais para ganhar a primeira.'}</p></section>` }
+  const shelf = () => { const M = [...db.medals.values()].filter(m => m.level), g = M.filter(m => m.level > 1).length, p = M.length - g; return `<section class="shelf"><div>${medalArt(g ? 2 : 0)}<b>${g}</b><small>de ouro</small></div><div>${medalArt(p ? 1 : 0)}<b>${p}</b><small>de prata</small></div><p>${M.length ? 'Cada uma é uma lição ou linha de abertura que você domina.' : 'Termine uma lição ou uma linha de abertura e faça o desafio de 10 perguntas para ganhar a primeira.'}</p></section>` }
   V.profile = () => {
     const s = S.stats(), p = P(), done = myCourses().reduce((a, c) => a + c.units.reduce((b, u) => b + u.lessons.filter(l => l.done).length, 0), 0)
     return `<div class="bar">${btnIc('back', 'back', 'Voltar')}<h2>Perfil</h2></div><main class="form">

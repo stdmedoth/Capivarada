@@ -41,16 +41,11 @@ export function boneco(id, o = {}) {
   const tras = p.hb ? `<g ${cab}>${p.hb}</g>` : ''
   const corpo = o.cab ? `${tras}${p.cor}${cabeca}` : `<ellipse class="b-som" cx="120" cy="272" rx="62" ry="7" fill="#171B3D" opacity=".14" stroke="none"/><g class="b-tudo">${p.rb ? `<g class="b-rabo">${p.rb}</g>` : ''}${p.per}<g class="b-ar">${tras}${p.ac ? p.cor + bracos : bracos + p.cor}${cabeca}${frente}</g></g>${h === 'dorme' ? '<g class="b-z"><path d="M186 40h16l-16 18h16M212 16h11l-11 13h11" stroke="#171B3D" stroke-width="4.5"/></g>' : ''}`
   const seed = [...id].reduce((s, c) => s + c.charCodeAt(0), 0) % 40 / 10
-  return `<svg class="bon h-${h} ${o.cls || ''}" style="--d:-${seed}s" viewBox="${o.cab ? (id === 'bola' ? '12 58 148 184' : id === 'tuca' ? '40 34 200 150' : '42 6 156 180') : '0 0 240 280'}" fill="none" stroke-linecap="round" stroke-linejoin="round" ${o.nome ? `role="img" aria-label="${o.nome}"` : 'aria-hidden="true"'}>${corpo}</svg>`
+  return `<svg class="bon q-${id} h-${h} ${o.cls || ''}" style="--d:-${seed}s" viewBox="${o.cab ? (id === 'bola' ? '12 58 148 184' : id === 'tuca' ? '40 34 200 150' : '42 6 156 180') : '0 0 240 280'}" fill="none" stroke-linecap="round" stroke-linejoin="round" ${o.nome ? `role="img" aria-label="${o.nome}"` : 'aria-hidden="true"'}>${corpo}</svg>`
 }
 
 /** Quem é quem: nome, linha curta e história. Só fatos; as falas na tela são do app. */
 export const QUEM = {
-  fischer: ['Bobby Fischer', '1943 a 2008, Estados Unidos', 'Campeão mundial em 1972, no duelo contra Boris Spassky em Reykjavik. Estudava aberturas com uma profundidade rara para a época.'],
-  tal: ['Mikhail Tal', '1936 a 1992, Letônia', 'O “Mago de Riga” foi campeão mundial em 1960, aos 23 anos. Ficou famoso por sacrificar peças para atacar.'],
-  capa: ['José Raúl Capablanca', '1888 a 1942, Cuba', 'Campeão mundial de 1921 a 1927. Passou oito anos sem perder uma partida oficial e jogava finais com uma clareza que se estuda até hoje.'],
-  morphy: ['Paul Morphy', '1837 a 1884, Estados Unidos', 'O melhor do mundo por volta de 1858. Suas partidas mostram por que se desenvolvem as peças antes de atacar.'],
-  menchik: ['Vera Menchik', '1906 a 1944, Rússia e Reino Unido', 'Primeira campeã mundial de xadrez, em 1927. Defendeu o título em todos os torneios que disputou.'],
   caio: ['Professor Caio', 'Robô de força 2000', 'Óculos redondos e um livro sempre à mão. Gosta de perguntar “e por que esse lance?” antes de responder com o dele.'],
   raul: ['Seu Raul', 'Robô de força 1600', 'Lê a posição duas vezes antes de mexer. Recomenda fazer o mesmo.'],
   dora: ['Dora', 'Robô de força 1800', 'Vive de jaleco. Joga xadrez como quem mistura reagentes: às vezes explode.'],
@@ -62,26 +57,4 @@ export const QUEM = {
   pinta: ['Pinta', 'Onça-pintada', 'O maior felino das Américas. Fica no topo da cadeia alimentar.'],
   mico: ['Mico', 'Mico-leão-dourado', 'Na natureza, só vive na Mata Atlântica do estado do Rio de Janeiro. Está ameaçado de extinção.'],
 }
-/** Quem conduz cada unidade dos cursos prontos, na ordem das unidades. */
-const CURSO = {
-  fund: ['capi', 'menchik', 'morphy', 'capa', 'tuca', 'tal', 'mico', 'fischer', 'bola', 'pinta', 'morphy', 'menchik', 'capa', 'tal', 'capa', 'fischer', 'capi'],
-  fin1: ['capa', 'menchik'], fin2: ['capa', 'morphy'], fin3: ['menchik', 'capa'], fin4: ['capa', 'tal', 'menchik'], fin5: ['tal', 'capa'], abert: ['morphy', 'tal', 'capa', 'menchik', 'fischer'], tat: ['tal', 'morphy'],
-  finais: ['capa', 'tal', 'menchik', 'morphy', 'fischer'],
-}
-const AREA = [[/./, ['capa', 'tal', 'menchik', 'morphy']]]
-/** Professor de uma unidade do curso; n é a posição dela na trilha. */
-export function guia(c, n = 0, area = '') {
-  if (!c) return 'capi'
-  const k = String(c.id).replace(/^c:/, ''), L = c.builtin && CURSO[k] || AREA.find(([r]) => r.test(`${area} ${c.area || ''} ${c.title}`))?.[1] || ['capi']
-  return L[n % L.length]
-}
-const R = {
-  sim: ['Isso!', 'Certinho.', 'Boa!', 'É isso aí.', 'Na mosca.', 'Mandou bem.', 'Perfeito.', 'Essa você sabe.'],
-  nao: ['Quase. Veja o porquê.', 'Errar aqui sai de graça.', 'Essa volta para você treinar.', 'Tudo bem. Olhe a explicação.', 'Agora fica na memória.'],
-  meio: ['Quase lá.', 'Está no caminho.'],
-}
-let ult = ''
-const um = L => { let x; do x = L[Math.floor(Math.random() * L.length)]; while (x === ult && L.length > 1); return ult = x }
-/** Frase curta do app para uma resposta. */
-export const reacao = (pt, seg) => pt >= 1 && seg >= 3 && (seg % 5 === 0 || seg === 3 || seg === 7) ? `${seg} seguidas!` : um(pt >= 1 ? R.sim : pt > 0 ? R.meio : R.nao)
 export const TODOS = Object.keys(P)

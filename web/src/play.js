@@ -74,6 +74,7 @@ export class Play {
     if (c.isGameOver()) return this.ended(before, m, was, true)
     const g = -(e.mate ?? 0) > 0 || (e.cp ?? 0) < -1000
     if (ex.goal === 'win' && ex.end !== 'mate' && ((this.promoted && e.loss > .95) || (ex.end !== 'promo' && !few(ex.fen) && g && this.n >= 3))) return this.finish('Vitória encaminhada: daqui em diante é técnica simples.')
+    if (ex.goal === 'win' && ex.ate && this.n >= ex.ate && e.loss > .9) return this.finish(`Você jogou ${this.n} lances e a vitória continua firme.`)
     if (ex.goal === 'draw' && (this.n >= (ex.n || 12) || e.loss > .5)) return this.finish(`Você segurou por ${this.n} lances. Empate.`)
     this.btns(); await this.ready()
   }

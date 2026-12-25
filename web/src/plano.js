@@ -18,6 +18,7 @@ export function planos(U) {
   const lim = k => { const v = C()?.[k]; return premium() || v == null ? Infinity : v }
   const cursos = () => myCourses().filter(c => c.builtin).length
   U.premium = premium
+  U.precosPlanejados = [{ plano: 'mensal', preco: 'R$ 16,90', micros: 169e5, periodo: 'P1M' }, { plano: 'anual', preco: 'R$ 99,90', micros: 999e5, periodo: 'P1Y' }]
   let indo = 0
   U.planoSync = async () => {
     if (!U.cloudOn() || indo) return; indo = 1
@@ -92,12 +93,14 @@ export function planos(U) {
   const botaoPremium = () => testavel() ? `<button class="cta wide" data-a="${U.signed() ? 'testar' : 'login'}">Testar o Premium grátis por ${pl(C().dias_teste, 'dia', 'dias')}</button><p class="tip">Vidas sem limite. Sem cartão e sem cobrança no fim.</p>` : '<button class="cta wide" data-a="premium">Ver o Premium</button>'
   const folha = () => {
     const v = vd(), falta = CARTOES - (v.r || 0), rev = [...db.cards.values()].some(c => !c.hold)
-    sheet(`<div class="ganhou"><div class="fila">${Array.from({ length: Math.min(v.max, 10) }, (_, i) => `<span class="${i < v.n ? '' : 'foi'}">${art('vida')}</span>`).join('')}</div><h2>${v.n ? `Você tem ${v.n} de ${pl(v.max, 'vida', 'vidas')}` : 'Suas vidas acabaram'}</h2><p>${v.n === v.max ? 'Cada erro em lição, prova ou lista gasta uma. Revisar cartões não gasta.' : `A próxima volta em ${espera(v.falta)}. ${v.n ? 'Revisar cartões não gasta vida.' : 'Sua lição fica guardada enquanto o app estiver aberto.'}`}</p></div>${v.n === v.max ? '' : rev ? `<button class="${v.n ? 'cta wide' : 'soft wide'}" data-a="vidaRever">Revisar ${pl(falta, 'cartão', 'cartões')} e ganhar uma vida</button>` : ''}${botaoPremium()}<button class="ghost" data-a="closeSheet">${v.n ? 'Fechar' : 'Agora não'}</button>`)
+    sheet(`<div class="ganhou"><div class="fila">${Array.from({ length: Math.min(v.max, 10) }, (_, i) => `<span class="${i < v.n ? '' : 'foi'}">${art('vida')}</span>`).join('')}</div><h2>${v.n ? `Você tem ${v.n} de ${pl(v.max, 'vida', 'vidas')}` : 'Suas vidas acabaram'}</h2><p>${v.n === v.max ? 'Cada erro em lição, prova ou desafio gasta uma. Revisar cartões não gasta.' : `A próxima volta em ${espera(v.falta)}. ${v.n ? 'Revisar cartões não gasta vida.' : 'Sua lição fica guardada enquanto o app estiver aberto.'}`}</p></div>${v.n === v.max ? '' : rev ? `<button class="${v.n ? 'cta wide' : 'soft wide'}" data-a="vidaRever">Revisar ${pl(falta, 'cartão', 'cartões')} e ganhar uma vida</button>` : ''}${botaoPremium()}<button class="ghost" data-a="closeSheet">${v.n ? 'Fechar' : 'Agora não'}</button>`)
     return false
   }
   U.temVida = () => vd().n > 0 || folha()
 
   const barrar = (h, t, extra = '') => { sheet(`<h2>${h}</h2><p>${t}</p><button class="cta wide" data-a="premium">Ver o Premium</button>${extra}<button class="ghost" data-a="closeSheet">Agora não</button>`); return false }
+  /** Depois da primeira medalha, e uma vez só, a próxima etapa: o Raio-X, ou o Premium para quem já o fez. */
+  U.depoisDaMedalha = () => { if (premium() || cfg.ofMed || document.querySelector('#layer .sheet')) return; setCfg({ ofMed: 1 }); setTimeout(() => { if (document.querySelector('#layer .sheet, #layer .cerim')) return; U.rx() ? U.vende('Você está evoluindo', 'Quer um plano por semana, montado com os erros das suas partidas?') : sheet(`<div class="ganhou"><span class="quemb grande">${boneco('capi', { h: 'feliz' })}</span><h2>Primeira medalha</h2><p>Agora posso olhar suas partidas e dizer o que treinar primeiro. O Raio-X é grátis.</p></div><button class="cta wide" data-a="raioxVai">Fazer o Raio-X</button><button class="ghost" data-a="closeSheet">Agora não</button>`) }, 600) }
   // ---------- limites do xadrez ----------
   U.livreLinha = i => i < lim('gratis_linhas'); U.livreGolpe = () => lim('gratis_linhas') === Infinity
   U.barraLinha = () => barrar('Linha do Premium', `O gratuito traz ${pl(lim('gratis_linhas'), 'linha', 'linhas')} de cada abertura. No Premium, todas abrem, com as linhas matadoras.`)
@@ -113,7 +116,7 @@ export function planos(U) {
   U.podeTarefa = () => {
     if (cursos() > lim('limite_cursos')) return barrar('Escolha seus cursos', `No plano gratuito você estuda até ${pl(lim('limite_cursos'), 'curso', 'cursos')} por vez, e está em ${cursos()}. Saia dos outros para continuar. O progresso deles fica guardado.`, '<button class="soft" data-a="tab" data-v="learn">Ver meus cursos</button>')
     if (vd().n <= 0) return folha()
-    const f = P.doDia().tf, n = lim('limite_tarefas'); return f < n || barrar('Você completou as tarefas de hoje', `O gratuito inclui ${pl(n, 'lição, prova ou lista', 'lições, provas ou listas')} por dia. Amanhã tem mais, e suas revisões continuam liberadas.`)
+    const f = P.doDia().tf, n = lim('limite_tarefas'); return f < n || barrar('Você completou as tarefas de hoje', `O gratuito inclui ${pl(n, 'lição, prova ou desafio', 'lições, provas ou desafios')} por dia. Amanhã tem mais, e suas revisões continuam liberadas.`)
   }
   U.podeRever = quieto => { const n = lim('limite_revisoes'); if (P.doDia().r < n) return true; const f = () => barrar('Você completou as revisões de hoje', `O gratuito inclui ${pl(n, 'cartão', 'cartões')} por dia. O que faltou fica para amanhã.`); quieto ? setTimeout(f, 700) : f(); return false }
   U.usoLinha = () => { if (premium()) return ''; const t = lim('limite_tarefas'), f = P.doDia().tf, v = vd(); return `<button class="uso" data-a="premium"><span>Plano gratuito${v.max < Infinity ? `: ${v.n} de ${pl(v.max, 'vida', 'vidas')}${v.falta ? `, mais uma em ${espera(v.falta)}` : ''}` : t < Infinity ? `: ${Math.min(f, t)} de ${t} tarefas hoje` : ''}</span><b>Premium</b></button>` }
@@ -129,10 +132,12 @@ export function planos(U) {
     const z = Z(), c = C(), p = premium(), logado = U.signed()
     const bar = `<div class="bar">${btnIc('back', 'back', 'Voltar')}<span></span></div>`
     if (!vale()) return `${bar}<header class="hero"><h1>Tudo liberado</h1><p class="sub">Este app está sem limites agora. Aproveite.</p></header>`
-    return `${bar}<header class="hero"><h1>${p && z.tipo !== 'teste' ? 'Você é Premium' : 'Treine sem limite'}</h1><p class="sub">${p ? (z.ate ? `${z.tipo === 'teste' ? 'Seu teste vai' : 'Seu acesso vai'} até ${dt(z.ate)}.` : 'Seu acesso não tem data para acabar.') : c.limite_vidas != null ? 'Erre quantas vezes precisar. No Premium, as vidas não acabam.' : 'Todas as aberturas, todos os cursos, puzzles e análises à vontade.'}</p></header><main class="form">
-    <section class="block"><table class="compara"><tr><td></td><th>Gratuito</th><th>Premium</th></tr>${c.limite_vidas != null ? `<tr><td>Vidas</td><td>${c.limite_vidas}, uma volta a cada ${c.horas_vida || 4}h</td><td>Sem limite</td></tr>` : ''}<tr><td>Linhas por abertura</td><td>${c.gratis_linhas ?? 'Todas'}</td><td>Todas, e as matadoras</td></tr><tr><td>Fundamentos e finais</td><td>${c.gratis_unidades == null ? 'Tudo' : pl(c.gratis_unidades, 'unidade', 'unidades')}</td><td>Tudo</td></tr><tr><td>Puzzles por dia</td><td>${dia(c.limite_puzzles)}</td><td>Sem limite</td></tr><tr><td>Análises de partida por dia</td><td>${dia(c.limite_analises)}</td><td>Sem limite</td></tr><tr><td>Robôs, online e lembretes</td><td>Sim</td><td>Sim</td></tr></table></section>
-    ${!p && c.dias_teste && !z.teste_usado ? `<button class="cta wide" data-a="${logado ? 'testar' : 'login'}">Testar grátis por ${pl(c.dias_teste, 'dia', 'dias')}</button><p class="tip">Sem pagamento e sem cobrança no fim. Depois, você volta sozinho para o gratuito.</p>` : ''}
-    ${venda()}</main>`
+    const assina = p && z.tipo !== 'teste', testa = !p && c.dias_teste && !z.teste_usado, dias = pl(c.dias_teste, 'dia', 'dias')
+    const lin = (t, a, b = 'Sem limite', s = '') => `<li><span>${t}${s ? `<small>${s}</small>` : ''}</span><em>${a}</em><b>${b}</b></li>`
+    return `${bar}<header class="premH"><span>${boneco('capi', { h: 'feliz', n: 7 })}</span><h1>${assina ? 'Você é Premium' : 'Um treino feito para você'}</h1><p>${p ? (z.ate ? `${z.tipo === 'teste' ? 'Seu teste vai' : 'Seu acesso vai'} até ${dt(z.ate)}.` : 'Seu acesso não tem data para acabar.') : c.limite_vidas != null ? 'Erre quantas vezes precisar. No Premium, as vidas não acabam.' : (U.fraquezas?.().length ? 'Você já viu onde perde pontos. Aqui está o plano para corrigir, semana a semana.' : 'Um plano feito das suas partidas, com todas as linhas, lições e puzzles abertos.')}</p></header><main class="form">
+    ${testa ? `<div class="testaP"><button class="cta wide" data-a="${logado ? 'testar' : 'login'}">Testar grátis por ${dias}</button><p class="tip">Sem cartão. No fim, você volta sozinho para o gratuito.</p></div>` : ''}
+    ${venda()}
+    <section class="block"><ul class="compP"><li class="cab"><span></span><em>Grátis</em><b>Premium</b></li>${lin('Raio-X do seu jogo', 'A maior fraqueza', 'Completo', 'com exemplos das suas partidas')}${lin('Plano da semana', 'Não', 'Sim', 'um foco novo toda segunda')}${lin('Partida explicada', '1 por semana', 'Todas', 'pelo professor')}${lin('Enfrente a lenda', '1 por semana', 'Todas')}${c.limite_vidas != null ? lin('Vidas', c.limite_vidas, undefined, `no grátis, uma volta a cada ${c.horas_vida || 4}h`) : ''}${lin('Puzzles', c.limite_puzzles ?? 'Livre', 'Livre', 'por dia')}${lin('Análises de partida', c.limite_analises ?? 'Livre', 'Livre', 'por dia')}${lin('Linhas', c.gratis_linhas ?? 'Todas', 'Todas', 'em cada abertura')}${lin('Linhas matadoras', c.gratis_linhas == null ? 'Sim' : 'Não', 'Sim')}${lin('Fundamentos e finais', c.gratis_unidades == null ? 'Tudo' : pl(c.gratis_unidades, 'parte', 'partes'), 'Tudo', c.gratis_unidades == null ? '' : 'de cada curso')}${lin('História do xadrez', 'Tudo', 'Tudo')}${lin('Robôs e partidas online', 'Sim', 'Sim')}</ul></section></main>`
   }
   const TEMPO = { P1W: ['por semana', '1 semana'], P1M: ['por mês', '1 mês'], P3M: ['a cada 3 meses', '3 meses'], P6M: ['a cada 6 meses', '6 meses'], P1Y: ['por ano', '1 ano'] }, MESES = { P1M: 1, P3M: 3, P6M: 6, P1Y: 12 }
   const prazo = p => { const m = /^P(\d+)([DWMY])$/.exec(p); return m ? pl(+m[1], ...{ D: ['dia', 'dias'], W: ['semana', 'semanas'], M: ['mês', 'meses'], Y: ['ano', 'anos'] }[m[2]]) : p }
@@ -143,11 +148,21 @@ export function planos(U) {
     if (premium() && z.tipo === 'cortesia') return ''
     if (x?.estado === 'suspensa') return `<section class="block"><h2>${FALHA.suspensa[0]}</h2><p>${FALHA.suspensa[1]}</p>${gerir('Abrir a Play Store')}<button class="ghost" data-a="lojaRestaura">Já atualizei, conferir</button></section>`
     const vem = t => `<p class="empty">${t}</p>`
+    const previa = !!z.admin && L.planos !== null && !L.planos.length
+    if (!previa) {
     if (L.planos === null || U.signed() && L.pronta === null) return vem('Abrindo a Play Store…')
     if (U.signed() && !L.pronta) return vem(L.motivo === 'rede' ? 'Sem conexão. Tente de novo mais tarde.' : 'A assinatura abre em breve.')
     if (!L.planos.length) return vem(L.erro === 2 || L.erro === 12 || L.erro === -1 ? 'Sem conexão com a Play Store. Tente de novo mais tarde.' : 'A assinatura só aparece no app instalado pela Play Store.')
-    const O = [...L.planos].sort((a, b) => (MESES[a.periodo] || 0) - (MESES[b.periodo] || 0)), mes = O.find(o => o.periodo === 'P1M')
-    return `<section class="block"><h2>Assinar</h2><div class="precos">${O.map(o => { const m = MESES[o.periodo], menos = mes && m > 1 ? Math.round(100 - o.micros / (mes.micros * m) * 100) : 0; return `<button data-a="assinar" data-v="${esc(o.plano)}"><b>${esc(o.preco)}</b><span>${TEMPO[o.periodo]?.[0] || 'a cada ' + prazo(o.periodo)}${menos > 0 ? `, ${menos}% menos` : ''}</span>${o.gratis ? `<small>${prazo(o.gratis)} grátis antes da primeira cobrança</small>` : o.comeca ? `<small>${esc(o.comeca)} ${o.vezes > 1 ? `nas ${o.vezes} primeiras cobranças` : 'na primeira cobrança'}</small>` : ''}</button>` }).join('')}</div><p class="tip">A cobrança é feita pela Play Store e se renova sozinha pelo mesmo período até você cancelar. Cancele quando quiser, na Play Store.</p><button class="ghost" data-a="lojaRestaura">Já assinei, restaurar</button></section>`
+    }
+    // O administrador vê a vitrine com os preços planejados enquanto a loja não responde.
+    const O = [...(previa ? U.precosPlanejados : L.planos)].sort((a, b) => (MESES[a.periodo] || 0) - (MESES[b.periodo] || 0)), mes = O.find(o => o.periodo === 'P1M')
+    const sel = O.find(o => o.plano === top().plano) || O.find(o => o.periodo === 'P1Y') || O[0], testa = !premium() && C().dias_teste && !Z().teste_usado
+    const real = v => 'R$ ' + v.toFixed(2).replace('.', ',')
+    const cartao = o => {
+      const m = MESES[o.periodo], cheio = mes && m > 1 ? mes.micros * m : 0, corta = cheio > o.micros, br = /^R\$/.test(o.preco), menos = corta ? Math.floor(100 - o.micros / cheio * 100) : 0
+      const oferta = o.gratis ? `${prazo(o.gratis)} grátis antes da primeira cobrança` : o.comeca ? `${esc(o.comeca)} ${o.vezes > 1 ? `nas ${o.vezes} primeiras cobranças` : 'na primeira cobrança'}` : ''
+      return `<button role="radio" aria-checked="${o === sel}" class="${corta ? 'corta' : ''}" data-a="planoSel" data-v="${esc(o.plano)}">${corta ? `<em class="selo">${menos}% mais barato</em>` : ''}<i></i><span><b>${{ P1M: 'Mensal', P1Y: 'Anual' }[o.periodo] || 'A cada ' + prazo(o.periodo)}</b><small>${oferta || (corta && br ? `${real(o.micros / 1e6 / m)} por mês` : 'Cancele quando quiser')}</small></span><span class="val">${corta && br ? `<s aria-label="${m} meses no mensal: ${real(cheio / 1e6)}">${real(cheio / 1e6)}</s>` : ''}<b>${esc(o.preco)}</b><small>${TEMPO[o.periodo]?.[0] || 'a cada ' + prazo(o.periodo)}</small></span>${corta && br ? `<span class="poupa">Você economiza <b>${real((cheio - o.micros) / 1e6)}</b><small>${m} meses no plano mensal custam ${real(cheio / 1e6)}.</small></span>` : ''}</button>` }
+    return `<section class="block"><h2>${testa ? 'Ou assine agora' : 'Escolha seu plano'}</h2>${previa ? '<p class="tip">Prévia: só você, administrador, vê isto agora. Os preços reais virão da Play Store.</p>' : ''}<div class="precP" role="radiogroup" aria-label="Planos">${[...O].reverse().map(cartao).join('')}</div><button class="${testa ? 'soft' : 'cta'} wide" data-a="assinar" data-v="${esc(sel.plano)}">Assinar por ${esc(sel.preco)} ${TEMPO[sel.periodo]?.[0] || 'a cada ' + prazo(sel.periodo)}</button><p class="tip">A Play Store cobra e renova sozinha pelo mesmo período, até você cancelar por lá.</p><button class="ghost" data-a="lojaRestaura">Já assinei, restaurar</button></section>`
   }
   after.premium = v => { if (!v.lido) { v.lido = 1; U.planoSync(); if (vale()) U.lojaVer() } }
   const rpc = (f, o = {}) => U.cloudCall('POST', 'rpc/' + f, o), vai = f => async v => { try { await f(v) } catch (e) { fail(e) } }
@@ -155,7 +170,9 @@ export function planos(U) {
     vidasVer: folha, vidaRever: () => { const n = CARTOES - (vd().r || 0); closeSheet(); const ids = Object.values(U.paraHoje()).reduce((s, x) => s + x.n, 0); ids ? A.study('*') : A.trMix(n) },
     premium: () => { closeSheet(); if (top().s !== 'premium') go('premium') },
     testar: vai(async () => { closeSheet(); const r = await rpc('comecar_teste'); await U.planoSync(); draw(); toast({ ok: 'Teste ativo. Bons estudos!', usado: 'Esta conta já usou o teste.', ja_premium: 'Você já é Premium.', fechado: 'O teste não está disponível agora.', entrar: 'Entre na sua conta.' }[r], r !== 'ok') }),
-    assinar: q => { if (!U.signed()) return A.login(); if (!Z().dono) { toast('Um instante, preparando.'); return U.planoSync() } N.lojaComprar(q, Z().dono) },
+    assinar: q => { if (!L.planos?.length) return toast('É só uma prévia. A compra funciona no app da Play Store.')
+      if (!U.signed()) return A.login(); if (!Z().dono) { toast('Um instante, preparando.'); return U.planoSync() } N.lojaComprar(q, Z().dono) },
+    planoSel: q => { top().plano = q; draw() },
     lojaRestaura: () => { closeSheet(); if (!U.signed()) return A.login(); if (!N.lojaCompras) return toast('A Play Store não está disponível aqui.', true); L.modo = 'restaura'; N.lojaCompras() }, lojaGerir: () => N.lojaGerir?.(), politica: () => N.site(U.politica()),
   })
   void back

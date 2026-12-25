@@ -35,20 +35,24 @@ Feche e abra o app. Em **Perfil** e em **Ajustes** aparece **Administração**: 
 
 ## 3. Planos e pagamento
 
-Os planos começam **desligados**: todo mundo usa tudo. Ao ligar **Usar planos**, o gratuito fica com a primeira unidade de Fundamentos e de cada curso de Finais, 2 linhas por abertura, 10 puzzles e 1 análise por dia. O Premium e o teste grátis abrem tudo.
+Os planos começam **desligados**: todo mundo usa tudo. Ao ligar a chave **Planos**, o gratuito fica com a primeira unidade de Fundamentos e de cada curso de Finais, 2 linhas por abertura, 10 puzzles e 1 análise por dia. O Premium e o teste grátis abrem tudo.
 
 Em **Administração > Planos** você muda esses limites, pode ligar vidas e os dias de teste. O preço se define no Play Console, e a cobrança é toda da Play Store: renova sozinha, e a pessoa cancela por lá.
 
 ### Ligar a cobrança da Play Store
 
-Faça quando for vender. Até lá, deixe **Usar planos** desligado: todo mundo usa tudo.
+Faça quando for vender. Até lá, deixe os planos desligados: todo mundo usa tudo.
 
 **No Play Console**
 
 1. Diga que a conta vai ganhar dinheiro e crie o **perfil de pagamentos**. A partir daí seu endereço aparece na loja.
 2. Envie o `Capivarada.aab` para o **teste interno**. O Google só deixa criar a assinatura depois de receber uma versão com cobrança.
 3. Em **Monetizar com o Google Play > Produtos > Assinaturas**, crie a assinatura com o código **`premium`**, exatamente assim.
-4. Dentro dela, crie os planos básicos de renovação automática, por exemplo `mensal` (1 mês) e `anual` (1 ano), ponha os preços e **ative** cada um.
+4. Dentro dela, crie dois planos básicos de renovação automática e **ative** cada um:
+   - `mensal`, 1 mês: **R$ 16,90**
+   - `anual`, 1 ano: **R$ 99,90**
+
+   Não crie oferta de teste grátis no Play Console: o app já dá 7 dias, sem cartão.
 
 **No Google Cloud** (console.cloud.google.com)
 
@@ -64,9 +68,9 @@ Faça quando for vender. Até lá, deixe **Usar planos** desligado: todo mundo u
 
 **Conferir**
 
-11. No app, em **Administração > Planos**, o bloco **Assinatura na Play Store** diz o que está pronto e o que falta.
+11. No app, em **Administração > Planos**, o bloco **Assinatura** diz o que está pronto e o que falta.
 12. No Play Console, em **Configurações > Teste de licença**, coloque seu e-mail. Instale o app pelo link do teste interno e assine: para testador, a compra é de mentira e renova em minutos.
-13. Só então ligue **Usar planos**.
+13. Só então ligue a chave **Planos** no alto dessa tela e toque em **Salvar**.
 
 O app instalado pelo APK do GitHub não mostra preços: a cobrança só funciona em quem instalou pela Play Store.
 

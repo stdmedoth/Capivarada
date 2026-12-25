@@ -9,7 +9,7 @@ import { QUEM, boneco } from './elenco.js'
 import { ABERTAS, ab, reconhece } from './aber/catalogo.js'
 import { cara, meuVisual } from './loja.js'
 import { ritmo } from './rede.js'
-import { som } from './som.js'
+import { som, acordaSom } from './som.js'
 import { confetti } from './fx.js'
 import { Palco, maquina } from './palco.js'
 import { fundo } from './cenario.js'
@@ -32,7 +32,7 @@ export function jogar(U) {
     return `<header class="hero sm comduo"><h1>Jogar</h1><button class="dq" data-a="duMexe" data-cena="parado" aria-label="Seu duelista"></button></header><main class="form">
     ${U.onlineBox()}
     <section class="block"><h2>Contra os robôs</h2><p class="tip">Eles abrem como gente, gostam de certos lances e erram como se erra naquele nível.</p><div class="robos">${E.map(([k, [e]]) => { const [v] = placar(k); return `<button data-a="robo" data-v="${k}" class="${k === atual ? 'on' : ''}"><span>${boneco(k, { cab: 1 })}</span><b>${esc(nomeR(k).replace(/^(Professor|Seu) /, ''))}</b><small>${e}${v ? ' ✓' : ''}</small></button>` }).join('')}<button data-a="robo" data-v="max"><span class="max">${ic(I.board, 34)}</span><b>Stockfish</b><small>Máxima</small></button></div></section>
-    <div class="trs"><button class="tr" data-a="local"><b>Dois jogadores aqui</b><small>Um celular, um tabuleiro</small></button><button class="tr" data-a="dDuelos"><b>Duelo de táticas</b><small>Mesmos problemas para os dois</small></button><button class="tr" data-a="trainer"><b>Jogar uma posição</b><small>Cole um FEN ou os lances</small></button><button class="tr" data-a="analisar"><b>Tabuleiro de análise</b><small>Com a Stockfish ao lado</small></button></div>
+    <div class="trs"><button class="tr" data-a="local"><b>Dois jogadores aqui</b><small>Um celular, um tabuleiro</small></button><button class="tr" data-a="dDuelos"><b>Duelo de táticas</b><small>Mesmos problemas para os dois</small></button><button class="tr" data-a="lendas"><b>Enfrente a lenda</b><small>Decida no lugar de um campeão</small></button><button class="tr" data-a="trainer"><b>Jogar uma posição</b><small>Cole um FEN ou os lances</small></button><button class="tr" data-a="analisar"><b>Tabuleiro de análise</b><small>Com a Stockfish ao lado</small></button></div>
     <button class="line" data-a="partidas">${ic(I.file)} Minhas partidas${n ? ` (${n})` : ''}</button></main>`
   }
   // ---------- preparar ----------
@@ -42,7 +42,7 @@ export function jogar(U) {
     <div class="fld"><span>Você joga de</span>${seg('jLado', [['w', 'Brancas'], ['?', 'Sorteio'], ['b', 'Pretas']], F.lado)}</div><div class="fld"><span>Relógio</span><div class="scroll">${seg('jTempo', Object.entries(TEMPOS).map(([a, x]) => [a, x[0]]), F.tempo)}</div></div>
     <div class="fld"><span>Comentários do robô</span>${seg('jFalas', [['s', 'Ligados'], ['n', 'Desligados']], cfg.semFalas ? 'n' : 's')}</div>
     <label class="fld"><span>Abertura</span><select id="jab"><option value="">Qualquer uma</option>${U.repertorio().length ? `<optgroup label="Meu repertório">${U.repertorio().map(a => `<option value="${a.k}" ${F.ab === a.k ? 'selected' : ''}>${esc(a.nome)}</option>`).join('')}</optgroup>` : ''}<optgroup label="Catálogo">${ABERTAS.filter(a => !U.repertorio().includes(a)).map(a => `<option value="${a.k}" ${F.ab === a.k ? 'selected' : ''}>${esc(a.nome)}</option>`).join('')}</optgroup></select></label>
-    <button class="cta wide" data-a="jVai" data-v="${k}">Jogar</button>`); U.cenas(top()); aquece(450) }
+    <button class="cta wide" data-a="jVai" data-v="${k}">Jogar</button>`); U.cenas(top()); aquece(450); acordaSom() }
   document.addEventListener('change', e => { if (e.target.id === 'jab') { F.ab = e.target.value; const a = ab(F.ab); if (a) { F.lado = a.lado; document.querySelectorAll('.sheet [data-a=jLado]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === F.lado)) } } })
 
   // ---------- a partida ----------

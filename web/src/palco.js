@@ -23,7 +23,7 @@ const ganhou = (c, m) => m.captured && VALOR[m.captured] >= 3 && (VALOR[m.captur
 export class Palco {
   /** o: { bot: chave } ou { vis: visual do rival }, aoReagir(número da reação) } */
   constructor(raiz, o) {
-    Object.assign(this, { raiz, o, ult: -9, disse: new Set(), T: [] })
+    Palco.atual = this; Object.assign(this, { raiz, o, ult: -9, disse: new Set(), T: [] })
     raiz.innerHTML = `${fundo()}<div class="ditoP" role="status" aria-live="polite" hidden></div><button class="pEu" data-a="plAbre" aria-label="Seu duelista. Toque para reagir"></button><div class="pEle">${o.bot ? `<button data-a="plToca" aria-label="Cutucar o adversário"></button>` : '<div></div>'}</div><button class="pRe" data-a="plAbre" aria-label="Reagir">${fig('waving-hand')}</button><div class="reaP" role="group" aria-label="Reações" hidden>${NR.map((k, i) => tenho('rea', k) ? `<button data-a="plReage" data-v="${i}" aria-label="${REACOES[k][0]}">${fig(REACOES[k][1])}</button>` : '').join('')}</div>`
     this.$ = s => raiz.querySelector(s); this.Deu = this.duelista(this.$('.pEu'), meuVisual())
     // O personagem tem um tamanho só durante a partida. Com altura, a fala fica por cima dele; sem altura, ao lado do rival.
@@ -31,6 +31,8 @@ export class Palco {
     if (o.bot) this.humor('ok'); else this.Dele = this.duelista(this.$('.pEle > *'), o.vis)
   }
   duelista(e, vis) { const D = new Duelista(document.createElement('div'), vis); D.semCoroa = false; e.append(D.el); D.toca('entrada'); return D }
+  /** Durante a entrada da partida, tudo aqui embaixo fica parado: o celular só anima o que aparece. */
+  quieto(on) { this.raiz.classList.toggle('quieto', on); if (on) { this.Deu.solta(); this.Dele?.solta() } else this.volta() }
   /** Depois de um redesenho os movimentos param; aqui eles voltam. */
   volta() { for (const D of [this.Deu, this.Dele]) if (D && !D.an.length) D.toca(D.base || 'parado', true) }
   depois(ms, f) { this.T.push(setTimeout(() => this.raiz.isConnected && f(), ms)) }

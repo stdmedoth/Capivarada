@@ -9,8 +9,11 @@ import { som } from '../som.js'
 import { confetti } from '../fx.js'
 import { falar } from '../voz.js'
 import { boneco } from '../elenco.js'
+import { guiaAb, dita, ensina, nomeDe } from '../professores.js'
 import * as S from '../sched.js'
 import * as P from '../pontos.js'
+import * as Q from '../lista.js'
+import { medalArt } from '../art.js'
 
 export const REP = 'd:rep', NIV = ['', 'Fácil', 'Média', 'Teórica']
 /** Uma linha pela id: "najdorf:3" ou "najdorf:x1". */
@@ -23,6 +26,13 @@ export function aberturas(U) {
   const cor = a => a.lado === 'w' ? COLORS[1] : COLORS[4], cid = id => 'ab:' + id, sabe = id => db.cards.has(cid(id))
   const feitas = a => a.linhas.filter(l => sabe(l.id)).length + a.golpes.filter(l => sabe(l.id)).length, total = a => a.linhas.length + a.golpes.length
   const rep = () => cfg.rep || [], noRep = k => rep().includes(k)
+  // ---------- medalhas: uma por linha, e uma da abertura inteira ----------
+  const mk = id => 'a:' + id, mg = k => 'A:' + k, nivelL = id => Q.medal(mk(id))?.level || 0, todas = a => [...a.linhas, ...a.golpes]
+  const medalhas = a => todas(a).filter(l => nivelL(l.id)).length
+  /** A medalha da abertura vem da prova final, que abre quando todas as linhas foram aprendidas. */
+  const nivelA = a => Q.medal(mg(a.k))?.level || 0, falta = a => total(a) - feitas(a)
+  const provaLi = a => `<div class="nrow"><button class="node prova ${nivelA(a) ? 'ok' : ''} ${falta(a) ? 'fechada' : ''}" data-a="provaAb" data-v="${a.k}"><i>${nivelA(a) ? ic(I.check, 20) : falta(a) ? ic(I.cadeado, 17) : ''}</i><span><b>Prova final</b><small>${falta(a) ? `15 perguntas de todas as linhas. ${falta(a) > 1 ? 'Faltam' : 'Falta'} ${pl(falta(a), 'linha', 'linhas')} para abrir` : Q.medal(mg(a.k)) ? `Melhor resultado: ${Math.round(Q.medal(mg(a.k)).best * 100)}%` : '15 perguntas de todas as linhas'}</small></span></button><button class="mbtn" data-a="provaAb" data-v="${a.k}" aria-label="Medalha da abertura: ${['ainda não ganha', 'prata', 'ouro'][nivelA(a)]}">${medalArt(nivelA(a))}${nivelA(a) ? `<small>${nivelA(a) > 1 ? 'ouro' : 'prata'}</small>` : ''}</button></div>`
+  U.contaMedAb = () => { let n = 0; for (const m of db.medals.values()) if (m.id.startsWith('a:') && m.level) n++; return n }
   U.linhasFeitas = () => { let n = 0; for (const c of db.cards.keys()) if (c.startsWith('ab:')) n++; return n }
   U.repertorio = () => rep().map(ab).filter(Boolean)
   const deck = () => db.decks.get(REP) || (put('decks', { id: REP, name: 'Repertório', color: 1, createdAt: Date.now(), area: 'Xadrez', sub: 'Aberturas', native: true }), db.decks.get(REP))
@@ -30,19 +40,21 @@ export function aberturas(U) {
   const entra = k => { if (!noRep(k)) setCfg({ rep: [...rep(), k] }) }
 
   const anel = a => `<i style="--c:${cor(a)};--p:${feitas(a) / total(a)}" class="ring"></i>`
-  const fila = a => `<button class="drow" data-a="aber" data-v="${a.k}">${anel(a)}<span><b>${esc(a.nome)}</b><small>${esc(lineText(START, a.base))}</small></span><em>${feitas(a) ? `${feitas(a)}/${total(a)}` : ''}</em></button>`
+  const fila = a => `<button class="drow" data-a="aber" data-v="${a.k}">${anel(a)}<span><b>${esc(a.nome)}</b><small>${esc(lineText(START, a.base))}</small></span><em class="medC">${medalArt(Q.medal(mg(a.k))?.level || (medalhas(a) ? 1 : 0), Q.medal(mg(a.k))?.level ? '' : medalhas(a) ? 'fade' : '')}<small>${medalhas(a)}/${total(a)}</small></em></button>`
   U.filaAb = fila
   // ---------- catálogo ----------
+  const POP = new Set('italiana ruy escocesa viena giuoco evans figado gdr londres catala inglesa reti sicaberta alapin caroav najdorf dragao sveshnikov francesa carokann escandinava berlim petrov philidor pirc eslava gdrp nimzo indiareip grunfeld'.split(' '))
   const plano = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   const lista = v => {
-    const q = plano(v.q || '').trim(), L = ABERTAS.filter(a => (v.f === 'meu' ? noRep(a.k) || feitas(a) : !v.f || a.lado === v.f) && (!v.n || a.niv === +v.n) && (!q || q.split(/\s+/).every(w => plano(`${a.nome} ${a.base.join(' ')} ${a.linhas.map(l => l.n).join(' ')}`).includes(w))))
+    const q = plano(v.q || '').trim(), L = ABERTAS.filter(a => (v.f === 'meu' ? noRep(a.k) || feitas(a) : v.f === 'pop' ? q || POP.has(a.k) : !v.f || a.lado === v.f) && (!v.n || a.niv === +v.n) && (!q || q.split(/\s+/).every(w => plano(`${a.nome} ${a.base.join(' ')} ${a.linhas.map(l => l.n).join(' ')}`).includes(w))))
     if (!L.length) return `<p class="empty">${v.f === 'meu' && !q ? 'Seu repertório está vazio. Abra uma abertura e toque em Pôr no meu repertório.' : 'Nada com esse nome. Tente parte dele, ou os lances: e4 c5.'}</p>`
+    if (v.f === 'pop' && !q) return ['w', 'b'].map(s => [s, [...POP].map(ab).filter(a => a.lado === s && L.includes(a))]).filter(x => x[1].length).map(([s, M]) => `<section class="sub"><h2>${s === 'w' ? 'Jogando de brancas' : 'Jogando de pretas'}</h2>${M.map(fila).join('')}</section>`).join('')
     return [...new Set(L.map(a => a.grupo))].map(g => `<section class="sub"><h2>${esc(g)}</h2>${L.filter(a => a.grupo === g).map(fila).join('')}</section>`).join('')
   }
-  V.aberturas = v => `<div class="bar">${btnIc('back', 'back', 'Voltar')}<h2>Aberturas</h2></div><main class="form"><p class="sub">${ABERTAS.length} aberturas e ${N_LINHAS} linhas, cada lance com explicação.</p>
-    <button class="line" data-a="planoAb">${ic(I.path)} Montar plano com as minhas partidas</button>
+  V.aberturas = v => `<div class="bar">${btnIc('back', 'back', 'Voltar')}<h2>Aberturas</h2></div><main class="form"><p class="sub">${ABERTAS.length} aberturas e ${N_LINHAS} linhas, cada lance com explicação. Cada linha tem um desafio de 10 perguntas que vale uma medalha.</p>
+    ${U.contaMedAb() ? `<p class="medals">${medalArt(1)}<span><b>${U.contaMedAb()}</b> ${U.contaMedAb() > 1 ? 'medalhas ganhas' : 'medalha ganha'}</span></p>` : ''}    <button class="line" data-a="planoAb">${ic(I.path)} Montar plano com as minhas partidas</button>
     <input type="search" id="abq" placeholder="Buscar: siciliana, londres, e4 c5" value="${esc(v.q || '')}" aria-label="Buscar abertura">
-    <div class="scroll">${seg('abF', [['', 'Todas'], ['w', 'De brancas'], ['b', 'De pretas'], ['meu', 'Meu repertório']], v.f || '')}</div><div class="scroll">${seg('abN', [['', 'Qualquer nível'], [1, 'Fáceis'], [2, 'Médias'], [3, 'Teóricas']], v.n || '')}</div>
+    <div class="scroll">${seg('abF', [['pop', 'Mais populares'], ['', 'Todas'], ['w', 'De brancas'], ['b', 'De pretas'], ['meu', 'Meu repertório']], v.f || '')}</div><div class="scroll">${seg('abN', [['', 'Qualquer nível'], [1, 'Fáceis'], [2, 'Médias'], [3, 'Teóricas']], v.n || '')}</div>
     <section class="paper solto" id="abl">${lista(v)}</section></main>`
   document.addEventListener('input', e => { if (e.target.id !== 'abq') return; const v = top(); v.q = e.target.value; $('#abl').innerHTML = lista(v) })
 
@@ -51,17 +63,18 @@ export function aberturas(U) {
   const estado = id => { const c = db.cards.get(cid(id)); if (!c) return ''; return +new Date(c.fsrs.due) <= Date.now() ? 'rever' : 'ok' }
   /** Os lances que vêm logo depois da posição da abertura, numerados. */
   const trecho = (m, de) => m.slice(de, de + 5).map((x, j) => { const n = de + j; return n % 2 ? j ? x : `${(n + 1) / 2}… ${x}` : `${n / 2 + 1}. ${x}` }).join(' ')
-  const li = (a, l, i, golpe) => { const e = estado(l.id), livre = golpe ? U.livreGolpe(i) : U.livreLinha(i); return `<div class="nrow"><button class="node ${e ? 'ok' : ''} ${livre ? '' : 'fechada'}" data-a="linha" data-v="${l.id}"><i>${e ? ic(I.check, 20) : livre ? '' : ic(I.cadeado, 17)}</i><span><b>${esc(golpe ? nomeGolpe(l) : l.n)}</b><small>${golpe ? (l.v === 'mate' ? 'Termina em mate' : `Você ganha cerca de ${Math.round(l.v / 100)} pontos`) : esc(trecho(l.m, a.base.length)) + '…'}${e === 'rever' ? '. Hora de rever' : ''}</small></span></button></div>` }
+  const li = (a, l, i, golpe) => { const e = estado(l.id), livre = golpe ? U.livreGolpe(i) : U.livreLinha(i); return `<div class="nrow"><button class="node ${e ? 'ok' : ''} ${livre ? '' : 'fechada'}" data-a="linha" data-v="${l.id}"><i>${e ? ic(I.check, 20) : livre ? '' : ic(I.cadeado, 17)}</i><span><b>${esc(golpe ? nomeGolpe(l) : l.n)}</b><small>${golpe ? (l.v === 'mate' ? 'Termina em mate' : `Você ganha cerca de ${Math.round(l.v / 100)} pontos`) : esc(trecho(l.m, a.base.length)) + '…'}${e === 'rever' ? '. Hora de rever' : ''}</small></span></button><button class="mbtn" data-a="medalhaAb" data-v="${l.id}" aria-label="Medalha: ${['ainda não ganha', 'prata', 'ouro'][nivelL(l.id)]}">${medalArt(nivelL(l.id))}${nivelL(l.id) ? `<small>${nivelL(l.id) > 1 ? 'ouro' : 'prata'}</small>` : ''}</button></div>` }
   V.abertura = v => {
     const a = ab(v.k), px = a.linhas.find((l, i) => !sabe(l.id) && U.livreLinha(i)) || a.golpes.find((l, i) => !sabe(l.id) && U.livreGolpe(i)), due = [...a.linhas, ...a.golpes].filter(l => estado(l.id) === 'rever').length
     return `<div class="bar">${btnIc('back', 'back', 'Voltar')}<span></span>${btnIc('abAnalisa', 'eye', 'Abrir no tabuleiro de análise')}</div>
-    <header class="dk"><p class="crumb">${a.lado === 'w' ? 'Você joga de brancas' : 'Você joga de pretas'}. ${NIV[a.niv]}</p><h1>${esc(a.nome)}</h1><div class="prog big" role="progressbar" aria-label="Linhas aprendidas" aria-valuenow="${Math.round(feitas(a) / total(a) * 100)}"><i style="width:${feitas(a) / total(a) * 100}%"></i></div>
-    ${due ? `<button class="cta" data-a="abRever">Rever ${pl(due, 'linha', 'linhas')}</button>` : px ? `<button class="cta" data-a="linha" data-v="${px.id}">${feitas(a) ? 'Aprender a próxima linha' : 'Aprender a primeira linha'}</button>` : feitas(a) < total(a) ? '<button class="cta" data-a="premium">Liberar todas as linhas</button>' : '<p class="sub">Você já aprendeu todas. Elas voltam na hora de rever.</p>'}
+    <header class="dk"><p class="crumb">${a.lado === 'w' ? 'Você joga de brancas' : 'Você joga de pretas'}. ${NIV[a.niv]}</p><h1>${esc(a.nome)}</h1><p class="medals">${medalArt(Q.medal(mg(a.k))?.level || (medalhas(a) ? 1 : 0))}<span><b>${medalhas(a)} de ${total(a)}</b> medalhas</span></p><div class="prog big" role="progressbar" aria-label="Linhas aprendidas" aria-valuenow="${Math.round(feitas(a) / total(a) * 100)}"><i style="width:${feitas(a) / total(a) * 100}%"></i></div>
+    ${due ? `<button class="cta" data-a="abRever">Rever ${pl(due, 'linha', 'linhas')}</button>` : px ? `<button class="cta" data-a="linha" data-v="${px.id}">${feitas(a) ? 'Aprender a próxima linha' : 'Aprender a primeira linha'}</button>` : feitas(a) < total(a) ? '<button class="cta" data-a="premium">Liberar todas as linhas</button>' : nivelA(a) < 2 ? `<button class="cta" data-a="lista" data-v="${mg(a.k)}">${nivelA(a) ? 'Refazer a prova final' : 'Fazer a prova final'}</button>` : '<p class="sub">Você já aprendeu todas. Elas voltam na hora de rever.</p>'}
     <button class="ghost" data-a="abRep">${noRep(a.k) ? 'Tirar do meu repertório' : 'Pôr no meu repertório'}</button></header>
     <section class="paper trail"><div id="abd"></div><p class="moves">${esc(lineText(START, a.base))}</p>
-    <div class="duasC"><div><h2>A ideia</h2><p>${esc(a.ideia)}</p></div><div><h2>O plano</h2><p>${esc(a.plano)}</p></div></div>
+    ${ensina(`<button class="quemb" data-a="quem" data-v="${guiaAb(a)}" aria-label="Conhecer ${esc(nomeDe(guiaAb(a)))}">${boneco(guiaAb(a), { h: 'ok' })}</button>`, guiaAb(a), dita(guiaAb(a), 'oi', a.k, a.nome), `<div class="duasC"><div><h2>A ideia</h2><p>${esc(a.ideia)}</p></div><div><h2>O plano</h2><p>${esc(a.plano)}</p></div></div>`)}
     <div class="unit"><div><h2>Linhas</h2><p>As respostas que você mais vai encontrar.</p></div></div>${a.linhas.map((l, i) => li(a, l, i)).join('')}
     ${a.golpes.length ? `<div class="unit"><div><h2>Linhas matadoras</h2><p>Erros naturais do adversário, e como puni-los.</p></div></div>${a.golpes.map((l, i) => li(a, l, i, true)).join('')}` : ''}
+    <div class="unit"><div><h2>Prova final</h2><p>Todas as variantes misturadas. Vale a medalha da abertura.</p></div></div>${provaLi(a)}
     <button class="soft" data-a="abJoga">${ic(I.board, 20)} Jogar esta abertura contra um robô</button></section>`
   }
   after.abertura = v => { const a = ab(v.k), c = new Chess(); let m; a.base.forEach(x => m = c.move(x)); new Board($('#abd'), { fen: c.fen(), flip: a.lado === 'b', active: false, last: [m.from, m.to] }) }
@@ -72,10 +85,10 @@ export function aberturas(U) {
   const SOM = '<path d="M4 10v4h4l5 4V6l-5 4zM16 9a4 4 0 010 6"/>'
   V.linha = v => {
     const { a, l, golpe } = linha(v.id), nome = golpe ? nomeGolpe(l) : l.n, t = T?.id === v.id ? T : null
-    if (t?.fim) return `<div class="bar">${btnIc('back', 'x', 'Fechar')}<div class="prog"><i style="width:100%"></i></div></div><div class="end"><span class="quemb grande entra">${boneco('morphy', { h: t.fim === 'boa' ? 'feliz' : 'pensa' })}</span><h1>${t.fim === 'ver' ? 'Agora de memória' : t.fim === 'boa' ? 'Linha aprendida' : 'Quase lá'}</h1><p>${t.fim === 'ver' ? 'Mesma linha, sem setas. Se travar, toque no livro.' : t.fim === 'boa' ? `${t.nova ? 'Ela entrou nas suas revisões e volta amanhã.' : 'Mais uma volta sem ferrugem.'} ${t.err ? `Você teve ${pl(Math.ceil(t.err), 'tropeço', 'tropeços')}.` : 'Sem nenhum erro.'}` : `Foram ${Math.ceil(t.err)} erros. Mais uma passada resolve.`}</p>${t.pts ? `<p class="ptsend">+${t.pts} pontos</p>` : ''}
-      <button class="cta" data-a="${t.fim === 'boa' ? 'abProx' : 'abCor'}">${t.fim === 'ver' ? 'Jogar de memória' : t.fim === 'boa' ? 'Continuar' : 'Tentar de novo'}</button><button class="ghost left" data-a="${t.fim === 'boa' ? 'abAnalisaL' : 'abVer'}">${t.fim === 'boa' ? 'Ver no tabuleiro de análise' : 'Ver a explicação de novo'}</button><button class="ghost left" data-a="back">Voltar à abertura</button></div>`
+    if (t?.fim) return `<div class="bar">${btnIc('back', 'x', 'Fechar')}<div class="prog"><i style="width:100%"></i></div></div><div class="end"><div class="podio"><span class="quemb grande entra">${boneco(guiaAb(a), { h: t.fim === 'mal' ? 'pensa' : 'feliz' })}</span>${t.fim === 'boa' ? medalArt(nivelL(t.id), 'big') : ''}</div><h1>${t.fim === 'ver' ? 'Agora de memória' : t.fim === 'boa' ? 'Linha aprendida' : 'Quase lá'}</h1><p class="disse"><b>${esc(nomeDe(guiaAb(a)))}</b> ${esc(dita(guiaAb(a), t.fim === 'ver' ? 'joga' : t.fim === 'boa' ? 'foi' : 'falta', t.id + t.fim))}</p><p>${t.fim === 'ver' ? 'Mesma linha, sem setas. Se travar, toque no livro.' : t.fim === 'boa' ? `${t.nova ? `Ela volta para revisão ${t.dias > 1 ? `em ${t.dias} dias` : 'amanhã'}.` : 'Mais uma volta sem ferrugem.'} ${t.err ? `Você teve ${pl(Math.ceil(t.err), 'tropeço', 'tropeços')}.` : 'Sem nenhum erro.'}` : `Foram ${Math.ceil(t.err)} erros. Mais uma passada resolve.`}</p>${t.pts ? `<p class="ptsend">+${t.pts} pontos</p>` : ''}
+      ${t.fim === 'boa' && nivelL(t.id) < 2 ? `<p>${nivelL(t.id) ? 'Você já tem a prata. Acerte as 10 e ela vira ouro.' : 'Para ganhar a medalha, responda 10 perguntas só desta linha.'}</p><button class="cta" data-a="lista" data-v="${mk(t.id)}">Fazer o desafio da medalha</button>` : ''}<button class="${t.fim === 'boa' && nivelL(t.id) < 2 ? 'ghost left' : 'cta'}" data-a="${t.fim === 'boa' ? 'abProx' : 'abCor'}">${t.fim === 'ver' ? 'Jogar de memória' : t.fim === 'boa' ? 'Continuar' : 'Tentar de novo'}</button><button class="ghost left" data-a="${t.fim === 'boa' ? 'abAnalisaL' : 'abVer'}">${t.fim === 'boa' ? 'Ver no tabuleiro de análise' : 'Ver a explicação de novo'}</button><button class="ghost left" data-a="back">Voltar à abertura</button></div>`
     return `<div class="bar">${btnIc('back', 'x', 'Fechar')}<div class="prog"><i id="abp"></i></div><button class="round ${t?.livro || t?.modo === 'ver' ? 'aceso' : ''}" data-a="abLivro" aria-label="Explicação dos lances" aria-pressed="${!!(t?.livro || t?.modo === 'ver')}">${ic(I.livro)}</button></div>
-    <article class="face chess linhaT"><div class="q">${esc(nome)}</div><div id="abb"></div><div id="abx" class="expl" aria-live="polite"></div><p class="moves" id="abm"></p></article><footer class="foot"><button class="ghost" data-a="abDica">Dica</button><button class="soft" data-a="abNao">Mostrar o lance</button></footer>`
+    <article class="face chess linhaT"><div class="q">${esc(nome)}</div><div id="abb"></div><div class="profL"><button class="quemb" id="abq2" data-a="cutuca" data-h="ok" aria-label="${esc(nomeDe(guiaAb(a)))}">${boneco(guiaAb(a), { h: 'ok' })}</button><div id="abx" class="expl" aria-live="polite"></div></div><p class="moves" id="abm"></p></article><footer class="foot"><button class="ghost" data-a="abDica">Dica</button><button class="soft" data-a="abNao">Mostrar o lance</button></footer>`
   }
   after.linha = v => {
     if (!T || T.id !== v.id) T = novo(v.id, v.modo || (sabe(v.id) ? 'cor' : 'ver'))
@@ -94,6 +107,7 @@ export function aberturas(U) {
     const erro = t.golpe && t.i === l.i + 1 ? `<p class="fala"><b>${n(t.i - 1)}</b> é um erro. ${l.v === 'mate' ? 'Dá para forçar o mate.' : 'Veja como castigar.'}</p>` : ''
     t.ult = [u && explica(u.f, u.m.san, u.ant), px].filter(Boolean).join(' ')
     $('#abx').innerHTML = `${aviso ? `<p class="fala av">${esc(aviso)}</p>` : ''}${guiado ? `${u && vez(t) === a.lado && !erro ? `<p class="fala dele"><b>${n(t.i - 1)}</b> ${esc(explica(u.f, u.m.san, u.ant))}</p>` : erro}${px ? `<p class="fala"><b>${n(t.i)}</b> ${esc(px)}</p>` : ''}` : aviso ? '' : erro || `<p class="fala">${minha ? 'Sua vez. Que lance vem agora?' : '&nbsp;'}</p>`}`
+    const F = $('#abq2'), h = aviso ? /Conferindo|também é bom|jogável/.test(aviso) ? 'pensa' : 'triste' : t.i >= l.m.length ? 'feliz' : 'ok'; if (F && F.dataset.h !== h) { F.dataset.h = h; F.innerHTML = boneco(guiaAb(a), { h }) }
     $('#abm').textContent = lineText(START, l.m, t.i) || '\u00a0'; $('#abp').style.width = t.i / l.m.length * 100 + '%'
     if (guiado && minha && t.b) { const x = new Chess(c.fen()).move(l.m[t.i]); t.b.setas = t.modo === 'ver' ? [[x.from, x.to]] : null; t.b.draw() }
     if (cfg.ouvir && guiado && px) falar(px)
@@ -125,6 +139,7 @@ export function aberturas(U) {
         const id = cid(t.id), c = db.cards.get(id); t.fim = 'boa'; t.nova = !c; entra(t.a.k)
         if (!c) { const d = deck(); if (d.off) { const { off, ...x } = d; put('decks', x) } put('cards', { id, deckId: REP, type: 'chess', front: `**${t.a.nome}**\n\n${t.golpe ? nomeGolpe(t.l) : t.l.n}`, back: t.golpe ? `O erro foi ${lineText(START, t.l.m, t.l.i + 1).split(' ').slice(-2).join(' ')}. ${t.a.ideia}` : `${t.a.ideia} **Plano:** ${t.a.plano}`, fen: START, side: t.a.lado, moves: t.l.m, livro: true, topic: `${t.a.lado === 'w' ? 'Com as brancas' : 'Com as pretas'}::${t.a.nome}`, createdAt: Date.now(), fsrs: S.fresh(), visto: Date.now() }); const n = db.cards.get(id); S.answer(n, t.err ? 3 : 4, S.preview(n)[t.err ? 2 : 3], 0); t.pts = P.feito('Xadrez', 'linha'); P.moeda('ab:' + t.id, 5) }
         else { if (+new Date(c.fsrs.due) <= Date.now()) { const g = t.err ? 2 : 3; S.answer(c, g, S.preview(c)[g - 1], 0); P.hit('Xadrez', true, 'rev', cfg.goal || 20) } else P.hit('Xadrez', true, 'treino') }
+        t.dias = Math.max(1, Math.round((new Date(db.cards.get(id).fsrs.due) - Date.now()) / 864e5))
         som('fim'); if (!t.err) confetti(false); U.replan(); U.conquistas?.()
       } else { t.fim = 'mal'; som('refazer') }
       draw(true)
@@ -143,7 +158,10 @@ export function aberturas(U) {
   const esc2 = new Set(); document.addEventListener('change', e => { const k = e.target.dataset?.pab; if (k) e.target.checked ? esc2.delete(k) : esc2.add(k) })
 
   Object.assign(A, {
-    aberturas: v => go('aberturas', { f: v || '' }), abF: f => { top().f = f; draw() }, abN: n => { top().n = n; draw() }, aber: k => go('abertura', { k }),
+    aberturas: v => { go('aberturas', { f: v || 'pop' }) }, abF: f => { top().f = f; draw() }, abN: n => { top().n = n; draw() }, aber: k => { go('abertura', { k }) },
+    provaAb: k => { const a = ab(k), n = nivelA(a), f = falta(a), px = a.linhas.find((l, i) => !sabe(l.id) && U.livreLinha(i)) || a.golpes.find((l, i) => !sabe(l.id) && U.livreGolpe(i)); sheet(`<div class="ganhou">${medalArt(n, 'grandeM')}<h2>Prova final: ${esc(a.nome)}</h2><p>${n > 1 ? 'Você tem o ouro desta abertura.' : n ? 'Você tem a prata. Acerte as 15 e ela vira ouro.' : `São 15 perguntas sorteadas de todas as linhas. Com 12 certas, a prata. Com 15, o ouro.${f ? ` Ela abre quando você aprende todas as linhas: ${f > 1 ? 'faltam' : 'falta'} ${f}.` : ''}`}</p></div><button class="cta wide" data-a="${!f ? 'lista' : px ? 'linhaS' : 'premium'}" data-v="${!f ? mg(k) : px ? px.id : ''}">${!f ? 'Fazer a prova' : px ? 'Aprender a próxima linha' : 'Liberar todas as linhas'}</button><button class="ghost" data-a="closeSheet">Fechar</button>`) },
+    medalhaAb: id => { const x = linha(id), n = nivelL(id), i = (x.golpe ? x.a.golpes : x.a.linhas).findIndex(l => l.id === id), livre = x.golpe ? U.livreGolpe(i) : U.livreLinha(i); sheet(`<div class="ganhou">${medalArt(n, 'grandeM')}<h2>${esc(x.golpe ? nomeGolpe(x.l) : x.l.n)}</h2><p>${n > 1 ? 'Você tem o ouro desta linha.' : n ? 'Você tem a prata. Acerte as 10 e ela vira ouro.' : `O desafio tem 10 perguntas só desta linha: posições dela no tabuleiro e o porquê dos lances. Com 8 certas, a prata. Com 10, o ouro.${sabe(id) ? '' : ' Ele abre quando você aprende a linha.'}`}</p></div><button class="cta wide" data-a="${!livre ? 'premium' : sabe(id) ? 'lista' : 'linhaS'}" data-v="${livre && sabe(id) ? mk(id) : id}">${!livre ? 'Ver o Premium' : sabe(id) ? 'Fazer o desafio' : 'Aprender esta linha'}</button>${livre && sabe(id) ? `<button class="soft wide" data-a="linhaS" data-v="${id}">Jogar de memória</button>` : ''}<button class="ghost" data-a="closeSheet">Fechar</button>`) },
+    linhaS: id => { closeSheet(); A.linha(id) },
     abRep: () => { const { k } = top(); if (noRep(k)) setCfg({ rep: rep().filter(x => x !== k) }); else { entra(k); toast('Está no seu repertório. A próxima linha aparece no treino de hoje.') } draw() },
     linha: id => { const x = linha(id), i = (x.golpe ? x.a.golpes : x.a.linhas).findIndex(l => l.id === id); if (!(x.golpe ? U.livreGolpe(i) : U.livreLinha(i))) return U.barraLinha(); T = null; go('linha', { id }) },
     abRever: () => { const a = ab(top().k), l = [...a.linhas, ...a.golpes].find(l => estado(l.id) === 'rever'); T = null; go('linha', { id: l.id, modo: 'cor' }) },

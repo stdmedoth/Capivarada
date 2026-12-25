@@ -52,7 +52,7 @@ export function cerimonia(U) {
     D.toca('vitoria'); confetti(!!o.ouro)
   }
   const sai = f => { const v = viva; viva = null; const e = layer.querySelector('.cerim'); if (!e) return f?.(v); if (calm()) { layer.innerHTML = ''; return f?.(v) } e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }).onfinish = () => { if (layer.contains(e)) layer.innerHTML = ''; v?.D.solta(); f?.(v) } }
-  Object.assign(A, { cerFim: () => sai(() => U.conqFila?.()), cerMostra: () => sai(v => U.cartaz('medalha', v.o)) })
+  Object.assign(A, { cerFim: () => sai(() => { U.conqFila?.(); U.depoisDaMedalha?.() }), cerMostra: () => sai(v => U.cartaz('medalha', v.o)) })
 
   /** O duelista inteiro, em um palco, com a entrada para montar. Tocar nele faz uma graça. */
   U.palcoDuo = () => `<section class="palcoDuo"><button class="dq" data-a="duMexe" data-cena="parado" aria-label="Seu duelista. Toque para ele reagir"></button><div><h2>${cfg.duelista ? 'Meu duelista' : 'Crie seu duelista'}</h2><p>${cfg.duelista ? 'Ele luta nos duelos, recebe as medalhas e aparece para os amigos.' : 'Escolha rosto, cabelo, roupa e movimentos. Ele joga os duelos e recebe as medalhas por você.'}</p><button class="cta" data-a="loja">${cfg.duelista ? 'Mudar o visual' : 'Montar agora'}</button></div></section>`
