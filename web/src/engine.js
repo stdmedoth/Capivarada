@@ -34,10 +34,18 @@ export const evaluate = (fen, ms = 400) => run(async () => {
   return { ...le(i), best: o.at(-1).split(' ')[1] }
 })
 /** As n melhores continuações. lim: "movetime 300" ou "nodes 20000". */
-export const variasLinhas = (fen, n = 3, lim = 'movetime 350') => run(async () => {
+/** vale: se devolver falso, o pedido sai da fila sem calcular. desiste() interrompe o que já começou, sem tocar no cálculo de mais ninguém. */
+let podeParar = false
+export const desiste = () => { if (podeParar) w?.postMessage('stop') }
+export const variasLinhas = (fen, n = 3, lim = 'movetime 350', vale) => run(async () => {
+  if (vale && !vale()) return []
   w.postMessage('setoption name MultiPV value ' + n); w.postMessage('position fen ' + fen)
-  const p = until('bestmove', 25000); w.postMessage('go ' + lim)
-  try { const by = {}; for (const l of await p) { const k = / multipv (\d+) .*score .* wdl .* pv /.exec(l)?.[1]; if (k && !/bound/.test(l)) by[k] = le(l) } return Object.values(by) } finally { w.postMessage('setoption name MultiPV value 1') }
+  const p = until('bestmove', 25000); w.postMessage('go ' + lim); podeParar = !!vale
+  // A engine manda a lista em blocos (1, 2, 3). Ao ser cortada, o último bloco pode misturar rodadas e repetir um lance: vale o último bloco completo e sem repetição.
+  try {
+    const B = []; for (const l of await p) { const k = +/ multipv (\d+) .*score .* wdl .* pv /.exec(l)?.[1]; if (!k || /bound/.test(l)) continue; if (k === 1) B.push([]); if (B.length && B.at(-1).length === k - 1) B.at(-1).push(le(l)) }
+    const L = B.filter(b => new Set(b.map(e => e.best)).size === b.length).reverse(), max = Math.max(0, ...L.map(b => b.length)); return L.find(b => b.length === max) || []
+  } finally { podeParar = false; w?.postMessage('setoption name MultiPV value 1') }
 })
 export const pronta = () => run(async () => true)
 /** Abre a engine com a tela parada, antes de alguém precisar dela. */

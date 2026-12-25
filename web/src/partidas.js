@@ -2,7 +2,7 @@
 import { db, cfg, setCfg, put, del, newDeck } from './store.js'
 import { esc } from './render.js'
 import { Board, Chess, START, lineText, goodFen, parseLine } from './board.js'
-import { variasLinhas } from './engine.js'
+import { variasLinhas, desiste } from './engine.js'
 import { score, pvText } from './play.js'
 import { explica } from './explica.js'
 import { busca, dePgn, RITMO } from './rede.js'
@@ -91,7 +91,7 @@ export function partidas(U) {
     <p class="tag">${p.res === 1 ? 'Vitória' : p.res === 0 ? 'Derrota' : 'Empate'}${p.fim ? ` por ${p.fim}` : ''}. ${esc(p.ab || '')}</p>
     <div class="evalbar" id="ptb" role="img"><i></i><b></b></div><div id="ptd"></div>
     <div class="passos">${[['ini', 'Início', 'M7 5v14M18 6l-7 6 7 6'], ['ant', 'Lance anterior', 'M15 5l-7 7 7 7'], ['pro', 'Próximo lance', 'M9 5l7 7-7 7'], ['fim', 'Último lance', 'M17 5v14M6 6l7 6-7 6']].map(([k, l, d]) => `<button data-a="ptAnda" data-v="${k}" aria-label="${l}">${ic(`<path d="${d}"/>`, 22)}</button>`).join('')}</div>
-    <div id="ptx" class="expl" aria-live="polite"></div>
+    ${and ? '' : '<div id="ptl" class="linhasE"></div>'}<div id="ptx" class="expl" aria-live="polite"></div><button class="soft wide" data-a="ptJoga">Jogar daqui contra um robô</button>
     ${a && n >= 16 ? `<button class="resume" style="--c:#FFC445" data-a="conto" data-v="${esc(p.id)}"><i>${ic(I.livro, 22)}</i><span><b>O professor explica</b><small>${U.contoLivre(p.id) ? 'A sua partida em três momentos' : 'A desta semana já foi. No Premium, todas'}</small></span></button>` : ''}
     ${a ? `<svg class="graf eva" id="ptg" viewBox="0 0 ${Math.max(1, n)} 100" preserveAspectRatio="none" role="img" aria-label="Vantagem ao longo da partida"><rect width="${n}" height="100" class="pr"/><path class="br" d="M0 100${a.W.map((w, i) => `L${i} ${100 - w}`).join('')}L${n} 100Z"/><line id="ptgl" y1="0" y2="100"/></svg>
     <table class="placarA"><tr><th></th><th>Você</th><th>${esc(p.rival)}</th></tr><tr><td>Precisão</td><td><b>${euDe(p)[0] ?? '–'}%</b></td><td>${(p.eu === 'w' ? a.pb : a.pw) ?? '–'}%</td></tr>${['melhor', 'bom', 'impreciso', 'erro', 'capivarada'].map(k => `<tr><td><i style="background:${TIPO[k][1]}"></i>${TIPO[k][0]}</td><td>${(p.eu === 'w' ? a.cw : a.cb)[k]}</td><td>${(p.eu === 'w' ? a.cb : a.cw)[k]}</td></tr>`).join('')}</table>`
@@ -99,6 +99,8 @@ export function partidas(U) {
     <p class="moves lnc" id="ptm"></p></article>
     <footer class="foot">${a ? `<button class="soft" data-a="ptErros">Rever meus erros</button><button class="cta" data-a="ptTreina">Treinar meus erros</button>` : and ? '' : '<button class="cta wide" data-a="ptAnalisa">Analisar a partida</button>'}</footer>`
   }
+  /** Anda na partida trocando só o tabuleiro e o comentário. */
+  const ptIr = (v, i) => { v.i = i; const e = document.createElement('div'); e.id = 'ptd'; $('#ptd').replaceWith(e); after.ptJogo(v) }
   after.ptJogo = v => {
     const p = db.partidas.get(v.id); if (!p) return; const { c, m, M } = rec(p, v.i), a = p.an, d = $('#ptd'), i = v.i, t = i && a?.T[i - 1]
     const b = new Board(d, { fen: c.fen(), flip: (p.eu === 'b') !== !!v.gira, active: false, last: m && [m.from, m.to] })
@@ -107,7 +109,8 @@ export function partidas(U) {
     if (ruim && a.b[i - 1]) { const f = rec(p, i - 1), x = new Chess(f.c.fen()); let s; try { s = x.move(uci(a.b[i - 1])) } catch { /* sem lance */ } if (s) { b.setas = [[s.from, s.to, 'ok']]; b.draw(); if (t) d.querySelector(`[data-sq=${m.to}]`)?.insertAdjacentHTML('beforeend', `<span class="selo" style="background:${TIPO[t][1]}">${{ impreciso: '?!', erro: '?', capivarada: '??' }[t]}</span>`); txt = `<p class="fala"><b>${TIPO[t][0]}.</b> ${esc(m.san)} derruba sua chance de ${Math.round(i % 2 ? a.W[i - 1] : 100 - a.W[i - 1])}% para ${Math.round(i % 2 ? a.W[i] : 100 - a.W[i])}%. Melhor era <b>${esc(s.san)}</b>: ${esc(explica(f.c.fen(), s.san, f.m).replace(/^./, y => y.toLowerCase()))}</p>${a.pv[i - 1] ? `<p class="tip">Segue: ${esc(pvText(f.c.fen(), a.pv[i - 1].split(' '), 5))}</p>` : ''}` } }
     else if (m) { const f = rec(p, i - 1); txt = `<p class="fala"><b>${t ? TIPO[t][0] : lineText(START, M, i).split(' ').slice(i % 2 ? -2 : -1).join(' ')}.</b> ${esc(explica(f.c.fen(), m.san, f.m))}</p>` } else txt = '<p class="fala">Posição inicial. Avance com as setas.</p>'
     $('#ptx').innerHTML = txt; $('#ptm').innerHTML = M.map((x, j) => `${j % 2 ? '' : `<span>${j / 2 + 1}.</span>`}<button data-a="ptVai" data-v="${j + 1}" class="${j + 1 === i ? 'on' : ''}" ${a && ['impreciso', 'erro', 'capivarada'].includes(a.T[j]) ? `style="--c:${TIPO[a.T[j]][1]}"` : ''}>${esc(x)}</button>`).join(' ')
-    if (a) { const w = p.eu === 'w' ? a.W[i] : 100 - a.W[i], e = a.e[i]; $('#ptb i').style.width = (p.eu === 'w' ? w : 100 - (100 - w)) + '%'; $('#ptb b').textContent = String(e)[0] === 'm' ? 'mate' : ((p.eu === 'w' ? 1 : -1) * e / 100).toLocaleString('pt-BR', { signDisplay: 'exceptZero', minimumFractionDigits: 1, maximumFractionDigits: 1 }); const l = $('#ptgl'); l.setAttribute('x1', i); l.setAttribute('x2', i); $('#ptg').onclick = ev => { const r = ev.currentTarget.getBoundingClientRect(); v.i = Math.round((ev.clientX - r.left) / r.width * p.n); draw() } } else $('#ptb').hidden = true
+    if (a) { const w = p.eu === 'w' ? a.W[i] : 100 - a.W[i], e = a.e[i]; $('#ptb i').style.width = (p.eu === 'w' ? w : 100 - (100 - w)) + '%'; $('#ptb b').textContent = String(e)[0] === 'm' ? 'mate' : ((p.eu === 'w' ? 1 : -1) * e / 100).toLocaleString('pt-BR', { signDisplay: 'exceptZero', minimumFractionDigits: 1, maximumFractionDigits: 1 }); const l = $('#ptgl'); l.setAttribute('x1', i); l.setAttribute('x2', i); $('#ptg').onclick = ev => { const r = ev.currentTarget.getBoundingClientRect(); v.i = Math.round((ev.clientX - r.left) / r.width * p.n); draw() } } else if (!$('#ptl') || !$('#ptb b').textContent) $('#ptb').hidden = true
+    if ($('#ptl')) vivo(v, { fen: c.fen(), prox: i < p.n ? rec(p, i + 1).c.fen() : null, lista: '#ptl', barra: a ? null : '#ptb', a: 'ptLinha', b: ruim ? null : b, fim: c.isGameOver(), preto: p.eu === 'b' })
     const on = $('.lnc .on'), box = $('#ptm'); if (on) box.scrollTop = on.offsetTop - box.offsetTop - 30
   }
   async function roda(p, quieto) {
@@ -125,18 +128,49 @@ export function partidas(U) {
   // As linhas ficam em v: raiz (fen), lances, i. Jogar no meio corta o que vinha depois.
   V.analisar = v => { v.raiz ??= START; v.L ??= []; v.i ??= v.L.length; return `<div class="bar">${btnIc('back', 'back', 'Voltar')}<h2>Análise</h2>${btnIc('visual', 'tinta', 'Aparência')}${btnIc('anGira', 'flip', 'Girar o tabuleiro')}${btnIc('anMenu', 'share', 'Copiar, colar e jogar')}</div><article class="face chess partida"><div class="evalbar" id="anb" role="img"><i></i><b></b></div><div id="and"></div>
     <div class="passos">${[['ini', 'Início', 'M7 5v14M18 6l-7 6 7 6'], ['ant', 'Lance anterior', 'M15 5l-7 7 7 7'], ['pro', 'Próximo lance', 'M9 5l7 7-7 7'], ['fim', 'Último lance', 'M17 5v14M6 6l7 6-7 6']].map(([k, l, d]) => `<button data-a="anAnda" data-v="${k}" aria-label="${l}">${ic(`<path d="${d}"/>`, 22)}</button>`).join('')}</div>
-    <p class="tag" id="ann"></p><div id="anl" class="linhasE"></div><p class="moves lnc" id="anm"></p></article>` }
-  let anP = 0
-  after.analisar = v => {
-    const c = new Chess(v.raiz); let m; v.L.slice(0, v.i).forEach(x => m = c.move(x)); const fen = c.fen()
-    const b = new Board($('#and'), { fen, flip: !!v.flip, active: !c.isGameOver(), last: m && [m.from, m.to], onMove: x => { if (v.L[v.i] !== x.san) v.L = [...v.L.slice(0, v.i), x.san]; v.i++; som('passo'); draw() } })
-    $('#anm').innerHTML = v.L.map((x, j) => { const p = v.raiz.split(' '), k = j + (p[1] === 'b' ? 1 : 0); return `${k % 2 && j ? '' : `<span>${(+p[5] || 1) + Math.floor(k / 2)}${k % 2 ? '…' : '.'}</span>`}<button data-a="anVai" data-v="${j + 1}" class="${j + 1 === v.i ? 'on' : ''}">${esc(x)}</button>` }).join(' ') || 'Mexa as peças dos dois lados.'
-    let nome = ''; if (v.raiz === START) for (let k = v.i, d = new Chess(); k > 0 && !nome; k--) { d.reset(); v.L.slice(0, k).forEach(x => d.move(x)); nome = nomePos(d.fen()) } $('#ann').textContent = c.isCheckmate() ? 'Xeque-mate.' : c.isGameOver() ? 'Empate.' : nome || `Vez das ${c.turn() === 'w' ? 'brancas' : 'pretas'}`
-    const eu = ++anP; if (c.isGameOver()) return
-    ;(async () => { for (const ms of [250, 900]) { if (eu !== anP || top() !== v) return; const R = await variasLinhas(fen, 3, 'movetime ' + ms).catch(() => null); if (!R?.length || eu !== anP || top() !== v || !$('#anl')) return
-      const s = c.turn() === 'b', w = chance((s ? -1 : 1) * (R[0].cp ?? 0), R[0].mate == null ? null : (s ? -1 : 1) * R[0].mate); $('#anb i').style.width = w + '%'; $('#anb b').textContent = score(R[0], s)
-      $('#anl').innerHTML = R.map((e, j) => `<button data-a="anJoga" data-v="${e.best}"><b>${score(e, s)}</b><span>${esc(pvText(fen, e.pv, 7))}</span></button>`).join(''); if (!b.sel) { b.setas = R.slice(0, 1).map(e => [e.best.slice(0, 2), e.best.slice(2, 4)]); b.draw() } } })()
+    <p class="tag" id="ann"></p><div id="anl" class="linhasE"></div><p class="moves lnc" id="anm"></p></article><footer class="foot"><button class="cta wide" data-a="anRobo">Jogar daqui contra um robô</button></footer>` }
+  let anP = 0, anT = 0, anH = {} // anH: a partida aberta já percorrida uma vez, com posição, lance e nome da abertura de cada ponto
+  const percorre = v => {
+    const k = v.raiz + '|' + v.L.join(' '); if (anH.k === k) return anH
+    const c = new Chess(v.raiz), F = [c.fen()], M = [null], nomes = ['']; for (const x of v.L) { M.push(c.move(x)); F.push(c.fen()); nomes.push(v.raiz === START && nomePos(c.fen()) || nomes.at(-1)) }
+    return anH = { k, F, M, nomes }
   }
+  /** Só o que muda ao andar: o resto da tela fica parado. O cálculo espera a pessoa parar em uma posição. */
+  /** Os três melhores lances da posição, enquanto a pessoa olha. Quem passeia devagar vê a cada lance; quem corre só vê onde parar.
+      O que já foi calculado fica guardado e volta na hora. Os lances da posição anterior ficam apagados até chegarem os novos. */
+  const visto = new Map(); let ultToque = 0
+  function vivo(v, { fen, prox, lista, barra, a, b, fim, preto, espera }) {
+    const eu = ++anP, vale = () => eu === anP && top() === v && !document.hidden && !AN, agora = Date.now(), corre = agora - ultToque < 380; ultToque = agora
+    clearTimeout(anT); desiste(); const L = $(lista), B = barra && $(barra); L.classList.add('velha'); B?.classList.add('velha')
+    if (fim) { L.innerHTML = '<span></span>'; B?.classList.remove('velha'); return }
+    const mostra = R => {
+      const e = $(lista); if (!e) return; const s = fen.split(' ')[1] === 'b' !== !!preto, B = barra && $(barra); e.classList.remove('velha')
+      if (B) { B.hidden = false; B.classList.remove('velha'); $(barra + ' i').style.width = chance((s ? -1 : 1) * (R[0].cp ?? 0), R[0].mate == null ? null : (s ? -1 : 1) * R[0].mate) + '%'; $(barra + ' b').textContent = score(R[0], s) }
+      const h = R.map(x => `<button data-a="${a}" data-v="${x.best}"><b>${score(x, s)}</b><span>${esc(pvText(fen, x.pv, 7))}</span></button>`).join(''); if (e.innerHTML !== h) e.innerHTML = h
+      if (b && !b.sel) { b.setas = [[R[0].best.slice(0, 2), R[0].best.slice(2, 4)]]; b.draw() }
+    }
+    const calcula = async (f, ms) => { const R = await variasLinhas(f, 3, 'movetime ' + ms, vale).catch(() => null); if (!R?.length || !vale()) return null; if (visto.size > 300) visto.delete(visto.keys().next().value); visto.set(f, [ms, R]); return R }
+    const ja = visto.get(fen); if (ja) mostra(ja[1])
+    anT = setTimeout(async () => {
+      for (const ms of [120, 300, 900]) { if (!vale()) return; if ((visto.get(fen)?.[0] || 0) >= ms) continue; const R = await calcula(fen, ms); if (!R) return; mostra(R) }
+      if (prox && vale() && !visto.has(prox)) calcula(prox, 150) // o próximo lance já fica pronto
+    }, corre ? 350 : espera ?? 100)
+  }
+  function anPinta(v, espera) {
+    const H = percorre(v), fen = H.F[v.i], m = H.M[v.i], c = new Chess(fen), b = v.B, fim = c.isGameOver()
+    b.set(fen); b.active = !fim; b.last = m && [m.from, m.to]; b.draw()
+    for (const e of document.querySelectorAll('#anm button')) e.classList.toggle('on', +e.dataset.v === v.i)
+    const on = $('#anm .on'), box = $('#anm'); if (on) box.scrollTop += on.getBoundingClientRect().top - box.getBoundingClientRect().top - 28; else box.scrollTop = 0
+    $('#ann').textContent = c.isCheckmate() ? 'Xeque-mate.' : fim ? 'Empate.' : H.nomes[v.i] || `Vez das ${c.turn() === 'w' ? 'brancas' : 'pretas'}`
+    vivo(v, { fen, prox: H.F[v.i + 1], lista: '#anl', barra: '#anb', a: 'anJoga', b, fim, espera })
+  }
+  after.analisar = v => {
+    const p = v.raiz.split(' ')
+    v.B = new Board($('#and'), { fen: v.raiz, flip: !!v.flip, active: true, onMove: x => { if (v.L[v.i] !== x.san) v.L = [...v.L.slice(0, v.i), x.san]; v.i++; som('passo'); draw() } })
+    $('#anm').innerHTML = v.L.map((x, j) => { const k = j + (p[1] === 'b' ? 1 : 0); return `${k % 2 && j ? '' : `<span>${(+p[5] || 1) + Math.floor(k / 2)}${k % 2 ? '…' : '.'}</span>`}<button data-a="anVai" data-v="${j + 1}">${esc(x)}</button>` }).join(' ') || 'Mexa as peças dos dois lados.'
+    anPinta(v)
+  }
+  document.addEventListener('visibilitychange', () => { const v = top(); if (!document.hidden && v.s === 'analisar' && v.B && $('#anl')?.matches('.velha, :empty')) anPinta(v, 300); else if (!document.hidden && v.s === 'ptJogo' && $('#ptl')?.matches('.velha, :empty')) ptIr(v, v.i) })
   const passoDe = (k, i, n) => ({ ini: 0, ant: Math.max(0, i - 1), pro: Math.min(n, i + 1), fim: n })[k]
   document.addEventListener('keydown', e => { if (e.target.matches?.('input,textarea,select')) return; const k = { ArrowLeft: 'ant', ArrowRight: 'pro' }[e.key]; if (k && top().s === 'ptJogo') A.ptAnda(k); else if (k && top().s === 'analisar') A.anAnda(k) })
   const pgnDe = p => `[White "${p.eu === 'w' ? p.nome || 'Eu' : p.rival}"]\n[Black "${p.eu === 'w' ? p.rival : p.nome || 'Eu'}"]\n[Date "${new Date(p.t).toISOString().slice(0, 10).replaceAll('-', '.')}"]\n[Result "${p.res === .5 ? '1/2-1/2' : (p.res === 1) === (p.eu === 'w') ? '1-0' : '0-1'}"]\n\n${lineText(START, p.lances.split(' '))}`
@@ -153,21 +187,22 @@ export function partidas(U) {
     pgnL: (v, el) => el.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === el)),
     pgnArq: async () => { const [f] = await pickFile('.pgn,text/plain'); if (f) $('#pgnt').value = await f.text() },
     pgnOk: () => { const t = $('#pgnt').value.trim(), l = document.querySelector('.sheet [data-a=pgnL][aria-pressed=true]').dataset.v; if (!t) return toast('Cole os lances primeiro.', true); try { const L = dePgn(t, Object.values(contas()).map(c => c.nome)); if (!L.length) throw new Error('Não achei lances nesse texto.'); if (L.length === 1 && l === 'b' && L[0].eu === 'w') Object.assign(L[0], { eu: 'b', rival: L[0].nome || 'Adversário', nome: L[0].rival, r: L[0].rr, rr: L[0].r, res: 1 - L[0].res }); if (L.length === 1) { const p = parseLine(L[0].lances); L[0].lances = p.moves.join(' ') } L.forEach(U.guardaPartida); closeSheet(); L.length === 1 ? go('ptJogo', { id: L[0].id }) : (draw(), toast(`${L.length} partidas guardadas`)) } catch (e) { fail(e) } },
-    ptAnda: k => { const v = top(), p = db.partidas.get(v.id); v.i = passoDe(k, v.i, p.n); draw() }, ptVai: i => { top().i = +i; draw() },
+    ptAnda: k => { const v = top(), p = db.partidas.get(v.id), i = passoDe(k, v.i, p.n); if (i !== v.i) ptIr(v, i) }, ptVai: i => ptIr(top(), +i),
     ptAnalisa: () => roda(db.partidas.get(top().id)), ptPara: () => { AN = null; draw() },
     ptErros: () => { const v = top(), p = db.partidas.get(v.id), L = p.an.T.map((t, i) => [t, i]).filter(([t, i]) => ['impreciso', 'erro', 'capivarada'].includes(t) && (i % 2 === 0) === (p.eu === 'w')).map(x => x[1] + 1); if (!L.length) return toast('Nenhum erro seu nesta partida. Raro e bonito.'); v.i = L.find(i => i > v.i) || L[0]; draw() },
     ptTreina: () => { const p = db.partidas.get(top().id), L = erros(p).map(([, i]) => exercicio(p, i)).filter(Boolean); if (!L.length) return toast('Nenhum erro grave seu nesta partida.'); if (!db.decks.has(DECK_ERROS)) put('decks', { id: DECK_ERROS, name: 'Minhas capivaradas', color: 0, createdAt: Date.now(), area: 'Xadrez', sub: 'Partidas', native: true }); const novos = L.filter(x => !db.cards.has(`er:${p.id}:${x.lance}`)); if (novos.length) addCards(novos.map(x => ({ ...x, id: `er:${p.id}:${x.lance}`, deckId: DECK_ERROS, topic: p.ab?.split(':')[0] || 'Outras', visto: Date.now() }))); go('play', { list: L, i: 0 }); if (novos.length) toast(`${pl(novos.length, 'erro virou exercício', 'erros viraram exercícios')} e volta nas revisões`) },
-    ptMenu: () => { const p = db.partidas.get(top().id); sheet(`<h2>Esta partida</h2><button class="cta wide" data-a="ptImg">Compartilhar imagem</button><button class="soft" data-a="ptPgnC">Compartilhar PGN</button><button class="soft" data-a="ptAnalise">Abrir no tabuleiro livre</button><button class="soft" data-a="ptJoga">Jogar daqui contra o robô</button><button class="soft" data-a="ptGira">Girar o tabuleiro</button>${p.url ? '<button class="soft" data-a="ptSite">Ver no site</button>' : ''}<button class="danger" data-a="ptApaga">Tirar do aparelho</button>`) },
+    ptMenu: () => { const p = db.partidas.get(top().id); sheet(`<h2>Esta partida</h2><button class="cta wide" data-a="ptImg">Compartilhar imagem</button><button class="soft" data-a="ptPgnC">Compartilhar PGN</button><button class="soft" data-a="ptAnalise">Abrir no tabuleiro livre</button><button class="soft" data-a="ptJoga">Jogar daqui contra um robô</button><button class="soft" data-a="ptGira">Girar o tabuleiro</button>${p.url ? '<button class="soft" data-a="ptSite">Ver no site</button>' : ''}<button class="danger" data-a="ptApaga">Tirar do aparelho</button>`) },
     ptImg: () => { const v = top(), p = db.partidas.get(v.id), { c, m } = rec(p, v.i); closeSheet(); U.cartazPos({ fen: c.fen(), flip: p.eu === 'b', last: m && [m.from, m.to], titulo: p.res === 1 ? 'Ganhei esta' : p.res === 0 ? 'Aprendi com esta' : 'Empate suado', sub: `${p.nome || 'Eu'} e ${p.rival}`, pe: p.ab || '', texto: pgnDe(p) }) },
     ptPgnC: () => { closeSheet(); U.manda(pgnDe(db.partidas.get(top().id))) }, ptAnalise: () => { const v = top(), p = db.partidas.get(v.id); closeSheet(); go('analisar', { raiz: START, L: p.lances.split(' '), i: v.i, flip: p.eu === 'b' }) },
-    ptJoga: () => { const v = top(), p = db.partidas.get(v.id), { c } = rec(p, v.i); closeSheet(); if (c.isGameOver()) return toast('A partida acabou nesta posição.'); go('play', { list: [{ type: 'endgame', front: 'Jogue a partir daqui', fen: c.fen(), side: p.eu, goal: 'free' }], i: 0 }) },
+    ptLinha: m => { const v = top(), p = db.partidas.get(v.id), f = rec(p, v.i), x = f.c.move(uci(m)).san; go('analisar', { raiz: START, L: [...f.M.slice(0, v.i), x], i: v.i + 1, flip: p.eu === 'b' }) },
+    ptJoga: () => { const v = top(), p = db.partidas.get(v.id), M = p.lances.split(' '); closeSheet(); U.jogaDaqui({ san: M.slice(0, v.i || (p.an ? 0 : M.length)), eu: p.eu }) },
     ptGira: () => { closeSheet(); top().gira = !top().gira; draw() }, ptSite: () => { const u = db.partidas.get(top().id).url; closeSheet(); U.site(u) }, ptApaga: () => { const { id } = top(); closeSheet(); del('partidas', id); back(); toast('Partida apagada') },
     analisar: o => { o = o && typeof o === 'object' ? o : {}; go('analisar', { raiz: o.fen || START, L: [...(o.moves || [])], i: (o.moves || []).length, flip: !!o.flip }) },
-    anAnda: k => { const v = top(); v.i = passoDe(k, v.i, v.L.length); draw() }, anVai: i => { top().i = +i; draw() }, anGira: () => { top().flip = !top().flip; draw() },
+    anAnda: k => { const v = top(); const i = passoDe(k, v.i, v.L.length); if (i === v.i) return; v.i = i; anPinta(v) }, anVai: i => { const v = top(); v.i = +i; anPinta(v) }, anGira: () => { top().flip = !top().flip; draw() },
     anJoga: m => { const v = top(), c = new Chess(v.raiz); v.L.slice(0, v.i).forEach(x => c.move(x)); const s = c.move(uci(m)).san; v.L = [...v.L.slice(0, v.i), s]; v.i++; draw() },
-    anMenu: () => sheet('<h2>Análise</h2><label class="fld"><span>Colar FEN, PGN ou lances</span><textarea id="anin" rows="3"></textarea></label><button class="cta wide" data-a="anCola">Abrir</button><button class="soft" data-a="anRobo">Jogar daqui contra o robô</button><button class="soft" data-a="anImg">Compartilhar a posição</button><button class="soft" data-a="anZera">Voltar ao começo</button>'),
+    anMenu: () => sheet('<h2>Análise</h2><label class="fld"><span>Colar FEN, PGN ou lances</span><textarea id="anin" rows="3"></textarea></label><button class="cta wide" data-a="anCola">Abrir</button><button class="soft" data-a="anRobo">Jogar daqui contra um robô</button><button class="soft" data-a="anImg">Compartilhar a posição</button><button class="soft" data-a="anZera">Voltar ao começo</button>'),
     anCola: () => { const t = $('#anin').value.trim(), v = top(); if (!t) return; try { if (goodFen(t)) Object.assign(v, { raiz: t, L: [], i: 0, flip: t.split(' ')[1] === 'b' }); else { const p = parseLine(t); Object.assign(v, { raiz: p.fen, L: p.moves, i: p.moves.length }) } closeSheet(); draw() } catch (e) { fail(e) } },
-    anZera: () => { Object.assign(top(), { raiz: START, L: [], i: 0 }); closeSheet(); draw() }, anRobo: () => { const v = top(), c = new Chess(v.raiz); v.L.slice(0, v.i).forEach(x => c.move(x)); closeSheet(); if (c.isGameOver()) return toast('A partida acabou nesta posição.'); go('play', { list: [{ type: 'endgame', front: 'Jogue a partir daqui', fen: c.fen(), side: v.flip ? 'b' : 'w', goal: 'free' }], i: 0 }) },
+    anZera: () => { Object.assign(top(), { raiz: START, L: [], i: 0 }); closeSheet(); draw() }, anRobo: () => { const v = top(); closeSheet(); U.jogaDaqui({ fen: v.raiz, san: v.L.slice(0, v.i), eu: v.flip ? 'b' : 'w' }) },
     anImg: () => { const v = top(), c = new Chess(v.raiz); let m; v.L.slice(0, v.i).forEach(x => m = c.move(x)); closeSheet(); U.cartazPos({ fen: c.fen(), flip: v.flip, last: m && [m.from, m.to], titulo: 'Que lance você faria?', sub: `Vez das ${c.turn() === 'w' ? 'brancas' : 'pretas'}`, texto: c.fen() }) },
   })
   void [newDeck, S, ab]

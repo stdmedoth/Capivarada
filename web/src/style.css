@@ -558,3 +558,7 @@ details.limB summary { display: flex; justify-content: space-between; align-item
 [data-theme=dark] :is(.block, .paper) .prog i, [data-theme=dark][data-cor=off] .prog i { background: #9FB0FF }
 
 .opts.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px } .opts.duas > button { min-width: 0; margin: 0 }
+
+.evalbar { transition: opacity .2s } .evalbar.velha { opacity: .4 } .linhasE:empty::before { content: 'Calculando os melhores lances…'; color: var(--dim); font-size: 15px; padding: 6px 0 }
+#anm { max-height: 84px; overflow-y: auto; margin-bottom: 0; overscroll-behavior: contain }
+.linhasE.velha > * { opacity: .35; pointer-events: none }
