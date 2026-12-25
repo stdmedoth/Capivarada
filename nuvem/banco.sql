@@ -734,16 +734,14 @@ end $$;
 create table if not exists public.admins (id uuid primary key references auth.users (id) on delete cascade);
 create table if not exists public.plataforma (
   id              int     primary key default 1 check (id = 1),
-  cobrar          boolean not null default true,  -- desligado, todo mundo usa tudo sem limite
+  cobrar          boolean not null default false,  -- desligado, todo mundo usa tudo sem limite
   limite_cursos   int     check (limite_cursos >= 0),     -- vazio = sem limite
   limite_tarefas  int     check (limite_tarefas >= 0),    -- lições, provas e listas por dia
   limite_revisoes int     check (limite_revisoes >= 0),             -- cartões por dia
-  dias_teste      int     not null default 7 check (dias_teste between 0 and 365),
-  preco_mes       int     not null default 0 check (preco_mes >= 0), -- em centavos; 0 = não vende
-  preco_ano       int     not null default 0 check (preco_ano >= 0),
-  pagamento       text    not null default '' check (length(pagamento) <= 500), -- instruções, como a chave Pix
-  link            text    not null default '' check (link = '' or link ~ '^https://')
+  dias_teste      int     not null default 7 check (dias_teste between 0 and 365)
 );
+-- O preço agora é o da Play Store. As colunas do tempo do Pix saem.
+alter table public.plataforma drop column if exists preco_mes, drop column if exists preco_ano, drop column if exists pagamento, drop column if exists link;
 insert into public.plataforma default values on conflict do nothing;
 -- Vidas: cada erro gasta uma. Entraram na versão 1.2, no lugar do limite de cursos e de tarefas por dia.
 do $$ begin
@@ -766,17 +764,26 @@ create table if not exists public.assinaturas (
   pago_ate  timestamptz,
   cortesia_ate timestamptz
 );
-create table if not exists public.pedidos (
-  codigo   text        primary key,
-  dono     uuid        references auth.users (id) on delete set null, -- o valor continua contando depois que a conta some
-  periodo  text        not null check (periodo in ('mes', 'ano')),
-  valor    int         not null,
-  nota     text        not null default '' check (length(nota) <= 200),
-  estado   text        not null default 'aberto' check (estado in ('aberto', 'aprovado', 'recusado')),
-  criado   timestamptz not null default now(),
-  decidido timestamptz
+-- Compras feitas na Play Store. Quem escreve aqui é só a função do servidor (nuvem/funcoes/assinatura.ts), depois de conferir com o Google.
+create table if not exists public.compras (
+  token   text        primary key,  -- o recibo do Google
+  dono    uuid        not null references auth.users (id) on delete cascade,
+  plano   text        not null default '',  -- mensal, anual...
+  estado  text        not null check (estado in ('ativa', 'cancelada', 'carencia', 'suspensa', 'pausada', 'pendente', 'vencida')),
+  vence   timestamptz,
+  renova  boolean     not null default false,
+  teste   boolean     not null default false,  -- compra de testador, sem dinheiro de verdade
+  criado  timestamptz not null default now(),
+  visto   timestamptz not null default now()   -- última conferência com o Google
 );
-create unique index if not exists pedidos_aberto on public.pedidos (dono) where estado = 'aberto';
+create index if not exists compras_dono on public.compras (dono);
+-- O caminho antigo, de pedido e aprovação à mão, acabou. A tabela só sai se estiver vazia.
+drop function if exists public.pedir_assinatura(text, text), public.cancelar_pedido(), public.adm_pedidos(), public.adm_decidir(text, boolean);
+do $$ declare tem boolean := false; begin
+  if to_regclass('public.pedidos') is null then return; end if;
+  execute 'select exists (select 1 from public.pedidos)' into tem;
+  if not tem then drop table public.pedidos; end if;
+end $$;
 create table if not exists public.visitas (
   dono uuid not null references auth.users (id) on delete cascade,
   dia  date not null,
@@ -788,7 +795,7 @@ create table if not exists public.registro_admin (
   quem uuid, acao text not null, alvo text, detalhe jsonb, quando timestamptz not null default now()
 );
 do $$ declare t text; begin
-  foreach t in array array['admins', 'plataforma', 'assinaturas', 'pedidos', 'visitas', 'registro_admin'] loop
+  foreach t in array array['admins', 'plataforma', 'assinaturas', 'compras', 'visitas', 'registro_admin'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from anon, authenticated', t);
   end loop;
@@ -809,6 +816,9 @@ create or replace function interno.plano(p uuid) returns table (tipo text, ate t
   where x.ate > now() order by x.o limit 1
 $$;
 
+create or replace function interno.dono_loja(p uuid) returns text language sql immutable set search_path = '' as
+  $$ select encode(sha256(convert_to(p::text, 'UTF8')), 'hex') $$;
+
 create or replace function public.config_publica() returns jsonb
 language sql stable security definer set search_path = '' as $$ select to_jsonb(p) - 'id' from public.plataforma p $$;
 
@@ -822,7 +832,10 @@ begin
     'tipo', coalesce((select tipo from interno.plano(eu)), 'gratuito'),
     'ate', (select case when ate = 'infinity' then null else extract(epoch from ate) * 1000 end from interno.plano(eu)),
     'teste_usado', exists (select 1 from public.assinaturas where dono = eu and teste_em is not null),
-    'pedido', (select jsonb_build_object('codigo', codigo, 'periodo', periodo, 'valor', valor, 'estado', estado) from public.pedidos where dono = eu and estado <> 'aprovado' and criado > now() - interval '30 days' order by criado desc limit 1)
+    -- Código embaralhado da conta: vai junto da compra, para o Google dizer de quem ela é sem saber quem é a pessoa.
+    'dono', interno.dono_loja(eu),
+    'compra', (select jsonb_build_object('plano', plano, 'estado', estado, 'renova', renova, 'vence', extract(epoch from vence) * 1000, 'visto', extract(epoch from visto) * 1000)
+      from public.compras where dono = eu order by (estado in ('ativa', 'cancelada', 'carencia') and vence > now()) desc, vence desc nulls last limit 1)
   ) into r;
   return r;
 end $$;
@@ -840,21 +853,31 @@ begin
   return case when found then 'ok' else 'usado' end;
 end $$;
 
-create or replace function public.pedir_assinatura(qual text, recado text) returns text
+-- As duas funções abaixo são só da função do servidor: o app não consegue chamar.
+create or replace function public.loja_recibos(p_dono uuid) returns setof text
+language sql stable security definer set search_path = '' as
+  $$ select token from public.compras where dono = p_dono and coalesce(vence, now()) > now() - interval '90 days' order by visto desc limit 5 $$;
+-- Guarda o que o Google respondeu sobre uma compra e acerta o Premium da pessoa. Uma compra vale para uma conta só.
+create or replace function public.loja_gravar(p_dono uuid, p_token text, p_anterior text, p_conta text, p_plano text, p_estado text, p_vence timestamptz, p_renova boolean, p_teste boolean) returns text
 language plpgsql security definer set search_path = '' as $$
-declare c public.plataforma; v int; cod text;
+declare de uuid;
 begin
-  if auth.uid() is null then return 'entrar'; end if;
-  select * into c from public.plataforma;
-  v := case qual when 'mes' then c.preco_mes when 'ano' then c.preco_ano else 0 end;
-  if not c.cobrar or v = 0 then return 'fechado'; end if;
-  delete from public.pedidos where dono = auth.uid() and estado = 'aberto';
-  cod := upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8));
-  insert into public.pedidos (codigo, dono, periodo, valor, nota) values (cod, auth.uid(), qual, v, left(coalesce(recado, ''), 200));
-  return 'ok:' || cod;
+  select dono into de from public.compras where token = p_token;
+  if de is not null and de <> p_dono then return 'outra_conta'; end if;
+  -- Compra nova que saiu de outra conta que ainda existe: fica para ela.
+  if de is null and coalesce(p_conta, '') <> '' and p_conta <> interno.dono_loja(p_dono) and exists (select 1 from auth.users where interno.dono_loja(id) = p_conta) then return 'outra_conta'; end if;
+  insert into public.compras as c (token, dono, plano, estado, vence, renova, teste) values (p_token, p_dono, coalesce(p_plano, ''), p_estado, p_vence, coalesce(p_renova, false), coalesce(p_teste, false))
+  on conflict (token) do update set plano = case when excluded.plano = '' then c.plano else excluded.plano end, estado = excluded.estado, vence = coalesce(excluded.vence, c.vence), renova = excluded.renova, visto = now()
+    where c.dono = excluded.dono;
+  if not found then return 'outra_conta'; end if;
+  -- A compra que esta substituiu deixa de contar.
+  if coalesce(p_anterior, '') <> '' and p_estado <> 'pendente' then update public.compras set estado = 'vencida', renova = false, visto = now() where token = p_anterior and dono = p_dono and token <> p_token; end if;
+  insert into public.assinaturas as a (dono, pago_ate) select p_dono, max(vence) from public.compras where dono = p_dono and estado in ('ativa', 'cancelada', 'carencia')
+  on conflict (dono) do update set pago_ate = excluded.pago_ate;
+  return 'ok';
 end $$;
-create or replace function public.cancelar_pedido() returns void
-language sql security definer set search_path = '' as $$ delete from public.pedidos where dono = auth.uid() and estado = 'aberto'; $$;
+revoke all on function public.loja_recibos(uuid), public.loja_gravar(uuid, text, text, text, text, text, timestamptz, boolean, boolean) from public, anon, authenticated;
+grant execute on function public.loja_recibos(uuid), public.loja_gravar(uuid, text, text, text, text, text, timestamptz, boolean, boolean) to service_role;
 
 -- Daqui para baixo, só administradores. Toda ação que muda algo fica em registro_admin.
 create or replace function public.adm_resumo() returns jsonb
@@ -873,13 +896,14 @@ begin
     'ficam_de', (select count(*) from auth.users where created_at between now() - interval '37 days' and now() - interval '8 days'),
     'ficam', (select count(*) from auth.users u where created_at between now() - interval '37 days' and now() - interval '8 days' and exists (select 1 from public.visitas where dono = u.id and dia > h - 7)),
     'assinantes', (select count(*) from public.assinaturas where pago_ate > now()),
+    'renovam', (select count(distinct dono) from public.compras where estado in ('ativa', 'carencia') and renova and vence > now() and not teste),
+    'saindo', (select count(distinct dono) from public.compras where vence > now() and estado in ('ativa', 'cancelada') and not renova and not teste),
+    'falharam', (select count(distinct dono) from public.compras where estado in ('carencia', 'suspensa') and not teste),
+    'compras_teste', (select count(distinct dono) from public.compras where teste and vence > now()),
     'cortesias', (select count(*) from public.assinaturas where cortesia_ate > now()),
     'em_teste', (select count(*) from public.assinaturas a where teste_ate > now() and not coalesce(pago_ate > now(), false)),
     'testes', (select count(*) from public.assinaturas where teste_em is not null),
-    'converteram', (select count(*) from public.assinaturas a where teste_em is not null and exists (select 1 from public.pedidos where dono = a.dono and estado = 'aprovado' and decidido >= a.teste_em)),
-    'receita30', (select coalesce(sum(valor), 0) from public.pedidos where estado = 'aprovado' and decidido > now() - interval '30 days'),
-    'receita', (select coalesce(sum(valor), 0) from public.pedidos where estado = 'aprovado'),
-    'pendentes', (select count(*) from public.pedidos where estado = 'aberto'),
+    'converteram', (select count(*) from public.assinaturas a where teste_em is not null and exists (select 1 from public.compras where dono = a.dono and not teste and criado >= a.teste_em)),
     'denuncias', (select count(*) from public.denuncias d join public.perfis p on p.id = d.para where not p.suspenso),
     'respostas', (select count(*) from public.itens where tipo = 'logs' and not apagado),
     'no_ranking', (select count(*) from public.perfis),
@@ -912,7 +936,7 @@ begin
   on conflict (dono) do update set cortesia_ate = excluded.cortesia_ate;
   perform interno.anotar('cortesia', alvo::text, jsonb_build_object('dias', dias));
 end $$;
--- Encerra na hora assinatura, teste e cortesia.
+-- Encerra na hora teste, cortesia e o acesso pago. Uma assinatura que continua ativa na Play Store volta na próxima conferência: para acabar de vez, cancele no Play Console.
 create or replace function public.adm_encerrar(alvo uuid) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
@@ -928,29 +952,6 @@ begin
   perform interno.anotar(case when sim then 'suspender' else 'liberar' end, alvo::text, null);
 end $$;
 
-create or replace function public.adm_pedidos() returns jsonb
-language plpgsql stable security definer set search_path = '' as $$
-begin
-  perform interno.so_admin();
-  return coalesce((select jsonb_agg(x) from (select p.codigo, p.periodo, p.valor, p.nota, p.estado, extract(epoch from p.criado) * 1000 as criado, extract(epoch from p.decidido) * 1000 as decidido, u.email
-    from public.pedidos p left join auth.users u on u.id = p.dono order by (p.estado = 'aberto') desc, p.criado desc limit 100) x), '[]');
-end $$;
--- Aprovar soma o período ao que a pessoa ainda tiver pago.
-create or replace function public.adm_decidir(cod text, aprovar boolean) returns text
-language plpgsql security definer set search_path = '' as $$
-declare p public.pedidos;
-begin
-  perform interno.so_admin();
-  update public.pedidos set estado = case when aprovar then 'aprovado' else 'recusado' end, decidido = now() where codigo = cod and estado = 'aberto' and dono is not null returning * into p;
-  if p.codigo is null then return 'ja'; end if;
-  if aprovar then
-    insert into public.assinaturas (dono, pago_ate) values (p.dono, now() + case p.periodo when 'ano' then interval '1 year' else interval '1 month' end)
-    on conflict (dono) do update set pago_ate = greatest(coalesce(public.assinaturas.pago_ate, now()), now()) + case p.periodo when 'ano' then interval '1 year' else interval '1 month' end;
-  end if;
-  perform interno.anotar(case when aprovar then 'aprovar' else 'recusar' end, p.dono::text, jsonb_build_object('codigo', cod, 'valor', p.valor));
-  return 'ok';
-end $$;
-
 create or replace function public.adm_config(nova jsonb) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 begin
@@ -959,7 +960,7 @@ begin
     limite_vidas = case when nova ? 'limite_vidas' then (nova->>'limite_vidas')::int else limite_vidas end, horas_vida = coalesce((nova->>'horas_vida')::int, horas_vida),
     limite_puzzles = case when nova ? 'limite_puzzles' then (nova->>'limite_puzzles')::int else limite_puzzles end, limite_analises = case when nova ? 'limite_analises' then (nova->>'limite_analises')::int else limite_analises end,
     gratis_linhas = case when nova ? 'gratis_linhas' then (nova->>'gratis_linhas')::int else gratis_linhas end, gratis_unidades = case when nova ? 'gratis_unidades' then (nova->>'gratis_unidades')::int else gratis_unidades end,
-    dias_teste = (nova->>'dias_teste')::int, preco_mes = (nova->>'preco_mes')::int, preco_ano = (nova->>'preco_ano')::int, pagamento = coalesce(nova->>'pagamento', ''), link = coalesce(nova->>'link', '');
+    dias_teste = (nova->>'dias_teste')::int;
   perform interno.anotar('config', null, nova);
   return public.config_publica();
 end $$;
@@ -981,12 +982,12 @@ begin
 end $$;
 
 do $$ declare f text; begin
-  foreach f in array array['config_publica()', 'meu_plano()', 'comecar_teste()', 'pedir_assinatura(text,text)', 'cancelar_pedido()', 'adm_resumo()', 'adm_pessoas(text,text,int)', 'adm_cortesia(uuid,int)', 'adm_encerrar(uuid)', 'adm_suspender(uuid,boolean)', 'adm_pedidos()', 'adm_decidir(text,boolean)', 'adm_config(jsonb)', 'adm_denuncias()', 'adm_arquivar(uuid)'] loop
+  foreach f in array array['config_publica()', 'meu_plano()', 'comecar_teste()', 'adm_resumo()', 'adm_pessoas(text,text,int)', 'adm_cortesia(uuid,int)', 'adm_encerrar(uuid)', 'adm_suspender(uuid,boolean)', 'adm_config(jsonb)', 'adm_denuncias()', 'adm_arquivar(uuid)'] loop
     execute format('revoke all on function public.%s from public, anon', f);
     execute format('grant execute on function public.%s to authenticated', f);
   end loop;
 end $$;
-grant execute on function public.config_publica() to anon; -- limites e preços aparecem antes do login
+grant execute on function public.config_publica() to anon; -- os limites aparecem antes do login
 
 -- ---------- partidas pela internet ----------
 -- O servidor guarda os lances e o relógio. Quem confere se o lance é legal são os dois aparelhos: um lance impossível é recusado por quem recebe.

@@ -33,7 +33,14 @@ Para criar uma chave: `keytool -genkeypair -storetype PKCS12 -keystore chave.p12
 
 Variáveis opcionais, na mesma tela de `NUVEM_URL`:
 - `NA_LOJA` com valor `true`, quando o app estiver na Play Store: o botão passa a abrir a loja, e o convite chega sozinho depois de instalar.
+- `CONTATO`, com o e-mail que aparece na política de privacidade e na página de excluir a conta. Use um criado só para o app. A Play Store exige.
 - `PAGINA`, com o endereço completo terminado em `/`, se você usar um domínio seu.
+
+A mesma publicação cria os dois endereços que o Play Console pede:
+- Política de privacidade: `https://SEU_USUARIO.github.io/NOME_DO_REPOSITORIO/privacidade/`
+- Exclusão de conta: `https://SEU_USUARIO.github.io/NOME_DO_REPOSITORIO/excluir-conta/`
+
+Para mudar o texto, edite `web/site/privacidade.html` e `web/site/excluir-conta.html` e rode `node build.mjs` em `web`.
 
 ## Trocar o nome
 

@@ -175,16 +175,17 @@ class Conta(private val tela: MainActivity, private val cofre: Cofre) {
         if (token != null) Thread { http("POST", "$url/auth/v1/logout?scope=local", "{}", token) }.start()
     }
 
-    /** Pede algo ao banco em nome de quem entrou. [caminho] é relativo a /rest/v1/. */
+    /** Pede algo ao servidor em nome de quem entrou. [caminho] é relativo a /rest/v1/. Com "fn/" na frente, é uma função do servidor. */
     fun pedir(metodo: String, caminho: String, corpo: String): Resposta {
         if (!ligada()) return Resposta(0, "")
-        // Limites e preços são públicos e aparecem antes do login.
-        if (caminho == "rpc/config_publica") return http(metodo, "$url/rest/v1/$caminho", corpo, null)
+        val destino = if (caminho.startsWith("fn/")) "$url/functions/v1/${caminho.removePrefix("fn/")}" else "$url/rest/v1/$caminho"
+        // Limites são públicos e aparecem antes do login.
+        if (caminho == "rpc/config_publica") return http(metodo, destino, corpo, null)
         val token = acesso(false) ?: return Resposta(401, "")
-        val r = http(metodo, "$url/rest/v1/$caminho", corpo, token)
+        val r = http(metodo, destino, corpo, token)
         if (r.status != 401) return r
         val novo = acesso(true) ?: return r
-        return http(metodo, "$url/rest/v1/$caminho", corpo, novo)
+        return http(metodo, destino, corpo, novo)
     }
 
     /** Token válido; renova quando falta menos de um minuto. Um pedido por vez, porque cada renovação só vale uma vez. */

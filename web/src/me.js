@@ -51,7 +51,7 @@ export function me(U) {
     <div class="fld"><span>Animações</span>${seg('anim', [['full', 'Todas'], ['soft', 'Suaves'], ['off', 'Desligadas']], cfg.anim || 'full')}</div>
     <div class="fld"><span>Cartão novo</span>${seg('apresenta', [['sim', 'Mostrar antes'], ['nao', 'Perguntar direto']], cfg.apresenta === false ? 'nao' : 'sim')}<p class="tip">Mostrar antes: você lê a resposta uma vez, e a pergunta vem um pouco depois.</p></div>
     <div class="fld"><span>Sons</span>${seg('som', [['on', 'Ligados'], ['low', 'Baixos'], ['off', 'Desligados']], cfg.som || 'on')}<label class="chk"><input type="checkbox" data-vib ${cfg.vibra === false ? '' : 'checked'}> Vibrar de leve nas respostas</label><p class="tip">Seguem o volume de mídia do celular.</p></div>
-    <p class="tip">${U.signed?.() ? 'Perfil, cartões e medalhas acompanham sua conta.' : 'Seu perfil fica guardado neste aparelho e entra no backup.'}</p></main>`
+    <p class="tip">${U.signed?.() ? 'Perfil, cartões e medalhas acompanham sua conta.' : 'Seu perfil fica guardado neste aparelho e entra no backup.'}</p>${U.politica() ? `<button class="line" data-a="politica">Política de privacidade</button>` : ''}</main>`
   }
   const set = o => setCfg({ profile: { ...P(), ...o } })
   Object.assign(A, {

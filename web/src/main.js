@@ -323,6 +323,7 @@ V.set = () => {
   <section class="block"><h2>Aparência</h2>${seg('theme', [['auto', 'Do sistema'], ['light', 'Claro'], ['dark', 'Escuro']], cfg.theme)}</section>
   <section class="block"><h2>Importar e guardar</h2><button class="soft" data-a="import">Importar arquivo</button><p class="tip">Aceita o backup que o próprio app salva (.json). Partidas em PGN entram pela tela Minhas partidas.</p>
     <button class="soft" data-a="export">Salvar backup</button><p class="tip">Tudo fica só neste aparelho. Salve um backup de vez em quando, no Drive por exemplo.</p></section>
+  ${U.politica() ? `<button class="line" data-a="politica">${ic(I.file)} Política de privacidade</button>` : ''}
   <p class="tip legal">Peças de xadrez: Cburnett e Rfc1394, Wikimedia Commons, CC BY-SA 3.0. Engine: Stockfish 19, GPL v3. Nomes de aberturas e a maior parte dos problemas: acervo aberto do Lichess, CC0. Figuras: Fluent Emoji, da Microsoft, licença MIT. O Capivarada não tem ligação com o Chess.com nem com o Lichess.</p>${(() => { let r = ''; try { r = N.codigo() } catch {} return r ? `<button class="mini" data-a="verCodigo" data-v="${esc(r)}">Capivarada é software livre, GPL v3. Ver o código</button>` : '' })()}</main>`
 }
 

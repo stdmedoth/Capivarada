@@ -31,15 +31,46 @@ Crie sua conta no app e, no **SQL Editor**, rode uma vez, com o seu e-mail:
 insert into public.admins select id from auth.users where email = 'seu@email.com' on conflict do nothing;
 ```
 
-Feche e abra o app. Em **Perfil** e em **Ajustes** aparece **Administração**: estatísticas, pessoas, pagamentos, planos e denúncias. Ninguém vira administrador pelo app, e tudo o que um administrador muda fica na tabela `registro_admin`.
+Feche e abra o app. Em **Perfil** e em **Ajustes** aparece **Administração**: estatísticas, pessoas, planos e denúncias. Ninguém vira administrador pelo app, e tudo o que um administrador muda fica na tabela `registro_admin`.
 
 ## 3. Planos e pagamento
 
 Os planos começam **desligados**: todo mundo usa tudo. Ao ligar **Usar planos**, o gratuito fica com a primeira unidade de Fundamentos e de cada curso de Finais, 2 linhas por abertura, 10 puzzles e 1 análise por dia. O Premium e o teste grátis abrem tudo.
 
-Em **Administração > Planos** você muda esses limites, pode ligar vidas, dias de teste, preços e como a pessoa paga. O caminho hoje é manual: a pessoa pede, paga pelo Pix ou pelo link com o código do pedido, e você aprova em **Pagamentos**. O Premium entra sozinho e vale pelo período pago, sem renovar.
+Em **Administração > Planos** você muda esses limites, pode ligar vidas e os dias de teste. O preço se define no Play Console, e a cobrança é toda da Play Store: renova sozinha, e a pessoa cancela por lá.
 
-**Na Play Store isso não pode:** assinatura digital dentro do app precisa passar pela cobrança do Google. Para a versão da loja, deixe os preços vazios até essa integração existir.
+### Ligar a cobrança da Play Store
+
+Faça quando for vender. Até lá, deixe **Usar planos** desligado: todo mundo usa tudo.
+
+**No Play Console**
+
+1. Diga que a conta vai ganhar dinheiro e crie o **perfil de pagamentos**. A partir daí seu endereço aparece na loja.
+2. Envie o `Capivarada.aab` para o **teste interno**. O Google só deixa criar a assinatura depois de receber uma versão com cobrança.
+3. Em **Monetizar com o Google Play > Produtos > Assinaturas**, crie a assinatura com o código **`premium`**, exatamente assim.
+4. Dentro dela, crie os planos básicos de renovação automática, por exemplo `mensal` (1 mês) e `anual` (1 ano), ponha os preços e **ative** cada um.
+
+**No Google Cloud** (console.cloud.google.com)
+
+5. Procure **Google Play Android Developer API** e clique em **Ativar**.
+6. Em **IAM e administrador > Contas de serviço**, crie uma conta, por exemplo `capivarada-loja`. Não precisa dar papel nenhum. Abra a conta, vá em **Chaves > Adicionar chave > JSON** e guarde o arquivo. Ele é secreto: não coloque no GitHub nem mande para ninguém.
+7. De volta ao Play Console, em **Usuários e permissões**, convide o e-mail dessa conta de serviço e dê duas permissões: **Ver dados financeiros, pedidos e respostas da pesquisa de cancelamento** e **Gerenciar pedidos e assinaturas**.
+
+**No Supabase**
+
+8. No **SQL Editor**, rode `nuvem/banco.sql` de novo.
+9. Em **Edge Functions**, crie uma função pelo editor do site com o nome **`assinatura`**, apague o exemplo, cole o conteúdo de `nuvem/funcoes/assinatura.ts` e publique. Nos ajustes dela, **desligue a verificação de JWT**: a própria função confere quem está pedindo.
+10. Em **Edge Functions > Secrets**, crie o segredo **`GOOGLE_CONTA`** e cole o conteúdo inteiro do arquivo JSON.
+
+**Conferir**
+
+11. No app, em **Administração > Planos**, o bloco **Assinatura na Play Store** diz o que está pronto e o que falta.
+12. No Play Console, em **Configurações > Teste de licença**, coloque seu e-mail. Instale o app pelo link do teste interno e assine: para testador, a compra é de mentira e renova em minutos.
+13. Só então ligue **Usar planos**.
+
+O app instalado pelo APK do GitHub não mostra preços: a cobrança só funciona em quem instalou pela Play Store.
+
+**Como funciona.** O app abre a compra; a função pergunta ao Google se o recibo vale, guarda em `compras` e libera o Premium. Renovação, cancelamento e reembolso são conferidos quando a pessoa abre o app, no máximo uma vez por dia. Uma assinatura vale para uma conta do Capivarada.
 
 ## 4. Entrar com Google (opcional)
 

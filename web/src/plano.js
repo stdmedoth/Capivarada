@@ -1,10 +1,12 @@
-// Plano gratuito e premium. As regras e os preços vêm do servidor, onde o administrador os define.
+// Plano gratuito e premium. As regras vêm do servidor, onde o administrador as define. O preço e a cobrança são da Play Store.
 import { N, db, cfg, setCfg, myCourses } from './store.js'
 import * as P from './pontos.js'
 import { esc } from './render.js'
 import { art } from './art.js'
+import { som } from './som.js'
+import { confetti } from './fx.js'
+import { boneco } from './elenco.js'
 
-export const reais = c => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 const DIA = 864e5, dt = t => new Date(t).toLocaleDateString('pt-BR')
 export function planos(U) {
   const { V, A, after, btnIc, go, back, draw, top, toast, fail, sheet, closeSheet, pl } = U
@@ -19,9 +21,55 @@ export function planos(U) {
   let indo = 0
   U.planoSync = async () => {
     if (!U.cloudOn() || indo) return; indo = 1
-    try { const antes = JSON.stringify([premium(), Z().admin, C()]); const z = U.signed() ? await U.cloudCall('POST', 'rpc/meu_plano', {}) : { config: await U.cloudCall('POST', 'rpc/config_publica', {}) }; if (z) setCfg({ plano: { ...z, em: Date.now() } }, true); if (antes !== JSON.stringify([premium(), Z().admin, C()]) && ['home', 'set', 'profile', 'premium'].includes(top().s)) draw() } catch (e) { console.warn(e) } finally { indo = 0 }
+    try { const antes = JSON.stringify([premium(), Z().admin, C()]); const z = U.signed() ? await U.cloudCall('POST', 'rpc/meu_plano', {}) : { config: await U.cloudCall('POST', 'rpc/config_publica', {}) }; if (z) setCfg({ plano: { ...z, em: Date.now() } }, true); if (antes !== JSON.stringify([premium(), Z().admin, C()]) && ['home', 'set', 'profile', 'premium'].includes(top().s)) draw(); confereCompra() } catch (e) { console.warn(e) } finally { indo = 0 }
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - (Z().em || 0) > 18e5) U.planoSync() })
+
+  U.politica = () => { try { const p = N.pagina?.(); return p ? p.replace(/\/?$/, '/') + 'privacidade/' : '' } catch { return '' } }
+  // ---------- Play Store ----------
+  // O app abre a compra; o servidor confere com o Google e só então libera o Premium.
+  const L = { planos: null, erro: null, pronta: null, motivo: '', vendo: 0, busca: 0 }
+  const naTela = () => top().s === 'premium' ? draw() : top().s === 'admin' && U.lojaPinta?.()
+  const funcao = o => U.cloudCall('POST', 'fn/assinatura', o)
+  U.lojaEstado = () => L
+  U.lojaVer = async () => {
+    if (N.lojaPlanos) N.lojaPlanos(); else { L.planos = []; L.erro = 3 }
+    if (U.signed()) try { const r = await funcao({ acao: 'pronta' }); L.pronta = !!r?.ok; L.motivo = r?.motivo || '' } catch (e) { L.pronta = false; L.motivo = /erro 404/.test(e.message) ? 'sem_funcao' : /conex/i.test(e.message) ? 'rede' : 'erro' }
+    naTela()
+  }
+  const FALHA = { outra_conta: ['Assinatura de outra conta', 'Esta assinatura da Play Store já está ligada a outra conta do Capivarada. Entre naquela conta para usar.'], pendente: ['Pagamento pendente', 'A Play Store ainda está esperando o pagamento. Assim que ele cair, o Premium entra sozinho.'], suspensa: ['Pagamento recusado', 'A Play Store não conseguiu cobrar. Atualize a forma de pagamento por lá para voltar ao Premium.'], nada: ['Nenhuma assinatura encontrada', 'Confira se a Play Store deste celular está na mesma conta do Google em que você assinou.'] }
+  /** modo: 'compra' (acabou de pagar), 'restaura' (pediu para procurar) ou '' (conferência silenciosa). */
+  async function confirma(tokens, modo) {
+    if (L.vendo) return; L.vendo = 1; if (modo) naTela()
+    try {
+      const antes = premium(), r = await funcao({ acao: 'conferir', tokens }); if (!r?.ok) throw new Error(r?.motivo || 'erro')
+      L.vendo = 0; indo = 0; L.busca = Date.now(); await U.planoSync(); if (modo || antes !== premium()) draw()
+      if (r.resultado === 'ativa') { if (modo) { som('medalha', 1); confetti(true); sheet(`<div class="ganhou"><span class="quemb grande">${boneco('capi', { h: 'feliz', n: 7 })}</span><h2>Você é Premium</h2><p>Tudo aberto, sem limite. Bom treino!</p></div><button class="cta wide" data-a="closeSheet">Começar</button>`) } }
+      else if (modo) { const [h, t] = FALHA[r.resultado] || FALHA.nada; sheet(`<h2>${h}</h2><p>${t}</p><button class="cta wide" data-a="closeSheet">Entendi</button>`) }
+    } catch (e) {
+      L.vendo = 0; console.warn(e); if (!modo) return; naTela()
+      sheet(modo === 'compra' ? '<h2>Falta só confirmar</h2><p>Sua compra foi feita, mas não consegui confirmar agora. Tento de novo sozinho quando você abrir o app. Se não der certo em 3 dias, o Google devolve o dinheiro.</p><button class="cta wide" data-a="lojaRestaura">Tentar de novo</button><button class="ghost" data-a="closeSheet">Fechar</button>' : '<h2>Não consegui conferir</h2><p>Veja sua conexão e tente de novo em alguns minutos.</p><button class="cta wide" data-a="closeSheet">Entendi</button>')
+    }
+  }
+  /** De tempos em tempos: compra feita e não confirmada, renovação, cancelamento e reembolso. */
+  function confereCompra() {
+    const z = Z(), c = z.compra; if (!U.signed() || Date.now() - L.busca < 36e5 * 6 && !(c?.renova && Date.now() > c.vence && Date.now() - L.busca > 3e5)) return
+    if (!vale() && !c) return
+    L.busca = Date.now(); L.modo = ''; N.lojaCompras ? N.lojaCompras() : velha() && confirma([], '')
+  }
+  const velha = () => { const c = Z().compra; return !!c && c.estado !== 'vencida' && (Date.now() - c.visto > 72e6 || Date.now() > c.vence) }
+  window.__loja = (q, d) => {
+    if (q === 'planos') { L.planos = d.lista || []; L.erro = d.erro ?? null; naTela() }
+    else if (q === 'compra') { const P = d.lista.filter(x => x.paga).map(x => x.token); P.length ? confirma(P, 'compra') : sheet(`<h2>${FALHA.pendente[0]}</h2><p>${FALHA.pendente[1]}</p><button class="cta wide" data-a="closeSheet">Entendi</button>`) }
+    else if (q === 'compras') {
+      const modo = L.modo; L.modo = ''; if (d.erro != null && modo) return toast('Não consegui falar com a Play Store.', true)
+      const P = (d.lista || []).filter(x => x.paga), minhas = P.filter(x => !x.dono || !Z().dono || x.dono === Z().dono)
+      if (modo) confirma(P.map(x => x.token), modo); else if (minhas.some(x => !x.vista) || minhas.length && !(premium() && Z().tipo === 'assinatura') || velha()) confirma(minhas.map(x => x.token), '')
+    } else if (q === 'erro' && d.codigo !== 1) {
+      if (d.codigo === 7) { L.modo = 'restaura'; return N.lojaCompras() }
+      toast({ 2: 'A Play Store está sem conexão. Tente de novo.', 12: 'A Play Store está sem conexão. Tente de novo.', '-1': 'A Play Store fechou. Tente de novo.', 3: 'A Play Store não está disponível neste celular.', 4: 'Esta assinatura não está disponível para você agora.' }[d.codigo] || 'A compra não foi concluída. Nada foi cobrado.', true)
+    }
+  }
 
   // ---------- vidas ----------
   // Errar em lição, prova ou lista custa uma vida. Elas voltam com o tempo, e revisar também devolve.
@@ -78,26 +126,37 @@ export function planos(U) {
 
   const dia = n => n == null ? 'Sem limite' : n
   V.premium = v => {
-    const z = Z(), c = C(), p = premium(), logado = U.signed(), ped = z.pedido
+    const z = Z(), c = C(), p = premium(), logado = U.signed()
     const bar = `<div class="bar">${btnIc('back', 'back', 'Voltar')}<span></span></div>`
     if (!vale()) return `${bar}<header class="hero"><h1>Tudo liberado</h1><p class="sub">Este app está sem limites agora. Aproveite.</p></header>`
-    const vende = c.preco_mes || c.preco_ano, ano = c.preco_ano && c.preco_mes ? Math.round(100 - c.preco_ano / (c.preco_mes * 12) * 100) : 0
     return `${bar}<header class="hero"><h1>${p && z.tipo !== 'teste' ? 'Você é Premium' : 'Treine sem limite'}</h1><p class="sub">${p ? (z.ate ? `${z.tipo === 'teste' ? 'Seu teste vai' : 'Seu acesso vai'} até ${dt(z.ate)}.` : 'Seu acesso não tem data para acabar.') : c.limite_vidas != null ? 'Erre quantas vezes precisar. No Premium, as vidas não acabam.' : 'Todas as aberturas, todos os cursos, puzzles e análises à vontade.'}</p></header><main class="form">
     <section class="block"><table class="compara"><tr><td></td><th>Gratuito</th><th>Premium</th></tr>${c.limite_vidas != null ? `<tr><td>Vidas</td><td>${c.limite_vidas}, uma volta a cada ${c.horas_vida || 4}h</td><td>Sem limite</td></tr>` : ''}<tr><td>Linhas por abertura</td><td>${c.gratis_linhas ?? 'Todas'}</td><td>Todas, e as matadoras</td></tr><tr><td>Fundamentos e finais</td><td>${c.gratis_unidades == null ? 'Tudo' : pl(c.gratis_unidades, 'unidade', 'unidades')}</td><td>Tudo</td></tr><tr><td>Puzzles por dia</td><td>${dia(c.limite_puzzles)}</td><td>Sem limite</td></tr><tr><td>Análises de partida por dia</td><td>${dia(c.limite_analises)}</td><td>Sem limite</td></tr><tr><td>Robôs, online e lembretes</td><td>Sim</td><td>Sim</td></tr></table></section>
     ${!p && c.dias_teste && !z.teste_usado ? `<button class="cta wide" data-a="${logado ? 'testar' : 'login'}">Testar grátis por ${pl(c.dias_teste, 'dia', 'dias')}</button><p class="tip">Sem pagamento e sem cobrança no fim. Depois, você volta sozinho para o gratuito.</p>` : ''}
-    ${ped?.estado === 'aberto' ? `<section class="block"><h2>Pagamento em análise</h2><p>Pedido <b>${esc(ped.codigo)}</b>, ${reais(ped.valor)}. Assim que o pagamento for conferido, o Premium entra sozinho.</p>${pagar(c, ped)}<button class="soft" data-a="planoRe">Já foi aprovado? Conferir</button><button class="ghost" data-a="desistir">Cancelar pedido</button></section>`
-      : vende ? `<section class="block"><h2>${p && z.tipo === 'assinatura' ? 'Renovar' : 'Assinar'}</h2>${ped?.estado === 'recusado' ? '<p class="note">Não encontramos o pagamento do último pedido. Se você pagou, faça um novo e escreva o nome de quem pagou.</p>' : ''}<div class="precos">${c.preco_mes ? `<button data-a="assinar" data-v="mes"><b>${reais(c.preco_mes)}</b><span>por 1 mês</span></button>` : ''}${c.preco_ano ? `<button data-a="assinar" data-v="ano"><b>${reais(c.preco_ano)}</b><span>por 1 ano${ano > 0 ? `, ${ano}% menos` : ''}</span></button>` : ''}</div><p class="tip">Não renova sozinho. ${p && z.tipo === 'assinatura' ? 'O período novo soma ao que você já tem.' : 'Quando acabar, você decide se continua.'}</p></section>` : p ? '' : '<p class="empty">A assinatura abre em breve.</p>'}</main>`
+    ${venda()}</main>`
   }
-  const pagar = (c, ped) => `${c.pagamento ? `<div class="pix"><p>${esc(c.pagamento).replace(/\n/g, '<br>')}</p><button class="soft" data-a="copiaPix">Copiar</button></div>` : ''}${c.link ? '<button class="cta wide" data-a="irPagar">Abrir página de pagamento</button>' : ''}<p class="tip">Escreva o código ${esc(ped.codigo)} na descrição do pagamento.</p>`
-  after.premium = v => { if (!v.lido) { v.lido = 1; U.planoSync() } }
+  const TEMPO = { P1W: ['por semana', '1 semana'], P1M: ['por mês', '1 mês'], P3M: ['a cada 3 meses', '3 meses'], P6M: ['a cada 6 meses', '6 meses'], P1Y: ['por ano', '1 ano'] }, MESES = { P1M: 1, P3M: 3, P6M: 6, P1Y: 12 }
+  const prazo = p => { const m = /^P(\d+)([DWMY])$/.exec(p); return m ? pl(+m[1], ...{ D: ['dia', 'dias'], W: ['semana', 'semanas'], M: ['mês', 'meses'], Y: ['ano', 'anos'] }[m[2]]) : p }
+  function venda() {
+    const z = Z(), x = z.compra, gerir = t => `<button class="soft wide" data-a="lojaGerir">${t}</button>`
+    if (L.vendo) return '<section class="block"><h2>Confirmando sua compra</h2><p>Só um instante.</p></section>'
+    if (premium() && z.tipo === 'assinatura') return `<section class="block"><h2>Sua assinatura</h2><p>${x?.estado === 'carencia' ? 'A Play Store não conseguiu cobrar a renovação. Atualize a forma de pagamento para não perder o Premium.' : x?.renova ? `Renova sozinha em ${dt(z.ate)}.` : `Está cancelada. Você usa o Premium até ${dt(z.ate)}, sem nova cobrança.`}</p>${gerir(x?.estado === 'carencia' ? 'Atualizar pagamento' : x?.renova ? 'Mudar ou cancelar na Play Store' : 'Ver na Play Store')}</section>`
+    if (premium() && z.tipo === 'cortesia') return ''
+    if (x?.estado === 'suspensa') return `<section class="block"><h2>${FALHA.suspensa[0]}</h2><p>${FALHA.suspensa[1]}</p>${gerir('Abrir a Play Store')}<button class="ghost" data-a="lojaRestaura">Já atualizei, conferir</button></section>`
+    const vem = t => `<p class="empty">${t}</p>`
+    if (L.planos === null || U.signed() && L.pronta === null) return vem('Abrindo a Play Store…')
+    if (U.signed() && !L.pronta) return vem(L.motivo === 'rede' ? 'Sem conexão. Tente de novo mais tarde.' : 'A assinatura abre em breve.')
+    if (!L.planos.length) return vem(L.erro === 2 || L.erro === 12 || L.erro === -1 ? 'Sem conexão com a Play Store. Tente de novo mais tarde.' : 'A assinatura só aparece no app instalado pela Play Store.')
+    const O = [...L.planos].sort((a, b) => (MESES[a.periodo] || 0) - (MESES[b.periodo] || 0)), mes = O.find(o => o.periodo === 'P1M')
+    return `<section class="block"><h2>Assinar</h2><div class="precos">${O.map(o => { const m = MESES[o.periodo], menos = mes && m > 1 ? Math.round(100 - o.micros / (mes.micros * m) * 100) : 0; return `<button data-a="assinar" data-v="${esc(o.plano)}"><b>${esc(o.preco)}</b><span>${TEMPO[o.periodo]?.[0] || 'a cada ' + prazo(o.periodo)}${menos > 0 ? `, ${menos}% menos` : ''}</span>${o.gratis ? `<small>${prazo(o.gratis)} grátis antes da primeira cobrança</small>` : o.comeca ? `<small>${esc(o.comeca)} ${o.vezes > 1 ? `nas ${o.vezes} primeiras cobranças` : 'na primeira cobrança'}</small>` : ''}</button>` }).join('')}</div><p class="tip">A cobrança é feita pela Play Store e se renova sozinha pelo mesmo período até você cancelar. Cancele quando quiser, na Play Store.</p><button class="ghost" data-a="lojaRestaura">Já assinei, restaurar</button></section>`
+  }
+  after.premium = v => { if (!v.lido) { v.lido = 1; U.planoSync(); if (vale()) U.lojaVer() } }
   const rpc = (f, o = {}) => U.cloudCall('POST', 'rpc/' + f, o), vai = f => async v => { try { await f(v) } catch (e) { fail(e) } }
   Object.assign(A, {
     vidasVer: folha, vidaRever: () => { const n = CARTOES - (vd().r || 0); closeSheet(); const ids = Object.values(U.paraHoje()).reduce((s, x) => s + x.n, 0); ids ? A.study('*') : A.trMix(n) },
-    premium: () => { closeSheet(); if (top().s !== 'premium') go('premium') }, planoRe: vai(async () => { indo = 0; await U.planoSync(); draw(); toast(premium() ? 'Premium ativo' : 'Ainda em análise') }),
+    premium: () => { closeSheet(); if (top().s !== 'premium') go('premium') },
     testar: vai(async () => { closeSheet(); const r = await rpc('comecar_teste'); await U.planoSync(); draw(); toast({ ok: 'Teste ativo. Bons estudos!', usado: 'Esta conta já usou o teste.', ja_premium: 'Você já é Premium.', fechado: 'O teste não está disponível agora.', entrar: 'Entre na sua conta.' }[r], r !== 'ok') }),
-    assinar: q => { if (!U.signed()) return A.login(); const c = C(); sheet(`<h2>Premium por ${q === 'ano' ? '1 ano' : '1 mês'}: ${reais(q === 'ano' ? c.preco_ano : c.preco_mes)}</h2><label class="fld"><span>Nome de quem vai pagar</span><input id="pnome" maxlength="80" autocomplete="name"></label><p class="tip">Usamos o nome só para achar seu pagamento.</p><button class="cta wide" data-a="assinar2" data-v="${q}">Continuar</button><button class="ghost" data-a="closeSheet">Cancelar</button>`) },
-    assinar2: vai(async q => { const n = document.querySelector('#pnome').value.trim(); if (!n) return toast('Escreva o nome de quem vai pagar.', true); closeSheet(); const r = await rpc('pedir_assinatura', { qual: q, recado: n }); if (!r?.startsWith('ok')) return toast('A assinatura não está disponível agora.', true); await U.planoSync(); draw(true) }),
-    desistir: vai(async () => { await rpc('cancelar_pedido'); await U.planoSync(); draw() }), copiaPix: () => { N.copiar(C().pagamento); toast('Copiado') }, irPagar: () => N.site(C().link),
+    assinar: q => { if (!U.signed()) return A.login(); if (!Z().dono) { toast('Um instante, preparando.'); return U.planoSync() } N.lojaComprar(q, Z().dono) },
+    lojaRestaura: () => { closeSheet(); if (!U.signed()) return A.login(); if (!N.lojaCompras) return toast('A Play Store não está disponível aqui.', true); L.modo = 'restaura'; N.lojaCompras() }, lojaGerir: () => N.lojaGerir?.(), politica: () => N.site(U.politica()),
   })
   void back
 }

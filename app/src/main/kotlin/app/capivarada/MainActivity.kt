@@ -217,6 +217,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         ponte.voz.fechar()
+        ponte.loja.fechar()
         web.destroy()
         super.onDestroy()
     }

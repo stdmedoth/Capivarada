@@ -33,7 +33,16 @@ jobs:
           BASE: ${{ vars.PAGINA || steps.pages.outputs.base_url }}
           APK: https://github.com/${{ github.repository }}/releases/latest/download/Capivarada.apk
           NA_LOJA: ${{ vars.NA_LOJA }}
+          # E-mail que aparece na política de privacidade e na página de excluir a conta.
+          CONTATO: ${{ vars.CONTATO }}
         run: |
+          if printf '%s' "$CONTATO" | grep -Eq '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+$'; then
+            QUEM="<a href=\"mailto:${CONTATO}\">${CONTATO}</a>"
+          else
+            echo "::warning title=Falta o e-mail de contato::Crie a variável CONTATO em Settings > Secrets and variables > Actions > Variables. A Play Store exige um contato na política de privacidade."
+            QUEM="o e-mail do desenvolvedor, que está na página do Capivarada na Play Store"
+          fi
+          sed -i "s#__CONTATO__#${QUEM}#g" site/privacidade/index.html site/excluir-conta/index.html
           sed -i "s#__BASE__#${BASE%/}#g; s#__APK__#${APK}#g; s#__LOJA__#${NA_LOJA:-false}#g" site/index.html
 
       - uses: actions/upload-pages-artifact@v5

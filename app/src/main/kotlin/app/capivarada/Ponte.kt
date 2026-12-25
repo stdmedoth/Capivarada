@@ -18,6 +18,7 @@ class Ponte(private val tela: MainActivity) {
     private val cofre = Cofre(tela)
     val conta = Conta(tela, cofre)
     val voz = Voz(tela.applicationContext) { tela.js("window.__semVoz?.()") }
+    val loja = Loja(tela)
     private val midia = File(tela.filesDir, "midia").apply { mkdirs() }
 
     @JavascriptInterface
@@ -84,7 +85,23 @@ class Ponte(private val tela: MainActivity) {
     @JavascriptInterface
     fun novaSenha(senha: String) = conta.novaSenha(senha)
 
-    /** Abre um site no navegador: o link de pagamento definido pelo administrador. */
+    /** Preços da assinatura, com o valor que a Play Store cobra desta pessoa. A resposta chega em __loja('planos'). */
+    @JavascriptInterface
+    fun lojaPlanos() = loja.planos()
+
+    /** Abre a compra da Play Store. [dono] é um código embaralhado da conta, sem dado pessoal. */
+    @JavascriptInterface
+    fun lojaComprar(plano: String, dono: String) = loja.comprar(plano, dono)
+
+    /** Compras ativas nesta conta do Google. A resposta chega em __loja('compras'). */
+    @JavascriptInterface
+    fun lojaCompras() = loja.compras()
+
+    /** Tela da Play Store em que a pessoa cancela ou muda a forma de pagar. */
+    @JavascriptInterface
+    fun lojaGerir() = loja.gerir()
+
+    /** Abre um site no navegador. */
     @JavascriptInterface
     fun site(endereco: String) {
         if (endereco.startsWith("https://")) tela.abrirFora(Intent(Intent.ACTION_VIEW, Uri.parse(endereco)))

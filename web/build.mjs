@@ -23,6 +23,7 @@ const p = await build({ entryPoints: [here('site/pagina.js')], bundle: true, min
 const pj = p.outputFiles.find(f => f.path.endsWith('.js')).text.replace(/<\/script/gi, '<\\/script'), pc = p.outputFiles.find(f => f.path.endsWith('.css')).text
 mkdirSync(here('../site'), { recursive: true })
 writeFileSync(here('../site/index.html'), readFileSync(here('site/pagina.html'), 'utf8').replace('/*CSS*/', () => pc).replace('/*JS*/', () => pj))
+for (const x of ['privacidade', 'excluir-conta']) { mkdirSync(here('../site/' + x), { recursive: true }); writeFileSync(here(`../site/${x}/index.html`), readFileSync(here(`site/${x}.html`), 'utf8').replace('/*CSS*/', () => pc)) }
 mkdirSync(here('../app/src/main/assets'), { recursive: true })
 writeFileSync(here('../app/src/main/assets/index.html'), html)
 for (const x of ['js', 'wasm']) copyFileSync(here(`node_modules/stockfish/bin/stockfish-19-lite-single.${x}`), here(`../app/src/main/assets/engine.${x}`))
