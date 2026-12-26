@@ -37,7 +37,7 @@ export function treino(U) {
   let X = null
   const abre = (L, o = {}) => { X = { L, i: 0, ok: 0, p0: P.total(), run: 0, erros: 0, ...o }; prepara(); go('sessao'); if (X.fim) { const me = X; const t = setInterval(() => { if (X !== me || top().s !== 'sessao' || X.end) return clearInterval(t); const f = Math.max(0, me.fim - Date.now()), e = document.querySelector('#rel'); if (e) e.textContent = `${Math.floor(f / 6e4)}:${String(Math.floor(f / 1e3) % 60).padStart(2, '0')}`; if (!f) { acaba(); draw(true) } }, 250) } }
   const acaba = () => { X.end = true; if (X.corrida) { const era = cfg.rec?.tat || 0; X.rec = X.ok > era; if (X.rec) setCfg({ rec: { ...cfg.rec, tat: X.ok } }) } if (X.ok && (X.rec || !X.corrida && X.ok >= X.L.length * .8)) { som('fim', 0, .2); confetti(true) } U.conquistas?.() }
-  const fez = pt => { X.feito = true; X.n = (X.n || 0) + 1; X.ok += pt >= .5 ? 1 : 0; X.run = pt >= 1 ? X.run + 1 : 0; if (pt < .5) X.erros++; som(pt >= 1 ? 'certo' : pt ? 'meio' : 'errado', X.run); P.hit('Xadrez', pt >= .5, 'treino', 0, pt); const e = X.L[X.i]; if (e.tema && !X.corrida) setCfg({ tatAt: { ...cfg.tatAt, [e.tema]: (cfg.tatAt?.[e.tema] || 0) + 1 } }) }
+  const fez = pt => { X.feito = true; X.n = (X.n || 0) + 1; X.ok += pt >= (X.corrida ? 1 : .5) ? 1 : 0; X.run = pt >= 1 ? X.run + 1 : 0; if (pt < .5) X.erros++; som(pt >= 1 ? 'certo' : pt ? 'meio' : 'errado', X.run); P.hit('Xadrez', pt >= .5, 'treino', 0, pt); const e = X.L[X.i]; if (e.tema && !X.corrida) setCfg({ tatAt: { ...cfg.tatAt, [e.tema]: (cfg.tatAt?.[e.tema] || 0) + 1 } }) }
   V.sessao = () => {
     if (!X) return ''
     const e = X.L[X.i], bar = `<div class="bar">${btnIc('back', 'x', 'Fechar')}${X.fim && !X.end ? `<b id="rel" class="rel">3:00</b><span class="vidas" aria-label="${3 - X.erros} vidas">${'♥'.repeat(Math.max(0, 3 - X.erros))}</span><b class="rel">${X.ok}</b>` : `<div class="prog"><i style="width:${(X.end ? 1 : X.i / X.L.length) * 100}%"></i></div>`}</div>`
@@ -48,7 +48,7 @@ export function treino(U) {
   after.sessao = () => {
     const e = X && !X.end && X.L[X.i], i = X?.i, me = X; if (!e) return
     if (e.type === 'choice') new Board(document.querySelector('#dg'), { fen: e.dia, flip: e.side === 'b', active: false })
-    else new Line(document.querySelector('#pl'), e, pt => { if (X !== me || X.i !== i || X.feito) return; fez(pt); if (X.corrida) { if (X.erros >= 3) acaba(); setTimeout(() => X === me && top().s === 'sessao' && (X.end ? draw(true) : pt ? A.sesVai() : draw()), pt ? 700 : 300) } else setTimeout(() => X === me && top().s === 'sessao' && draw(), 300) }, { est: X.est ??= {} })
+    else new Line(document.querySelector('#pl'), e, pt => { if (X !== me || X.i !== i || X.feito) return; fez(pt); if (X.corrida) { if (X.erros >= 3) acaba(); setTimeout(() => X === me && top().s === 'sessao' && (X.end ? draw(true) : pt ? A.sesVai() : draw()), pt ? 700 : 300) } else setTimeout(() => X === me && top().s === 'sessao' && draw(), 300) }, { est: X.est ??= {}, seco: !!X.corrida })
   }
   const prepara = () => { const e = X.L[X.i]; X.feito = false; X.est = {}; X.pick = null; X.ordem = e?.type === 'choice' ? mix(e.options.map((_, i) => i)) : null }
 

@@ -15,6 +15,8 @@ import * as P from '../pontos.js'
 import * as Q from '../lista.js'
 import { medalArt } from '../art.js'
 
+/** As mais jogadas, na ordem em que aparecem. */
+export const POP = new Set('italiana ruy escocesa viena giuoco evans figado gdr londres catala inglesa reti sicaberta alapin caroav najdorf dragao sveshnikov francesa carokann escandinava berlim petrov philidor pirc eslava gdrp nimzo indiareip grunfeld'.split(' '))
 export const REP = 'd:rep', NIV = ['', 'Fácil', 'Média', 'Teórica']
 /** Uma linha pela id: "najdorf:3" ou "najdorf:x1". */
 export function linha(id) { const [k, i] = id.split(':'), a = ab(k); if (!a) return null; const l = i[0] === 'x' ? a.golpes.find(x => x.id === id) : a.linhas.find(x => x.id === id); return l && { a, l, golpe: i[0] === 'x' } }
@@ -43,8 +45,7 @@ export function aberturas(U) {
   const fila = a => `<button class="drow" data-a="aber" data-v="${a.k}">${anel(a)}<span><b>${esc(a.nome)}</b><small>${esc(lineText(START, a.base))}</small></span><em class="medC">${medalArt(Q.medal(mg(a.k))?.level || (medalhas(a) ? 1 : 0), Q.medal(mg(a.k))?.level ? '' : medalhas(a) ? 'fade' : '')}<small>${medalhas(a)}/${total(a)}</small></em></button>`
   U.filaAb = fila
   // ---------- catálogo ----------
-  const POP = new Set('italiana ruy escocesa viena giuoco evans figado gdr londres catala inglesa reti sicaberta alapin caroav najdorf dragao sveshnikov francesa carokann escandinava berlim petrov philidor pirc eslava gdrp nimzo indiareip grunfeld'.split(' '))
-  const plano = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  const plano = U.semAcento = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   const lista = v => {
     const q = plano(v.q || '').trim(), L = ABERTAS.filter(a => (v.f === 'meu' ? noRep(a.k) || feitas(a) : v.f === 'pop' ? q || POP.has(a.k) : !v.f || a.lado === v.f) && (!v.n || a.niv === +v.n) && (!q || q.split(/\s+/).every(w => plano(`${a.nome} ${a.base.join(' ')} ${a.linhas.map(l => l.n).join(' ')}`).includes(w))))
     if (!L.length) return `<p class="empty">${v.f === 'meu' && !q ? 'Seu repertório está vazio. Abra uma abertura e toque em Pôr no meu repertório.' : 'Nada com esse nome. Tente parte dele, ou os lances: e4 c5.'}</p>`

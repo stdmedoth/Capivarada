@@ -32,9 +32,9 @@ export async function julga(fen, san, sol, mateEm = 0, extra = 35) {
 }
 
 export class Line {
-  /** est guarda o andamento, para a tela poder ser redesenhada: { i, err, tries, res }. */
-  constructor(root, ex, done, { est = {}, blind = false, aviso = () => {} } = {}) {
-    Object.assign(this, { root, ex, done, est, blind, aviso }); this.antes = ex.f0 && ex.erro ? 1 : 0 // dá para voltar ao lance do adversário
+  /** seco: não há segunda tentativa, o primeiro erro encerra o problema (corrida). est guarda o andamento, para a tela poder ser redesenhada: { i, err, tries, res }. */
+  constructor(root, ex, done, { est = {}, blind = false, seco = false, aviso = () => {} } = {}) {
+    Object.assign(this, { root, ex, done, est, blind, seco, aviso }); this.antes = ex.f0 && ex.erro ? 1 : 0 // dá para voltar ao lance do adversário
     est.i ??= 0; est.err ??= 0; est.tries ??= 0
     this.livre = ex.fen !== START && !ex.livro; this.mate = ex.moves.at(-1).endsWith('#')
     root.innerHTML = `<div class="pb0"></div><div class="passos">${[['ini', 'Início', 'M7 5v14M18 6l-7 6 7 6'], ['ant', 'Lance anterior', 'M15 5l-7 7 7 7'], ['pro', 'Próximo lance', 'M9 5l7 7-7 7'], ['fim', 'Último lance', 'M17 5v14M6 6l7 6-7 6']].map(([k, l, d]) => `<button data-p="${k}" aria-label="${l}">${SETA(d)}</button>`).join('')}</div><p class="turn" role="status"></p><p class="moves">&nbsp;</p><div class="row two pbtn"></div>`
@@ -43,7 +43,7 @@ export class Line {
     root.addEventListener('click', e => { const x = e.target.closest('[data-p]'); if (x) this[x.dataset.p]?.() })
     if (est.res) { this.aba = est.res.alt ? 'sua' : 'livro'; this.fecha(); return }
     this.ver(est.i); this.say(est.msg || `${this.antes ? `Ele jogou ${ex.erro}. Sua vez, de` : 'Você joga de'} ${ex.side === 'w' ? 'brancas' : 'pretas'}.`)
-    this.$('.pbtn').innerHTML = '<button class="soft" data-p="hint">Dica</button><button class="soft" data-p="give">Ver solução</button>'
+    this.$('.pbtn').innerHTML = (seco ? '' : '<button class="soft" data-p="hint">Dica</button>') + '<button class="soft" data-p="give">Ver solução</button>'
     if (this.vez !== ex.side) this.reply()
   }
   get vez() { const w = this.ex.fen.split(' ')[1]; return this.est.i % 2 ? (w === 'w' ? 'b' : 'w') : w }
@@ -81,6 +81,7 @@ export class Line {
     if (!this.livre && j.r !== 'nao') return this.say(`${m.san} também é bom. A linha que você está treinando é outra: tente de novo.`)
     e.err++; treme(); this.aviso(falta && j.r !== 'nao' && j.r !== 'joga' ? 'mate' : 'erro', m.san)
     const n = falta || 0, diz = { longo: n ? `${m.san} dá mate${j.mate > 5 ? ', só que bem mais longo' : ` em ${j.mate}`}. Aqui existe mate em ${n}.` : `${m.san} dá mate em ${j.mate}, mas existe um mais rápido.`, ganha: `${m.san} também vence, mas aqui existe mate em ${n}.`, menos: `${m.san} é bom, mas existe um lance melhor.`, joga: `${m.san} é jogável, mas existe um lance melhor.` }[j.r] || `${m.san} não resolve.`
+    if (this.seco) { e.err = 9; return this.end(diz) }
     if (++e.tries >= 2) this.hint(j.r === 'nao' ? `${diz} Mexa a peça destacada.` : diz); else this.say(j.r === 'nao' ? `${diz} Tente outro.` : diz)
   }
   /** Resolveu por outro caminho: vale igual. */

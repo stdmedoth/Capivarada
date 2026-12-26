@@ -2,7 +2,8 @@
 import { icone, tabPartidas } from './icones.js'
 import { db, cfg, setCfg, put } from './store.js'
 import { esc } from './render.js'
-import { Chess, START } from './board.js'
+import { Chess, START, lineText, miniTab } from './board.js'
+import { POP } from './aber/telas.js'
 import { Partida } from './partida.js'
 import { ROBOS, lanceHumano, pausa } from './humano.js'
 import { weakMove, evaluate, pronta, aquece } from './engine.js'
@@ -45,12 +46,31 @@ export function jogar(U) {
   const CEGO_T = { '': 'Todas as peças à vista.', disco: 'Você vê onde há peças, mas todas parecem iguais.', total: 'O tabuleiro fica vazio. Siga pelos lances escritos.' }
   const folhaR = k => { const [e, , t] = ROBOS[k] || [3000, '', 'A engine sem freio. Serve para apanhar e aprender.'], [v, em, d] = placar(k), n = k === 'max' ? 'Stockfish' : nomeR(k)
     sheet(`<div class="versus">${fundo()}<div class="dq" data-cena="parado"></div>${k === 'max' ? maquina() : boneco(k, { h: 'ok' })}</div><div class="quem"><h2>${esc(n)}</h2><p class="tip">Força ${k === 'max' ? 'máxima' : e}${v + em + d ? `. Contra você: ${pl(d, 'vitória', 'vitórias')}, ${pl(v, 'derrota', 'derrotas')} e ${pl(em, 'empate', 'empates')}` : ''}</p><p>${esc(t)}</p></div>
-    <div class="fld"><span>Você joga de</span>${seg('jLado', [['w', 'Brancas'], ['?', 'Sorteio'], ['b', 'Pretas']], F.lado)}</div><div class="fld"><span>Relógio</span><div class="scroll">${seg('jTempo', Object.entries(TEMPOS).map(([a, x]) => [a, x[0]]), F.tempo)}</div></div>
+    <div class="fld"><span>Você joga de</span>${seg('jLado', [['w', 'Brancas'], ['?', 'Sorteio'], ['b', 'Pretas']], F.lado)}</div>${fichaAb(k)}<div class="fld"><span>Relógio</span><div class="scroll">${seg('jTempo', Object.entries(TEMPOS).map(([a, x]) => [a, x[0]]), F.tempo)}</div></div>
     <div class="fld"><span>Comentários do robô</span>${seg('jFalas', [['s', 'Ligados'], ['n', 'Desligados']], cfg.semFalas ? 'n' : 's')}</div>
     <div class="fld"><span>Às cegas</span>${seg('jCego', [['', 'Não'], ['disco', 'Disfarçadas'], ['total', 'Sem peças']], F.cego)}<p class="tip" id="cegoT">${CEGO_T[F.cego]}</p></div>
-    <label class="fld"><span>Abertura</span><select id="jab"><option value="">Qualquer uma</option>${U.repertorio().length ? `<optgroup label="Meu repertório">${U.repertorio().map(a => `<option value="${a.k}" ${F.ab === a.k ? 'selected' : ''}>${esc(a.nome)}</option>`).join('')}</optgroup>` : ''}<optgroup label="Catálogo">${ABERTAS.filter(a => !U.repertorio().includes(a)).map(a => `<option value="${a.k}" ${F.ab === a.k ? 'selected' : ''}>${esc(a.nome)}</option>`).join('')}</optgroup></select></label>
     <button class="cta wide gruda" data-a="jVai" data-v="${k}">Jogar</button>`); U.cenas(top()); aquece(450); acordaSom() }
-  document.addEventListener('change', e => { if (e.target.id === 'jab') { F.ab = e.target.value; const a = ab(F.ab); if (a) { F.lado = a.lado; document.querySelectorAll('.sheet [data-a=jLado]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === F.lado)) } } })
+  // ---------- escolha da abertura ----------
+  const FENS = {}, fenAb = a => FENS[a.k] ??= (() => { const c = new Chess(); a.base.forEach(m => c.move(m)); return c.fen() })()
+  const mini = a => miniTab(a ? fenAb(a) : START, a?.lado === 'b')
+  /** A abertura na folha do robô: o desenho da posição, o nome e o botão de trocar. */
+  const fichaAb = k => { const a = ab(F.ab); return `<div class="fld"><span>Abertura</span><div class="abR"><button data-a="abEsc" data-v="${k}">${mini(a)}<span><b>${a ? esc(a.nome) : 'Qualquer uma'}</b><small>${a ? esc(lineText(START, a.base)) : 'Toque para escolher uma e já começar nela'}</small></span>${a ? '' : `<i class="abS">${ic(I.back, 22)}</i>`}</button>${a ? `<button class="abX" data-a="abTira" data-v="${k}" aria-label="Tirar a abertura">${ic(I.x, 20)}</button>` : ''}</div></div>` }
+  /** De volta à folha do robô, com a abertura à vista mesmo em telas baixas. */
+  const voltaAb = k => { folhaR(k); $('.abR')?.scrollIntoView({ block: 'center' }) }
+  let AE = null // { k: robô, f: aba, q: busca, g: grupos abertos }
+  const cartaAb = a => `<button class="abC" data-a="abPoe" data-v="${a.k}" aria-pressed="${F.ab === a.k}">${mini(a)}<b>${esc(a.nome)}</b><small>${esc(lineText(START, a.base))}</small></button>`
+  const gradeAb = L => `<div class="abG">${L.map(cartaAb).join('')}</div>`
+  const listaAb = () => {
+    const q = U.semAcento(AE.q).trim()
+    if (q) { const L = ABERTAS.filter(a => q.split(/\s+/).every(w => U.semAcento(`${a.nome} ${a.base.join(' ')}`).includes(w))); return L.length ? gradeAb(L.slice(0, 40)) : '<p class="empty">Nada com esse nome. Tente parte dele, ou os lances: e4 c5.</p>' }
+    if (AE.f === 'meu') return gradeAb(U.repertorio())
+    if (AE.f === 'pop') return ['w', 'b'].map(l => `<section><h3>${l === 'w' ? 'Para jogar de brancas' : 'Para jogar de pretas'}</h3>${gradeAb([...POP].map(ab).filter(a => a?.lado === l))}</section>`).join('')
+    // Lado inteiro: quatro de cada família à vista, as mais jogadas primeiro, e o resto quando a pessoa pedir.
+    const L = ABERTAS.filter(a => a.lado === AE.f)
+    return [...new Set(L.map(a => a.grupo))].map(g => { const M = L.filter(a => a.grupo === g).sort((x, y) => POP.has(y.k) - POP.has(x.k)), t = g.replace(/^(Brancas|Pretas): /, ''); return `<section><h3>${esc(t[0].toUpperCase() + t.slice(1))}</h3>${gradeAb(AE.g.has(g) ? M : M.slice(0, 4))}${!AE.g.has(g) && M.length > 4 ? `<button class="soft wide" data-a="abMais" data-v="${esc(g)}">Ver as ${M.length}</button>` : ''}</section>` }).join('')
+  }
+  const pintaAb = () => { $('#abE').innerHTML = listaAb() }
+  document.addEventListener('input', e => { if (e.target.id !== 'abEq' || !AE) return; AE.q = e.target.value; $('.abFi').hidden = !!AE.q.trim(); pintaAb(); $('.sheet').scrollTop = 0 })
 
   // ---------- a partida ----------
   FLOOD.mesa = v => COLORS[4]
@@ -135,6 +155,15 @@ export function jogar(U) {
     jFalas: (l, el) => { setCfg({ semFalas: l === 'n' }); el.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === el)) },
     plAbre: () => Palco.atual?.bandeja(), plReage: i => Palco.atual?.reage(+i), plToca: () => { const q = Palco.atual; if (!q || q.fim) return; som('cutuca', 5); q.diz('toque', { sempre: true }) },
     jVai: k => { closeSheet(); const x = { ...F }; F.ab = ''; contraRobo(k, x.lado, x.tempo, x.ab, false, undefined, x.cego) },
+    abEsc: k => {
+      AE = { k, f: U.repertorio().length ? 'meu' : 'pop', q: '', g: new Set() }
+      sheet(`<div class="abT"><div class="abH">${btnIc('abVolta', 'back', 'Voltar')}<h2>Escolha a abertura</h2></div><div id="abB"></div><div class="scroll abFi">${seg('abAba', [...(U.repertorio().length ? [['meu', 'Meu repertório']] : []), ['pop', 'Mais jogadas'], ['w', 'De brancas'], ['b', 'De pretas']], AE.f)}</div></div><div id="abE" class="abL"></div>`)
+      // A busca entra depois: assim a folha não abre o teclado sozinha.
+      $('#abB').innerHTML = '<input type="search" id="abEq" placeholder="Buscar: siciliana, londres, e4 c5" aria-label="Buscar abertura" autocomplete="off">'; pintaAb()
+    },
+    abAba: (f, el) => { AE.f = f; el.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === el)); pintaAb(); $('.sheet').scrollTop = 0 },
+    abMais: g => { AE.g.add(g); pintaAb() }, abVolta: () => voltaAb(AE.k), abTira: k => { F.ab = ''; voltaAb(k) },
+    abPoe: x => { const a = ab(x); F.ab = x; F.lado = a.lado; voltaAb(AE.k) },
     jCego: (l, el) => { F.cego = l || ''; el.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === el)); $('#cegoT').textContent = CEGO_T[F.cego] },
     jEspia: () => { const j = J; if (j?.P?.espia()) { j.viu++; guardaMesa(j) } },
     /** Vem do curso: escolhe o modo e abre a aba Jogar, para a pessoa escolher o robô. */

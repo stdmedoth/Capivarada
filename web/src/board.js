@@ -149,3 +149,10 @@ export function lineText(fen, moves, upTo = moves.length) {
   return out.trim()
 }
 export { Chess }
+
+const CASCO = Array.from({ length: 32 }, (_, i) => { const y = i >> 2, x = (i % 4) * 2 + (y % 2 ? 0 : 1); return `M${x * 40} ${y * 40}h40v40h-40z` }).join('')
+/** Um tabuleiro pequeno e parado, em um desenho só: leve o bastante para aparecer em listas. */
+export function miniTab(fen, flip) {
+  let x = 0, y = 0, p = ''; for (const c of fen.split(' ')[0]) { if (c === '/') { y++; x = 0 } else if (+c) x += +c; else { const [a, b] = flip ? [7 - x, 7 - y] : [x, y]; p += `<use href="#${c < 'a' ? 'w' : 'b'}${c.toLowerCase()}" x="${a * 40}" y="${b * 40}" width="40" height="40"/>`; x++ } }
+  return `<svg class="tabM" viewBox="0 0 320 320" aria-hidden="true"><rect width="320" height="320" style="fill:var(--tl, #E6EAF8)"/><path d="${CASCO}" style="fill:var(--td, #8390C9)"/>${p}</svg>`
+}
