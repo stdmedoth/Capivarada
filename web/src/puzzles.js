@@ -1,4 +1,5 @@
 // Aba Puzzles: um rating próprio, temas, sobrevivência, corrida e os que a pessoa errou.
+import { icone } from './icones.js'
 import { db, cfg, setCfg, put } from './store.js'
 import { esc } from './render.js'
 import { Board, Chess, lineText } from './board.js'
@@ -33,12 +34,12 @@ export function puzzles(U) {
   }
   let X = null // { modo, tema, q, p, est, feito, n, ok, erros, seq, d }
 
-  const cartao = (a, v, t, s, n = '') => `<button class="tr" data-a="${a}" data-v="${esc(v)}"><b>${t}</b><small>${s}</small>${n !== '' ? `<em>${n}</em>` : ''}</button>`
+  const cartao = (a, v, t, s, n = '', i = '') => `<button class="tr" data-a="${a}" data-v="${esc(v)}">${i && icone(i)}<b>${t}</b><small>${s}</small>${n !== '' ? `<em>${n}</em>` : ''}</button>`
   V.puzzles = () => {
     const z = Z(), rec = cfg.rec || {}, er = [...db.cards.values()].filter(c => c.deckId === DECK && +new Date(c.fsrs.due) <= Date.now()).length, h = z.h.slice(-30), mi = Math.min(...h), ma = Math.max(...h), rest = U.restaPuzzle()
     return `<header class="hero sm comduo"><h1>Puzzles</h1><button class="dq" data-a="duMexe" data-cena="parado" aria-label="Seu duelista"></button></header><main class="form">
     <section class="block pzR"><div><small>Seu rating</small><b data-count="${U.ratingPz()}">${U.ratingPz()}</b></div>${h.length > 2 ? `<svg class="graf" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path d="${h.map((x, i) => `${i ? 'L' : 'M'}${i / (h.length - 1) * 200} ${55 - (x - mi) / Math.max(1, ma - mi) * 50}`).join('')}"/></svg>` : ''}<button class="cta wide" data-a="pzVai">Resolver</button>${rest < Infinity ? `<p class="tip">${rest ? `Restam ${rest} hoje no plano gratuito.` : 'Os de hoje acabaram. Amanhã tem mais.'}</p>` : ''}</section>
-    ${U.meuCard()}<div class="trs">${cartao('pzSobre', '', 'Sobrevivência', 'Ficam mais difíceis. Três erros encerram', rec.sobre || '')}${cartao('trCorrida', '', 'Corrida de 3 minutos', 'Quantos você resolve?', rec.tat || '')}${cartao('dDias', '', 'Problema do dia', 'Igual para todo mundo')}${er ? cartao('pzErros', '', 'Meus erros', 'Voltaram para você acertar', er) : cartao('pzCegas', '', 'Às cegas', 'Veja a posição e resolva sem as peças')}</div>
+    ${U.meuCard()}<div class="trs ilus">${cartao('pzSobre', '', 'Sobrevivência', 'Ficam mais difíceis. Três erros encerram', rec.sobre || '', 'sobre')}${cartao('trCorrida', '', 'Corrida de 3 minutos', 'Quantos você resolve?', rec.tat || '', 'corrida')}${cartao('dDias', '', 'Problema do dia', 'Igual para todo mundo', '', 'dia')}${cartao('pzCegas', '', 'Às cegas', 'Veja a posição e resolva sem as peças', '', 'cegas')}${er ? cartao('pzErros', '', 'Meus erros', 'Voltaram para você acertar', er, 'erros') : ''}</div>
     ${tempos(z)}
     <section class="block"><h2>Por tema</h2><div class="trs dentro">${Object.entries(TEMAS).filter(([k]) => !FASES.includes(k)).map(([k, [t, s]]) => [k, t, s, doTema(k)]).filter(x => x[3] > 4).map(([k, t, s]) => { const a = z.t?.[k]; return cartao('pzTema', k, t, s, a?.[1] ? `${Math.round(a[0] / a[1] * 100)}%` : '') }).join('')}</div></section>
     <section class="block"><h2>Por fase e tamanho</h2><div class="chips">${FASES.filter(k => doTema(k) > 4).map(k => `<button class="soft" data-a="pzTema" data-v="${k}">${TEMAS[k][0]}</button>`).join('')}</div></section>

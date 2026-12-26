@@ -1,4 +1,5 @@
 // Aba Jogar: robôs, amigo ao lado e pessoas pela internet. Toda partida fica guardada em Minhas partidas.
+import { icone, tabPartidas } from './icones.js'
 import { db, cfg, setCfg, put } from './store.js'
 import { esc } from './render.js'
 import { Chess, START } from './board.js'
@@ -27,13 +28,17 @@ export function jogar(U) {
   U.partidaAberta = () => J?.P && !J.P.acabou ? J : null
 
   // ---------- aba ----------
+  /** Minhas partidas, no alto da aba: quem nunca abriu precisa entender para que serve. */
+  const partidasCard = () => {
+    const L = U.partidas(), u = L[0], R = L.slice(0, 5).reverse()
+    return `<button class="meusP" data-a="partidas">${tabPartidas()}<span><b>Minhas partidas</b><small>${u ? `${pl(L.length, 'partida guardada', 'partidas guardadas')}. ${u.res === 1 ? 'Vitória' : u.res === 0 ? 'Derrota' : 'Empate'} contra ${esc(u.rival)} na última.` : 'Traga as suas do Chess.com ou do Lichess, reveja cada lance e descubra onde errou.'}</small>${u ? `<span class="ult5" role="img" aria-label="Últimas partidas: ${R.map(p => p.res === 1 ? 'vitória' : p.res === 0 ? 'derrota' : 'empate').join(', ')}">${R.map(p => `<i class="r${p.res === 1 ? 'v' : p.res === 0 ? 'd' : 'e'}">${p.res === 1 ? 'V' : p.res === 0 ? 'D' : 'E'}</i>`).join('')}</span>` : ''}</span>${ic('<path d="M9 5l7 7-7 7"/>', 22)}</button>`
+  }
   V.jogar = () => {
-    const E = Object.entries(ROBOS), atual = cfg.robo && ROBOS[cfg.robo] ? cfg.robo : 'tuca', n = U.partidas().length
+    const E = Object.entries(ROBOS), atual = cfg.robo && ROBOS[cfg.robo] ? cfg.robo : 'tuca'
     return `<header class="hero sm comduo"><h1>Jogar</h1><button class="dq" data-a="duMexe" data-cena="parado" aria-label="Seu duelista"></button></header><main class="form">
-    ${U.mesaCard()}${U.onlineBox()}
+    ${U.mesaCard()}${U.onlineBox()}${partidasCard()}
     <section class="block"><h2>Contra os robôs</h2><p class="tip">Eles abrem como gente, gostam de certos lances e erram como se erra naquele nível.</p><div class="robos">${E.map(([k, [e]]) => { const [v] = placar(k); return `<button data-a="robo" data-v="${k}" class="${k === atual ? 'on' : ''}"><span>${boneco(k, { cab: 1 })}</span><b>${esc(nomeR(k).replace(/^(Professor|Seu) /, ''))}</b><small>${e}${v ? ' ✓' : ''}</small></button>` }).join('')}<button data-a="robo" data-v="max"><span class="max">${ic(I.board, 34)}</span><b>Stockfish</b><small>Máxima</small></button></div></section>
-    <div class="trs"><button class="tr" data-a="local"><b>Dois jogadores aqui</b><small>Um celular, um tabuleiro</small></button><button class="tr" data-a="dDuelos"><b>Duelo de táticas</b><small>Mesmos problemas para os dois</small></button><button class="tr" data-a="lendas"><b>Enfrente a lenda</b><small>Decida no lugar de um campeão</small></button><button class="tr" data-a="trainer"><b>Jogar uma posição</b><small>Cole um FEN ou os lances</small></button><button class="tr" data-a="analisar"><b>Tabuleiro de análise</b><small>Com a Stockfish ao lado</small></button></div>
-    <button class="line" data-a="partidas">${ic(I.file)} Minhas partidas${n ? ` (${n})` : ''}</button></main>`
+    <div class="trs ilus"><button class="tr" data-a="local">${icone('dois')}<b>Dois jogadores aqui</b><small>Um celular, um tabuleiro</small></button><button class="tr" data-a="dDuelos">${icone('duelo')}<b>Duelo de táticas</b><small>Mesmos problemas para os dois</small></button><button class="tr" data-a="lendas">${icone('lenda')}<b>Enfrente a lenda</b><small>Decida no lugar de um campeão</small></button><button class="tr" data-a="trainer">${icone('posicao')}<b>Jogar uma posição</b><small>Cole um FEN ou os lances</small></button><button class="tr" data-a="analisar">${icone('analise')}<b>Tabuleiro de análise</b><small>Com a Stockfish ao lado</small></button></div></main>`
   }
   // ---------- preparar ----------
   let F = { lado: '?', tempo: 'livre', ab: '' }
