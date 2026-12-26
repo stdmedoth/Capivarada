@@ -92,6 +92,9 @@ export function conto(U) {
   let K = null, mem = null
   const daqui = id => { const p = db.partidas.get(id); return mem?.id === id && mem.an === p.an ? mem.L : (mem = { id, an: p.an, L: cenas(p) }).L }
   U.momentos = id => daqui(id).length - 1
+  /** O momento que fala do lance i, ou -1. */
+  U.momentoEm = (id, i) => daqui(id).findIndex(x => (x.ruim || x.curso) && x.i === i)
+  U.rostoProf = p => boneco(quem(p), { cab: 1 })
   const BOT = (i, n) => i === n - 1 ? 'Concluir' : i === n - 2 ? 'O que treinar' : 'Próximo', tag = (p, x) => x.fim ? `Contra ${p.rival}` : `Lance ${Math.max(1, Math.ceil((x.bom ? x.i : x.i + 1) / 2))}, contra ${p.rival}`
   const estuda = (x, so) => { const l = x.cat && U.licaoDe(x.cat, x.sub), n = l && U.nomeLicao(l); return `${x.curso ? `<button class="soft" data-a="ctoCurso" data-v="${esc(x.curso.l)}">Ver no curso: ${esc(x.curso.nome)}</button>` : ''}${n ? `<button class="soft" data-a="rxLic" data-v="${l}">Estudar: ${esc(n)}</button>` : ''}${x.z && !(x.curso && so) ? `<button class="soft" data-a="pzTema" data-v="${x.z}">Puzzles: ${TEMAS[x.z][0].toLowerCase()}</button>` : ''}` }
   /** A lista do que treinar: usada no fim da explicação e na página da partida. */

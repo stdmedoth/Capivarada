@@ -560,10 +560,17 @@ details.limB summary { display: flex; justify-content: space-between; align-item
 .opts.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px } .opts.duas > button { min-width: 0; margin: 0 }
 
 .evalbar { transition: opacity .2s } .evalbar.velha { opacity: .4 } .linhasE:empty::before { content: 'Calculando os melhores lances…'; color: var(--dim); font-size: 15px; padding: 6px 0 }
-#anm { max-height: 84px; overflow-y: auto; margin-bottom: 0; overscroll-behavior: contain }
+.lnc.nav { max-height: 96px; line-height: 32px; margin: 2px 0; overscroll-behavior: contain } .lnc.nav button { min-height: 30px; padding: 0 7px }
 .linhasE.velha > * { opacity: .35; pointer-events: none }
 .ctoF { display: none } .conto.fim :is(#ctb, .ctoT) { display: none } .conto.fim .ctoF { display: grid; gap: 0; animation: ctoS .28s ease-out both } .conto.fim { touch-action: auto }
 .trn { padding: 14px 0; border-top: 1px solid var(--rule); display: grid; gap: 6px } .trn > b { font: 700 18px/1.25 Bricolage } .trn p { color: var(--dim); font-size: 15.5px; line-height: 1.4 } .trn > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px } .trn .soft { flex: 1 1 140px; padding: 8px 12px; font-size: 15px; line-height: 1.2; min-height: 48px }
 .trnL { display: grid } .trnL h2 { font: 700 20px/1.2 Bricolage; margin: 6px 0 8px }
 .ctoP:has(button:nth-child(9)) { gap: 3px }
 .ctoB .soft:only-child { grid-column: 1 / -1 }
+@media (orientation: portrait), (min-height: 561px) { #and { width: min(100%, max(240px, 100dvh - 392px)); margin: 0 auto } #ptd { width: min(100%, max(240px, 100dvh - 446px)); margin: 0 auto } }
+.v-ptJogo .foot { position: sticky } .profB { display: flex; align-items: center; justify-content: center; gap: 8px; line-height: 1.15; text-align: left; padding: 6px 12px; flex: 1.7 !important } .profB > span:first-child { width: 40px; height: 40px; flex: none; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: #FFC445 } .profB > span:first-child svg { width: 100%; height: 100% } .profB small { display: block; font-weight: 500; opacity: .8; font-size: 14px }
+.maisB { position: absolute; left: 50%; top: -22px; translate: -50% 0; display: flex; align-items: center; gap: 6px; background: #FFC445; color: #171B3D; font-weight: 700; font-size: 15px; border-radius: 22px; min-height: 36px; padding: 0 14px 0 16px; white-space: nowrap; flex: none; transition: opacity .2s, visibility .2s; animation: maisB 1.4s ease-in-out .6s 2 } .maisB.some { opacity: 0; visibility: hidden } @keyframes maisB { 50% { transform: translateY(-5px) } } @media (prefers-reduced-motion: reduce) { .maisB { animation: none } }
+.v-ptJogo .partida > .tag:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+@media (max-width: 380px) { .profB { font-size: 15px; padding: 6px 8px; white-space: nowrap; flex: 2.1 !important } .profB > span:first-child { width: 34px; height: 34px } .v-ptJogo .foot .soft { font-size: 15px; padding: 0 8px } }
+@media (max-height: 760px) and (orientation: portrait) { .v-ptJogo .partida { padding-top: 14px; gap: 7px } .v-ptJogo .foot { padding: 12px 0 10px } .maisB { min-height: 30px; font-size: 14px; top: -20px } .v-ptJogo .lnc.nav { max-height: 64px } }
+.v-ptJogo .partida > .tag:first-child { display: block; min-width: 0 }
