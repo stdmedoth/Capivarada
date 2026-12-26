@@ -562,3 +562,8 @@ details.limB summary { display: flex; justify-content: space-between; align-item
 .evalbar { transition: opacity .2s } .evalbar.velha { opacity: .4 } .linhasE:empty::before { content: 'Calculando os melhores lances…'; color: var(--dim); font-size: 15px; padding: 6px 0 }
 #anm { max-height: 84px; overflow-y: auto; margin-bottom: 0; overscroll-behavior: contain }
 .linhasE.velha > * { opacity: .35; pointer-events: none }
+.ctoF { display: none } .conto.fim :is(#ctb, .ctoT) { display: none } .conto.fim .ctoF { display: grid; gap: 0; animation: ctoS .28s ease-out both } .conto.fim { touch-action: auto }
+.trn { padding: 14px 0; border-top: 1px solid var(--rule); display: grid; gap: 6px } .trn > b { font: 700 18px/1.25 Bricolage } .trn p { color: var(--dim); font-size: 15.5px; line-height: 1.4 } .trn > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px } .trn .soft { flex: 1 1 140px; padding: 8px 12px; font-size: 15px; line-height: 1.2; min-height: 48px }
+.trnL { display: grid } .trnL h2 { font: 700 20px/1.2 Bricolage; margin: 6px 0 8px }
+.ctoP:has(button:nth-child(9)) { gap: 3px }
+.ctoB .soft:only-child { grid-column: 1 / -1 }
