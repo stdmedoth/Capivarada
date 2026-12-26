@@ -14,7 +14,7 @@ export function alcance(t, de, cor, c) {
 /** Tabuleiro: toque na peça e depois na casa, ou arraste. */
 export class Board {
   constructor(el, o) {
-    this.el = el; this.flip = false; this.blind = false; this.onMove = null; this.active = true; this.last = null; this.sel = null
+    this.el = el; this.flip = false; this.blind = false; this.disco = false; this.onMove = null; this.active = true; this.last = null; this.sel = null
     this.pre = null; this.preL = null // pre: cor que pode marcar pré-lance; preL: [de, para]
     Object.assign(this, o)
     this.chess = new Chess(this.fen, { skipValidation: !this.active })
@@ -36,14 +36,14 @@ export class Board {
     return r.flatMap(y => f.map(x => x + y))
   }
   draw() {
-    const targets = this.sel && !this.blind ? new Set(this.destinos(this.sel)) : new Set()
+    const oculto = this.blind || this.disco, targets = this.sel && !oculto ? new Set(this.destinos(this.sel)) : new Set()
     const check = this.chess.inCheck() && !this.blind ? this.chess.findPiece({ type: 'k', color: this.chess.turn() })[0] : null
     this.el.classList.toggle('blind', this.blind)
     this.el.innerHTML = this.squares().map((q, i) => {
       const p = this.chess.get(q), dark = (q.charCodeAt(0) + +q[1]) % 2 === 0
       const c = ['sq', dark ? 'drk' : 'lt', q === this.sel && 'sel', this.last?.includes(q) && 'last', q === this.hint && 'hint', this.preL?.includes(q) && 'pre', this.marca?.includes(q) && 'marca', this.certa?.includes(q) && 'certa', targets.has(q) && (p ? 'cap' : 'dot'), q === check && 'check'].filter(Boolean).join(' ')
-      const label = q + (p && !this.blind ? `, ${NAMES[p.type]} ${p.color === 'w' ? 'branco' : 'preto'}` : '')
-      return `<button type="button" class="${c}" data-sq="${q}" aria-label="${label}">${p ? `<svg viewBox="0 0 40 40"><use href="#${p.color}${p.type}"/></svg>` : ''}${i % 8 === 0 ? `<i class="rk">${q[1]}</i>` : ''}${i > 55 ? `<i class="fl">${q[0]}</i>` : ''}</button>`
+      const label = q + (p && !oculto ? `, ${NAMES[p.type]} ${p.color === 'w' ? 'branco' : 'preto'}` : '')
+      return `<button type="button" class="${c}" data-sq="${q}" aria-label="${label}">${p ? `<svg viewBox="0 0 40 40">${this.disco ? `<circle cx="20" cy="20" r="11" class="dsc ${p.color}"/>` : `<use href="#${p.color}${p.type}"/>`}</svg>` : ''}${i % 8 === 0 ? `<i class="rk">${q[1]}</i>` : ''}${i > 55 ? `<i class="fl">${q[0]}</i>` : ''}</button>`
     }).join('') + this.desenhaSetas()
   }
   /** setas: [[de, para, cor]]. Cor pode ser "ok", "no" ou nada. */
@@ -66,7 +66,7 @@ export class Board {
       this.sel = q; this.draw()
       this.el.setPointerCapture(e.pointerId)
       this.dragging = { q, x: e.clientX, y: e.clientY, svg: this.el.querySelector(`[data-sq=${q}] svg`) }
-    }
+    } else if (this.active) this.onRuim?.(null, q)
   }
   drag(e) {
     const d = this.dragging
@@ -95,10 +95,10 @@ export class Board {
     if (!this.active) return
     const p = this.chess.get(q)
     if (p && p.color === this.chess.turn()) { this.sel = this.sel === q ? null : q; this.draw(); return }
-    if (!this.sel) return
+    if (!this.sel) return this.onRuim?.(null, q)
     const ms = this.chess.moves({ square: this.sel, verbose: true }).filter(m => m.to === q)
-    this.sel = null
-    if (!ms.length) { this.draw(); return }
+    const de = this.sel; this.sel = null
+    if (!ms.length) { this.draw(); this.onRuim?.(de, q); return }
     if (ms.length > 1) { this.draw(); this.promo(ms.sort((a, b) => 'qrbn'.indexOf(a.promotion) - 'qrbn'.indexOf(b.promotion))); return }
     this.draw(); this.onMove?.(ms[0])
   }
@@ -123,7 +123,7 @@ export class Board {
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) t.querySelector('svg')?.animate([{ transform: `translate(${a.x - b.x}px,${a.y - b.y}px)` }, { transform: 'none' }], { duration: 180, easing: 'ease-out' })
   }
   back() { const m = this.chess.undo(); this.last = null; this.sel = null; this.draw(); return m }
-  set(fen) { this.chess = new Chess(fen); this.last = this.sel = this.hint = this.setas = this.preL = null; this.draw() }
+  set(fen) { this.chess = new Chess(fen, { skipValidation: !this.active }); this.last = this.sel = this.hint = this.setas = this.preL = null; this.draw() }
 }
 
 export const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'

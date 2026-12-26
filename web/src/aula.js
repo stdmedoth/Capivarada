@@ -33,7 +33,7 @@ export function aula(U) {
     const certa = c.type === 'choice' ? c.options?.[c.correct] : c.type === 'cloze' ? '' : c.back, resto = c.type === 'choice' || c.type === 'cloze' ? c.back : TIPO.has(c.type) ? '' : ''
     return `<div class="ficha"><div class="q">${c.type === 'cloze' ? cloze(c.front, c.ord, true) : rich(c.front)}</div>${TIPO.has(c.type) ? '' : quadro(c)}${certa ? `<div class="certa"><b>Resposta</b><div class="body">${rich(certa)}</div></div>` : ''}${resto && text(resto) !== text(certa || '') ? `<div class="body">${rich(resto)}</div>` : ''}</div>`
   }
-  const TIPO = new Set(['estrela', 'lance'])
+  const TIPO = new Set(['estrela', 'lance', 'casa', 'cego', 'lcego'])
   U.fichaPronta = c => { if (temQuadro(c)) tocaCasas($('.face'), montaQuadro(c, true)) }
 
   /** Leva à lição, ou pergunta antes quando a pessoa tenta pular a aula. */

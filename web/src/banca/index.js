@@ -13,6 +13,7 @@ import { menor, alcance } from '../widgets.js'
 import { ab, ABERTAS } from '../aber/catalogo.js'
 import { TEORIA } from './teoria.js'
 import { GENTE } from './gente.js'
+import { FONTES as CEGAS } from '../cegas/gera.js'
 
 const R = n => Math.floor(Math.random() * n), um = L => L[R(L.length)]
 export const mix = L => L.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1])
@@ -239,6 +240,7 @@ const TEO_LIC = { 'fin1:0:3': 'afog', 'fin2:0:0': 'material', 'fin3:0:1': 'reifr
 export function fontes(lid, body) {
   const k = lid.replace(/^b:/, ''), c = k.split(':')[0]
   if (c === 'fund') return M[k.slice(5)] || []
+  if (c === 'cegas') return CEGAS[k.slice(6)] || []
   if (c === 'abert' && OUT[k].length === 1) return [...OUT[k], demos(body)]
   if (OUT[k]) return OUT[k]
   if (c === 'lendas' || c === 'nova') return [n => gente(k, n + 4), n => partida(body, n)]

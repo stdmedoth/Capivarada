@@ -461,7 +461,7 @@ img.nat.fig { width: 96px; aspect-ratio: 1; background: none; border-radius: 0; 
 .prevV { position: relative; height: 164px; border-radius: 20px; overflow: hidden; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 12px 0 20px; flex: none } .prevV .dq { position: relative; width: auto } .prevV .dq svg.duelista { height: 122px; width: auto } .prevT { position: relative; align-self: flex-end; margin-bottom: 14px; width: 116px; display: grid; grid-template-columns: repeat(4, 1fr); border-radius: 10px; overflow: hidden } .prevT i { aspect-ratio: 1; display: block } .prevT svg { display: block; width: 100% } #visE { min-height: 128px }
 .baixo .cenS { height: 230px; margin-top: calc(var(--ph) - 184px) } .torce.curto { visibility: hidden }
 .visOb { gap: 16px } .visOb .prevV { height: 190px } .visOb .prevV .dq svg.duelista { height: 152px } .visOb .prevT { width: 132px } .visOb #visE { display: grid; gap: 16px } .miniD { width: 72px; height: 72px; border-radius: 14px; background: #D3DCFF } .miniD svg { width: 100%; height: 100%; display: block } .visOb .seg { overflow-x: auto; scrollbar-width: none } .vestiario > .dq { position: relative }
-.visOb .prevV { position: sticky; top: 8px; z-index: 3; box-shadow: 0 0 0 10px var(--paper) }
+.visOb .prevV { position: sticky; top: 8px; z-index: 3; box-shadow: 0 14px 0 14px var(--paper) }
 .meuC { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; width: 100%; background: var(--paper); border-radius: 20px; padding: 10px 14px 10px 10px; margin-top: 12px } .meuC .avatar { width: 54px; height: 54px } .meuC b { display: block; font: 700 19px/1.2 Bricolage } .meuC small { color: var(--dim); font-size: 14.5px }
 .navP { display: flex; align-items: center; gap: 4px; margin: 0 4px } .mesa .navP .lnc { flex: 1; min-width: 0; margin: 0 } .setaP { flex: none; width: 44px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: var(--field); color: var(--ink) } .setaP:disabled { opacity: .35 } .setaP[data-anda=fim] { background: var(--act); color: var(--on) } .setaP[data-anda=fim]:disabled { display: none }
 .passado .pb0 { filter: saturate(.55) }
@@ -579,3 +579,13 @@ details.limB summary { display: flex; justify-content: space-between; align-item
 .ult5 { display: flex; gap: 5px; margin-top: 3px } .ult5 i { width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center; font: 700 13px Figtree; font-style: normal; color: var(--dim); background: var(--field) } .ult5 .rv { color: var(--text) }
 .ilus .tr { grid-template-columns: 54px 1fr auto } .ilus .tr em { grid-column: 3; grid-row: 1 / 3; align-self: center; font: 700 20px Bricolage; opacity: 1 }
 .ilus .tr :is(b, small) { grid-column: 2 }
+
+/* às cegas */
+.nu .sq i { display: none } .dsc { stroke: #171B3D; stroke-width: 2 } .dsc.w { fill: #fff } .dsc.b { fill: #171B3D; stroke: #fff }
+.ceg { scroll-margin-bottom: 92px; display: grid; gap: 12px; width: 100% } .pergC { font-weight: 600; font-size: 18px; line-height: 1.35 } .opts.dois { grid-template-columns: 1fr 1fr } .ajC { display: flex; gap: 22px; justify-content: center } .ceg .turn:empty { display: none } .ceg .cta { background: var(--act); color: var(--on) }
+.tempoC { height: 7px; border-radius: 4px; background: var(--field); overflow: hidden } .tempoC i { display: block; height: 100%; background: var(--act); border-radius: 4px; transform-origin: left; animation: tempoC linear forwards } @keyframes tempoC { to { transform: scaleX(0) } }
+.lanceC { font: 700 40px/1.1 Bricolage; text-align: center; min-height: 1.1em } .meio { text-align: center } .fileira { display: grid; gap: 10px }
+.cegoL { text-align: center; font-weight: 600; min-height: 1.4em } .mesa:has(.cegoL) .mesaP { width: min(100%, calc(100dvh - 392px)) }
+.sq.certa { border-radius: 0; padding: 0 } .mats button:last-child:nth-child(odd) { grid-column: 1/-1; min-height: 104px }
+.gruda { position: sticky; bottom: 0; z-index: 3; box-shadow: 0 14px 0 14px var(--paper) }
+.face:has(.ceg) .board { width: min(100%, calc(100dvh - 412px)); min-width: 228px; margin-inline: auto } .lin { display: grid; gap: 12px }

@@ -24,7 +24,7 @@ const CURSO = {
   fund: ['veri', 'veri', 'mila', 'petro', 'mila', 'lola', 'leo', 'teo', 'bloco', 'teo', 'leo', 'beto', 'filo', 'petro', 'bloco', 'havana', 'lola'],
   finais: ['havana', 'lola', 'filo', 'petro'], fin1: ['havana'], fin2: ['mila', 'havana'], fin3: ['filo', 'havana'], fin4: ['filo', 'bloco', 'havana'], fin5: ['filo', 'petro'],
   lendas: ['leo', 'havana', 'mila', 'beto'], nova: ['lola', 'veri', 'teo', 'petro'],
-  abert: ['leo', 'leo', 'beto', 'petro', 'bloco'], tat: ['teo', 'mila'],
+  abert: ['leo', 'leo', 'beto', 'petro', 'bloco'], tat: ['teo', 'mila'], cegas: ['filo', 'filo', 'leo', 'leo', 'teo', 'leo'],
 }
 /** Nas Lendas, cada homenageado conta a história de quem o inspirou. Chave: unidade:lição. */
 const LICAO = { '0:0': 'filo', '0:1': 'leo', '0:2': 'bloco', '0:3': 'lola', '1:0': 'havana', '1:1': 'bloco', '1:2': 'teo', '1:3': 'veri', '2:0': 'petro', '2:1': 'mila', '2:2': 'lola', '2:3': 'teo', '2:4': 'petro', '2:5': 'leo', '3:0': 'beto', '3:1': 'havana', '3:2': 'teo', '3:3': 'veri', '3:4': 'beto', '3:5': 'lola' }

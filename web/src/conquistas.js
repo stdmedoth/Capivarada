@@ -27,6 +27,7 @@ export const CONQ = {
   ta10: ['Olho de tigre', 'Resolva 10 táticas em 3 minutos', 'chess-pawn', 2, e => e.tat, 10], ta20: ['Relâmpago de Riga', 'Resolva 20 táticas em 3 minutos', 'crossed-swords', 4, e => e.tat, 20],
   pd1: ['Problema do dia', 'Resolva um problema do dia', 'puzzle-piece', 1, e => e.pd, 1], pd10: ['Cliente fiel', 'Resolva 10 problemas do dia', 'calendar', 2, e => e.pd, 10], pd50: ['Quebra-cabeça vivo', 'Resolva 50 problemas do dia', 'brain', 3, e => e.pd, 50],
   co1: ['Na pista', 'Termine uma corrida da semana', 'chequered-flag', 1, e => e.co, 1], du1: ['Primeiro duelo', 'Vença um duelo', 'crossed-swords', 1, e => e.dv, 1], du10: ['Duelista', 'Vença 10 duelos', 'shield', 3, e => e.dv, 10],
+  cg1: ['De olhos fechados', 'Vença um robô às cegas', 'crescent-moon', 3, e => e.cegas, 1],
   comp: ['Mão amiga', 'Compartilhe uma lição', 'handshake', 1, e => e.comp, 1],
 }
 const NIV = ['', 'Bronze', 'Prata', 'Ouro', 'Rara']
@@ -36,7 +37,7 @@ function estado() {
   const por = {}; for (const x of D) { const o = por[x.d] ??= { a: new Set(), m: {} }; for (const a in x.x) if (a !== 'Bônus' && x.x[a]) o.a.add(a); Object.assign(o.m, x.mi) }
   const dt = d => new Date(d + 'T12:00:00'), max = (f, z = 0) => D.reduce((m, x) => Math.max(m, f(x) || 0), z)
   return {
-    linhas: [...db.cards.keys()].filter(k => k.startsWith('ab:')).length, robos: Object.values(cfg.bots || {}).filter(x => x[0]).length, sobre: cfg.rec?.sobre || 0, pzok: cfg.pz?.ok || 0, anal: [...db.partidas.values()].filter(p => p.an).length,
+    linhas: [...db.cards.keys()].filter(k => k.startsWith('ab:')).length, robos: Object.values(cfg.bots || {}).filter(x => x[0]).length, sobre: cfg.rec?.sobre || 0, cegas: (cfg.rec?.cegas?.disco?.v || 0) + (cfg.rec?.cegas?.total?.v || 0), pzok: cfg.pz?.ok || 0, anal: [...db.partidas.values()].filter(p => p.an).length,
     li: L.filter(l => l.done && l.kind !== 'prova').length, pv: L.filter(l => l.done && l.kind === 'prova').length, pvx: L.some(l => l.kind === 'prova' && l.done && l.best >= .999) ? 1 : 0,
     foco: max(x => x.fc), dia: r.dia, seq: r.sequencia, comb: r.seguidas, n: D.reduce((s, x) => s + x.n, 0), xp: P.total(), ouro: T.filter(m => m.level > 1).length,
     cursos: myCourses().filter(c => { const A = c.units.flatMap(u => u.lessons); return A.length > 3 && A.every(l => l.done) }).length,

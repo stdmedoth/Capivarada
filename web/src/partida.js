@@ -14,9 +14,9 @@ export class Partida {
     const lado = this.flip = this.eu === 'b'; this.acabou = null; this.t = this.relogio ? { w: this.relogio[0], b: this.relogio[0] } : null; this.anda = 0
     const faixa = q => `<div class="faixa" data-lado="${q}"><span class="rostinho">${this.caras?.[q] || ''}</span><span class="qm"><b>${esc(this.nomes[q])}</b><small></small></span>${this.t ? '<time></time>' : ''}</div>`
     const seta = (k, l, d) => `<button class="setaP" data-anda="${k}" aria-label="${l}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg></button>`
-    root.innerHTML = `${faixa(lado ? 'w' : 'b')}<div class="mesaP"><div class="pb0"></div><div class="fimP" hidden></div></div>${faixa(lado ? 'b' : 'w')}<div class="navP">${seta('ant', 'Lance anterior', 'M15 5l-7 7 7 7')}<p class="moves lnc" data-lnc></p>${seta('pro', 'Próximo lance', 'M9 5l7 7-7 7')}${seta('fim', 'Voltar ao lance atual', 'M17 5v14M6 6l7 6-7 6')}</div><div class="palcoM"></div><div class="acoesP"></div>`
+    root.innerHTML = `${faixa(lado ? 'w' : 'b')}<div class="mesaP"><div class="pb0"></div><div class="fimP" hidden></div></div>${faixa(lado ? 'b' : 'w')}<div class="navP">${seta('ant', 'Lance anterior', 'M15 5l-7 7 7 7')}<p class="moves lnc" data-lnc></p>${seta('pro', 'Próximo lance', 'M9 5l7 7-7 7')}${seta('fim', 'Voltar ao lance atual', 'M17 5v14M6 6l7 6-7 6')}</div>${this.cego ? '<p class="cegoL" role="status"></p>' : ''}<div class="palcoM"></div><div class="acoesP"></div>`
     this.$ = s => root.querySelector(s)
-    this.b = new Board(this.$('.pb0'), { fen: this.fen, flip: lado, active: false, blind: !!o.cegas, onMove: m => this.jogo(m), onPre: () => this.aoPre?.() })
+    this.b = new Board(this.$('.pb0'), { fen: this.fen, flip: lado, active: false, blind: o.cego === 'total', disco: o.cego === 'disco', onRuim: (de, q) => this.cego === 'total' && this.recado(de ? `De ${de} para ${q} não dá.` : `Você não tem peça em ${q}.`), onMove: m => this.jogo(m), onPre: () => this.aoPre?.() })
     root.addEventListener('click', e => { const x = e.target.closest('[data-j]'); if (x) this.ir(+x.dataset.j); const y = e.target.closest('[data-pa]'); if (y) this[y.dataset.pa]?.(y.dataset.v) })
     // Segurar a seta continua andando. Com o tabuleiro no passado, um toque nele volta para o lance atual.
     const solta = () => clearInterval(this.seg); let correu = false
@@ -43,9 +43,15 @@ export class Partida {
     const at = this.v ?? this.H.length
     for (const [k, off] of [['ant', !at], ['pro', at >= this.H.length], ['fim', at >= this.H.length]]) this.$(`[data-anda=${k}]`).disabled = off; this.root.classList.toggle('passado', this.v != null)
     this.$('[data-lnc]').innerHTML = this.H.map((m, i) => { const [, q, , , , n0] = this.fen.split(' '), k = i + (q === 'b' ? 1 : 0); return `${k % 2 && i ? '' : `<span>${(+n0 || 1) + (k >> 1)}${k % 2 ? '…' : '.'}</span>`}<button data-j="${i + 1}" class="${i + 1 === at ? 'on' : ''}">${m.san}</button>` }).join(' ') || '&nbsp;'; const L = this.$('[data-lnc]'); L.scrollTop = L.scrollHeight; L.scrollLeft = this.v == null ? L.scrollWidth : Math.max(0, (L.querySelector('.on')?.offsetLeft || 0) - L.clientWidth / 2)
-    this.b.active = this.minha && this.v == null; this.b.pre = this.eu !== '*' && !this.acabou && this.v == null ? this.eu : null; if (this.acabou && (this.b.preL || this.b.sel)) { this.b.preL = this.b.sel = null; this.b.draw() }
+    this.ultimo(); this.b.active = this.minha && this.v == null; this.b.pre = this.eu !== '*' && !this.cego && !this.acabou && this.v == null ? this.eu : null; if (this.acabou && (this.b.preL || this.b.sel)) { this.b.preL = this.b.sel = null; this.b.draw() }
     this.$('.acoesP').innerHTML = this.acabou ? `<button class="soft" data-pa="abreCartela" ${this.temCartela && this.$('.fimP').hidden ? '' : 'disabled'}>Ver resultado</button>${this.depois?.(this) || ''}` : this.botoes?.(this) || ''; void ini; if (this.t) this.bate()
   }
+  // ---------- às cegas ----------
+  recado(t) { const e = this.$('.cegoL'); if (e) { clearTimeout(this.rec); e.textContent = t; this.rec = setTimeout(() => this.vivo && this.ultimo(), 2200) } }
+  /** O último lance escrito: às cegas, é por aqui que se acompanha a partida. */
+  ultimo() { const e = this.$('.cegoL'); if (!e) return; const m = this.H[(this.v ?? this.H.length) - 1]; e.textContent = this.acabou ? '' : !m ? this.minha ? 'Você começa.' : '' : m.color === this.eu ? `Você jogou ${m.san}.` : `${this.nomes[m.color].replace(/ \(.*/, '')} jogou ${m.san}.` }
+  /** Mostra as peças por dois segundos. */
+  espia() { const b = this.b; if (!this.cego || this.esp || this.acabou) return false; this.esp = true; b.blind = b.disco = false; b.draw(); setTimeout(() => { this.esp = false; if (!this.vivo || this.acabou) return; b.blind = this.cego === 'total'; b.disco = this.cego === 'disco'; b.draw() }, 2200); return true }
   /** Mostra a posição depois de n lances, sem mexer na partida. */
   ir(n) { const L = this.H.length, de = this.v ?? L; this.v = n >= L ? null : Math.max(0, n); const c = new Chess(this.fen); let m; this.H.slice(0, this.v ?? L).forEach(x => m = c.move(x.san)); this.b.set(c.fen()); if (this.v == null) { this.b.chess = new Chess(this.fen); this.H.forEach(x => this.b.chess.move(x.san)) } this.b.last = m ? [m.from, m.to] : null; this.b.draw(); const em = this.v ?? L, x = this.H[em]; if (em === de + 1 && m) this.b.desliza(m.from, m.to); else if (em === de - 1 && x) this.b.desliza(x.to, x.from); this.pinta() }
   /** Setas: ant, pro ou fim. */
@@ -63,7 +69,7 @@ export class Partida {
   }
   jogo(m) { if (!this.minha || this.v != null) return; const x = this.aplica({ from: m.from, to: m.to, promotion: m.promotion }); if (x) this.aoJogar?.(x, this) }
   volta(n) { while (n-- && this.H.length) { this.H.pop(); this.c.undo() } this.v = null; this.ir(this.H.length) }
-  termina(f) { if (this.acabou) return; if (this.t && this.anda) this.t[this.vez] = Math.max(0, this.relogioDe(this.vez)); this.acabou = f; clearInterval(this.tic); this.b.active = false; this.pinta(); if (this.t) for (const q of 'wb') this.root.querySelector(`[data-lado=${q}] time`).textContent = tempo(this.t[q]); this.aoFim?.(f, this) }
+  termina(f) { if (this.acabou) return; if (this.t && this.anda) this.t[this.vez] = Math.max(0, this.relogioDe(this.vez)); this.acabou = f; clearInterval(this.tic); this.b.active = false; if (this.cego) { this.b.blind = this.b.disco = false; this.b.draw() } this.pinta(); if (this.t) for (const q of 'wb') this.root.querySelector(`[data-lado=${q}] time`).textContent = tempo(this.t[q]); this.aoFim?.(f, this) }
   /** Resultado por cima do tabuleiro. */
   cartela(html) { const e = this.$('.fimP'); e.innerHTML = html; this.temCartela = true; this.abreCartela() }
   abreCartela() { this.$('.fimP').hidden = false; this.pinta() }

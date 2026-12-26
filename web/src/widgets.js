@@ -2,6 +2,7 @@
 import { Board, Chess } from './board.js'
 import { esc } from './render.js'
 import { som } from './som.js'
+import { CEGAS } from './cegas/tela.js'
 
 const DIR = { R: [[1, 0], [-1, 0], [0, 1], [0, -1]], B: [[1, 1], [1, -1], [-1, 1], [-1, -1]], N: [[1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1], [-2, 1], [-1, 2]] }
 DIR.Q = DIR.K = [...DIR.R, ...DIR.B]
@@ -51,4 +52,4 @@ class Lance {
     this.b.draw()
   }
 }
-export const TELA = { estrela: Estrela, lance: Lance }
+export const TELA = { estrela: Estrela, lance: Lance, ...CEGAS }

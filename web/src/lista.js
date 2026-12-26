@@ -12,8 +12,8 @@ import { ab } from './aber/catalogo.js'
 export const PASS = .8, GOLD = .95
 const GAP = [3, 10, 30, 90, 180]
 const mix = L => L.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1])
-const kid = x => text(x.front).slice(0, 120) + (x.fen || x.dia || '') + (x.options ? '|' + text(x.options[x.correct || 0]).slice(0, 60) : '')
-const OBJ = ['choice', 'endgame', 'chess', 'estrela', 'lance']
+const kid = x => text(x.front).slice(0, 120) + (x.perg || '') + (x.lances?.join(' ') || x.fen || x.dia || '') + (x.options ? '|' + text(x.options[x.correct || 0]).slice(0, 60) : '')
+const OBJ = ['choice', 'endgame', 'chess', 'estrela', 'lance', 'casa', 'cego', 'lcego']
 const THEME = { '0:0': 'kpk', '0:1': 'kpk', '0:2': 'kpk', '1:0': 'freeze', '1:1': 'freeze', '1:2': 'escape', '2:0': 'pawns', '2:1': 'pawns', '3:0': 'mate', '3:1': 'rook', '3:2': 'rook', '3:3': 'queen' }
 
 /** "Quem ganha?": uma posição do banco, já julgada pela engine. */

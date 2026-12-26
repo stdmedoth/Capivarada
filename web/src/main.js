@@ -20,6 +20,7 @@ import { som } from './som.js'
 import { boneco } from './elenco.js'
 import { aula } from './aula.js'
 import { TELA } from './widgets.js'
+import { NOMES_CEGAS } from './cegas/tela.js'
 import { syncNative, seedCards, curarProntos } from './native.js'
 import { cloud } from './cloud.js'
 import { social } from './social.js'
@@ -545,7 +546,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('visibilitychange', () => { if (!document.hidden && ['home', 'deck'].includes(top().s) && !layer.innerHTML) draw() })
 
 U.cartaoAtual = () => top().s === 'review' ? R.card : null
-Object.assign(U, { pickFile, joinAdd: addCards, V, after, A, FLOOD, $, app, ic, I, btnIc, go, back, tab, top, draw, toast, fail, sheet, closeSheet, seg, pl, col, COLORS, colorRow, addCards, start, pickPhoto, showEnd, readPos, TYPES: { ...TYPES, estrela: 'Desafio das estrelas', lance: 'Ache o lance' } })
+Object.assign(U, { pickFile, joinAdd: addCards, V, after, A, FLOOD, $, app, ic, I, btnIc, go, back, tab, top, draw, toast, fail, sheet, closeSheet, seg, pl, col, COLORS, colorRow, addCards, start, pickPhoto, showEnd, readPos, TYPES: { ...TYPES, ...NOMES_CEGAS, estrela: 'Desafio das estrelas', lance: 'Ache o lance' } })
 U.trophy = () => `<button class="quemb grande entra" data-a="cutuca" aria-label="Capi">${boneco('capi', { h: 'feliz', n: P.sequencia().now })}</button>`
 U.curar = (ids, fora) => curarProntos(addCards, ids, fora)
 const areaDe = id => { const d = db.decks.get(id); return d ? areaOf(d) : 'Outros' }
