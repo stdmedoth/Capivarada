@@ -96,7 +96,7 @@ export class Line {
     this.fecha(); this.done(pt, e.res)
   }
   fecha() {
-    const r = this.est.res; this.v = -9; this.$('.turn').textContent = r.msg; this.$('.turn').className = 'turn ' + (r.pt ? 'good' : '')
+    const r = this.est.res; this.v = -9; this.b.fim = true; this.$('.turn').textContent = r.msg; this.$('.turn').className = 'turn ' + (r.pt ? 'good' : '')
     this.$('.pbtn').className = 'pbtn'; this.$('.pbtn').innerHTML = r.alt ? `<div class="seg" role="group"><button data-p="sua" aria-pressed="${this.aba === 'sua'}">Sua solução</button><button data-p="livro" aria-pressed="${this.aba === 'livro'}">Linha do livro</button></div>` : ''
     this.ver(this.aba === 'sua' && r.onde ? r.onde : this.lances.length)
   }

@@ -40,7 +40,7 @@ class Estrela {
 class Lance {
   constructor(root, q, fim, ant) {
     Object.assign(this, { q, fim, err: 0 }); root.innerHTML = '<div class="pb0"></div><p class="turn" role="status"></p>'; this.t = root.querySelector('.turn')
-    this.b = new Board(root.firstChild, { fen: ant?.fen || q.fen, flip: q.side === 'b', active: !ant, last: ant?.last, onMove: m => this.joga(m) })
+    this.b = new Board(root.firstChild, { fen: ant?.fen || q.fen, flip: q.side === 'b', active: !ant, fim: !!ant, last: ant?.last, onMove: m => this.joga(m) })
     this.t.textContent = ant ? ant.msg || `A resposta era ${this.certo()}.` : `Vez das ${q.side === 'w' ? 'brancas' : 'pretas'}.`
   }
   certo() { const q = this.q; return q.aceita === '#' ? new Chess(q.fen).moves().find(m => m.endsWith('#')) : q.aceita[0] }

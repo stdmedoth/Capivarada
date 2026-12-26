@@ -180,7 +180,8 @@ function toast(m, bad) {
   const t = $('#toast'); t.textContent = m; t.className = 'on' + (bad ? ' bad' : '')
   clearTimeout(tId); tId = setTimeout(() => t.className = '', bad ? 6000 : 2600)
 }
-function sheet(html) { layer.innerHTML = `<div class="veil" data-a="closeSheet"></div><div class="sheet" role="dialog" aria-modal="true">${html}</div>`; const i = $('.sheet input', layer); if (i && !i.value) i.focus() }
+/** Toda folha tem uma saída à vista: se o conteúdo não traz um botão de fechar ou voltar, entra um X no canto. */
+function sheet(html) { const sai = /data-a="closeSheet"|class="abT"/.test(html) ? '' : `<div class="shX">${btnIc('closeSheet', 'x', 'Fechar')}</div>`; layer.innerHTML = `<div class="veil" data-a="closeSheet"></div><div class="sheet" role="dialog" aria-modal="true">${sai}${html}</div>`; const i = $('.sheet input', layer); if (i && !i.value) i.focus() }
 /** A folha desce ao fechar. O que desce é uma cópia sem botões: a de verdade sai na hora. */
 const closeSheet = () => {
   const s = $('.sheet', layer), v = $('.veil', layer)

@@ -69,7 +69,7 @@ export class Partida {
   }
   jogo(m) { if (!this.minha || this.v != null) return; const x = this.aplica({ from: m.from, to: m.to, promotion: m.promotion }); if (x) this.aoJogar?.(x, this) }
   volta(n) { while (n-- && this.H.length) { this.H.pop(); this.c.undo() } this.v = null; this.ir(this.H.length) }
-  termina(f) { if (this.acabou) return; if (this.t && this.anda) this.t[this.vez] = Math.max(0, this.relogioDe(this.vez)); this.acabou = f; clearInterval(this.tic); this.b.active = false; if (this.cego) { this.b.blind = this.b.disco = false; this.b.draw() } this.pinta(); if (this.t) for (const q of 'wb') this.root.querySelector(`[data-lado=${q}] time`).textContent = tempo(this.t[q]); this.aoFim?.(f, this) }
+  termina(f) { if (this.acabou) return; if (this.t && this.anda) this.t[this.vez] = Math.max(0, this.relogioDe(this.vez)); this.acabou = f; clearInterval(this.tic); this.b.active = false; this.b.fim = true; this.b.el.classList.remove('movel'); if (this.cego) { this.b.blind = this.b.disco = false; this.b.draw() } this.pinta(); if (this.t) for (const q of 'wb') this.root.querySelector(`[data-lado=${q}] time`).textContent = tempo(this.t[q]); this.aoFim?.(f, this) }
   /** Resultado por cima do tabuleiro. */
   cartela(html) { const e = this.$('.fimP'); e.innerHTML = html; this.temCartela = true; this.abreCartela() }
   abreCartela() { this.$('.fimP').hidden = false; this.pinta() }

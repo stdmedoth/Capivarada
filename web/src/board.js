@@ -39,6 +39,8 @@ export class Board {
     const oculto = this.blind || this.disco, targets = this.sel && !oculto ? new Set(this.destinos(this.sel)) : new Set()
     const check = this.chess.inCheck() && !this.blind ? this.chess.findPiece({ type: 'k', color: this.chess.turn() })[0] : null
     this.el.classList.toggle('blind', this.blind)
+    // Só um tabuleiro em que se joga segura o dedo. Parado, ou já encerrado, ele rola a tela como o resto da página.
+    this.el.classList.toggle('movel', !!this.onMove && !this.fim)
     this.el.innerHTML = this.squares().map((q, i) => {
       const p = this.chess.get(q), dark = (q.charCodeAt(0) + +q[1]) % 2 === 0
       const c = ['sq', dark ? 'drk' : 'lt', q === this.sel && 'sel', this.last?.includes(q) && 'last', q === this.hint && 'hint', this.preL?.includes(q) && 'pre', this.marca?.includes(q) && 'marca', this.certa?.includes(q) && 'certa', targets.has(q) && (p ? 'cap' : 'dot'), q === check && 'check'].filter(Boolean).join(' ')
