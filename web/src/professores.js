@@ -22,7 +22,7 @@ Object.assign(QUEM, PROFS)
 /** Quem dá cada unidade, na ordem. */
 const CURSO = {
   fund: ['veri', 'veri', 'mila', 'petro', 'mila', 'lola', 'leo', 'teo', 'bloco', 'teo', 'leo', 'beto', 'filo', 'petro', 'bloco', 'havana', 'lola'],
-  finais: ['havana', 'lola', 'filo', 'petro'], fin1: ['havana'], fin2: ['mila', 'havana'], fin3: ['filo', 'havana'], fin4: ['filo', 'bloco', 'havana'], fin5: ['filo', 'petro'],
+  finais: ['havana', 'lola', 'filo', 'petro'], fin1: ['havana'], fin2: ['mila', 'havana'], fin3: ['filo', 'havana'], fin4: ['filo', 'bloco', 'havana'], fin5: ['filo', 'petro'], fin6: ['havana', 'filo', 'petro', 'mila', 'bloco'], fin7: ['filo', 'petro', 'havana'], fin8: ['havana', 'bloco'], fin9: ['leo'],
   lendas: ['leo', 'havana', 'mila', 'beto'], nova: ['lola', 'veri', 'teo', 'petro'],
   abert: ['leo', 'leo', 'beto', 'petro', 'bloco'], tat: ['teo', 'mila'], cegas: ['filo', 'filo', 'leo', 'leo', 'teo', 'leo'], golpes: ['mila', 'leo', 'teo', 'mila'],
 }

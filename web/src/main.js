@@ -29,7 +29,6 @@ import * as P from './pontos.js'
 import { planos } from './plano.js'
 import { conquistas } from './conquistas.js'
 import { treino } from './treino.js'
-import { voz } from './voz.js'
 import { aberturas } from './aber/telas.js'
 import { partidas } from './partidas.js'
 import { jogar } from './jogar.js'
@@ -554,7 +553,7 @@ const areaDe = id => { const d = db.decks.get(id); return d ? areaOf(d) : 'Outro
 U.areaDe = areaDe
 /** Pontos que sobem na tela, e os bônus em um aviso curto. */
 P.aviso.fn = (p, L) => { U.conquistas?.(); if (L.length) setTimeout(() => som(L.some(x => /dias seguidos/.test(x[0])) ? 'sequencia' : 'bonus', 0, som.fim > Date.now() - 300 ? 1.7 : .45)); const t = p ? `+${p}` : '', b = L.map(([n, v]) => `${n}: +${v}`); if (!t && !b.length) return; const el = document.createElement('div'); el.className = 'ganho' + (b.length ? ' bonus' : ''); el.setAttribute('role', 'status'); el.innerHTML = `${t ? `<b>${t}</b>` : ''}${b.map(x => `<span>${esc(x)}</span>`).join('')}`; document.querySelectorAll('.ganho').forEach(x => x.remove()); document.body.append(el); setTimeout(() => el.remove(), b.length ? 2600 : 900) }
-aparencia(U); me(U); voz(U); aula(U); org(U); lembrar(U); planos(U); courses(U); partidas(U); aberturas(U); jogar(U); online(U); puzzles(U); hoje(U); cloud(U); social(U); treino(U); desafio(U); comeco(U); conquistas(U); moedas(U); loja(U); conta(U); admin(U); chamar(U); cerimonia(U); raiox(U); meus(U); meta(U); resumo(U); conto(U); lendas(U)
+aparencia(U); me(U); aula(U); org(U); lembrar(U); planos(U); courses(U); partidas(U); aberturas(U); jogar(U); online(U); puzzles(U); hoje(U); cloud(U); social(U); treino(U); desafio(U); comeco(U); conquistas(U); moedas(U); loja(U); conta(U); admin(U); chamar(U); cerimonia(U); raiox(U); meus(U); meta(U); resumo(U); conto(U); lendas(U)
 const abrir = () => {
 if (!cfg.seeded) {
   SEED.forEach((s, i) => { put('decks', { id: 's:' + s.key, name: s.name, color: s.color, createdAt: Date.now() + i, area: s.area, sub: s.sub, seed: true, off: true }); addCards(seedCards(s, 's:' + s.key)) })

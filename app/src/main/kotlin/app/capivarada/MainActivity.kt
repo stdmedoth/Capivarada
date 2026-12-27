@@ -223,13 +223,7 @@ class MainActivity : Activity() {
         web.evaluateJavascript("__back()") { tratou -> if (tratou != "true") moveTaskToBack(true) }
     }
 
-    override fun onPause() {
-        super.onPause()
-        ponte.voz.calar()
-    }
-
     override fun onDestroy() {
-        ponte.voz.fechar()
         ponte.loja.fechar()
         web.destroy()
         super.onDestroy()

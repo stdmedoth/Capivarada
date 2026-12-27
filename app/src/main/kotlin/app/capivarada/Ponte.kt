@@ -3,7 +3,6 @@ package app.capivarada
 import android.content.ClipData
 import android.content.Intent
 import android.net.Uri
-import android.speech.tts.TextToSpeech
 import android.util.Base64
 import android.webkit.JavascriptInterface
 import android.webkit.MimeTypeMap
@@ -17,7 +16,6 @@ class Ponte(private val tela: MainActivity) {
     private val banco = Banco(tela)
     private val cofre = Cofre(tela)
     val conta = Conta(tela, cofre)
-    val voz = Voz(tela.applicationContext) { tela.js("window.__semVoz?.()") }
     val loja = Loja(tela)
     private val midia = File(tela.filesDir, "midia").apply { mkdirs() }
 
@@ -176,18 +174,6 @@ class Ponte(private val tela: MainActivity) {
     /** Dono e nome do repositório de onde saiu este APK. */
     @JavascriptInterface
     fun codigo(): String = BuildConfig.CODIGO
-
-    @JavascriptInterface
-    fun falar(texto: String, lingua: String, devagar: Boolean) = voz.falar(texto, lingua, devagar)
-
-    @JavascriptInterface
-    fun calar() = voz.calar()
-
-    /** Tela do Android para instalar vozes. */
-    @JavascriptInterface
-    fun vozInstalar() {
-        tela.abrirFora(Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA))
-    }
 
     /** Troca o plano de lembretes. */
     @JavascriptInterface

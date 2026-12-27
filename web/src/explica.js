@@ -15,7 +15,7 @@ export function ataca(c, s) {
   const O = []; for (const [a, b] of DIR[p.type]) for (let i = 1; i < 8; i++) { const t = sq(x + a * i, y + b * i); if (!t) break; O.push(t); if (c.get(t)) break } return O
 }
 /** Peça adversária cravada por quem está em s: [casa, o que há atrás]. */
-function crava(c, s) { const p = c.get(s), [x, y] = xy(s); if (!DIR[p.type]) return null; for (const [a, b] of DIR[p.type]) { let f = null; for (let i = 1; i < 8; i++) { const t = sq(x + a * i, y + b * i); if (!t) break; const q = c.get(t); if (!q) continue; if (q.color === p.color) break; if (!f) { f = [t, q.type]; continue } if ((q.type === 'k' || q.type === 'q') && f[1] !== 'p' && f[1] !== 'q' && f[1] !== 'k') return [...f, q.type]; break } } return null }
+export function crava(c, s) { const p = c.get(s), [x, y] = xy(s); if (!DIR[p.type]) return null; for (const [a, b] of DIR[p.type]) { let f = null; for (let i = 1; i < 8; i++) { const t = sq(x + a * i, y + b * i); if (!t) break; const q = c.get(t); if (!q) continue; if (q.color === p.color) break; if (!f) { f = [t, q.type]; continue } if ((q.type === 'k' || q.type === 'q') && f[1] !== 'p' && f[1] !== 'q' && f[1] !== 'k') return [...f, q.type]; break } } return null }
 const casaIni = (p, s, cor) => { const r = cor === 'w' ? '1' : '8'; return s[1] === r && { n: 'bg', b: 'cf', r: 'ah', q: 'd', k: 'e' }[p]?.includes(s[0]) }
 const colAberta = (c, f, cor) => { let meu = 0, dele = 0; for (let r = 1; r < 9; r++) { const p = c.get(f + r); if (p?.type === 'p') p.color === cor ? meu++ : dele++ } return meu ? '' : dele ? 'semiaberta' : 'aberta' }
 

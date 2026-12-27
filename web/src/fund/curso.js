@@ -24,7 +24,7 @@ function doBanco(tema, n) {
 function licao(b) {
   const L = b.trim().split('\n'), [t, g] = L[0].split(' | '), passos = []; let sec = null
   for (const l of L.slice(1)) {
-    if (l.startsWith('= ')) { const [ti, p] = l.slice(2).split(' | '); sec = { title: ti, text: '', diagram: p ? pos(p) : '', semVez: 1, voz: 1 }; passos.push({ s: sec }) }
+    if (l.startsWith('= ')) { const [ti, p] = l.slice(2).split(' | '); sec = { title: ti, text: '', diagram: p ? pos(p) : '', semVez: 1 }; passos.push({ s: sec }) }
     else if (l.startsWith('? ')) { const [corpo, dia] = l.slice(2).split(' @ '), [f, ...o] = corpo.split(' | '); if (o.length !== 4) throw new Error('pergunta: ' + l); passos.push({ q: { type: 'choice', front: f, options: o.slice(0, 3), correct: 0, back: o[3], ...(dia ? { dia: pos(dia) } : {}) } }) }
     else if (l.startsWith('* ')) { const [a, f, bar = ''] = l.slice(2).split(' | '), [, p, c, e] = /^([A-Z]) (\w\d) : (.+)$/.exec(a); passos.push({ q: { type: 'estrela', front: f, peca: p, casa: c, alvos: e.trim().split(' '), muro: bar.split(' ').filter(Boolean), fen: `${p}${c}-${e}`, back: '' } }) }
     else if (l.startsWith('> ')) { const [p, ok, f, bk] = l.slice(2).split(' | '), fen = pos(p); passos.push({ q: { type: 'lance', front: f, fen, side: fen.split(' ')[1], aceita: ok === '#' ? '#' : ok.split(','), back: bk } }) }

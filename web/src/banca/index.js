@@ -1,5 +1,6 @@
 // De onde saem as 10 perguntas do desafio da medalha. Cada lição tem fontes próprias: bancos de posições,
 // frases de teoria, fatos dos capítulos de história e perguntas geradas e conferidas com as regras do jogo.
+import { UNICO } from './finunico.js'
 import { Chess } from 'chess.js'
 import { FINPOS } from '../finpos.js'
 import { fromBank } from '../bank.js'
@@ -14,6 +15,7 @@ import { ab, ABERTAS } from '../aber/catalogo.js'
 import { TEORIA } from './teoria.js'
 import { GENTE } from './gente.js'
 import { nomeLinha } from '../aber/catalogo.js'
+import { porque } from '../aber/porque.js'
 import { FONTES as CEGAS } from '../cegas/gera.js'
 import { FONTES as GOLPES } from '../golpes/curso.js'
 
@@ -103,9 +105,16 @@ export function perguntas(a, l, golpe) {
   for (const x of dele) if (x.i >= Math.min(b, 5) && !(golpe && x.i === l.i)) RR.push(ch(`Que lance ${flip ? 'as brancas jogam' : 'as pretas jogam'} agora, nesta variante?`, x.san, engana(x.legais), x.ex, { dia: x.fen, flip }))
   if (l.e) { // a cilada: quem estuda aprende também o castigo que levaria
     const e = new Chess(X[l.i].fen); e.move(l.e); const f = e.fen(), L = e.moves(), side = e.turn(), quer = num([...m.slice(0, l.i), l.e], l.i)
-    T.splice(1, 0, { type: 'chess', front: `Imagine que você caiu e jogou **${quer}**. Ache a resposta que castiga.`, back: explica(f, l.c[0], null), fen: f, side, moves: [l.c[0]], livro: true })
-    Z.push(ch(`Por que **${quer}** é uma cilada? Qual é a resposta?`, l.c[0], mix(L), l.pq || '', { dia: f, flip }))
+    T.splice(1, 0, { type: 'chess', front: `Imagine que você caiu e jogou **${quer}**. Ache a resposta que castiga.`, back: porque(l).porGolpe, fen: f, side, moves: [l.c[0]], livro: true })
+    Z.push(ch(`Por que **${quer}** é uma cilada? Qual é a resposta?`, l.c[0], mix(L), porque(l).porGolpe, { dia: f, flip }))
     Z.push(ch('Em qual lance desta linha está a cilada?', quer, meu.filter(x => x.i !== l.i && x.i > 1).map(x => num(m, x.i)), '', { dia: X[l.i].fen, flip }))
+  }
+  if (l.e || golpe) { // o motivo e o resultado, contra os dos outros golpes da mesma abertura
+    const q = porque(l), ir = mix((l.e ? a.evita || [] : a.golpes).filter(x => x !== l)).map(porque), fim = new Chess(X[l.i].fen); fim.move(l.e || m[l.i]); const D = { dia: fim.fen(), semVez: true, flip }
+    // Um motivo só serve de opção errada se não fala da mesma casa nem do mesmo golpe. Faltando, vêm os de outras aberturas.
+    const san = x => (x.golpe || '').replace(/^\S+ /, '').replace(/[+#]/g, ''), casa = q.porErro.match(/^Em ([a-h][1-8])/)?.[1], serve = x => x.porErro && !x.porErro.includes(san(q)) && !(casa && x.porErro.includes(casa))
+    let mot = [...new Set(ir.filter(serve).map(x => x.porErro))]; for (const b of mot.length < 3 ? mix(ABERTAS).slice(0, 12) : []) { const x = (l.e ? b.evita : b.golpes)?.[0]; if (mot.length > 2) break; if (x && serve(porque(x)) && !mot.includes(porque(x).porErro)) mot.push(porque(x).porErro) }
+    Z.push(ch(`Por que **${q.erro}** é um erro?`, q.porErro, mot, q.ganho, D), ch(l.e ? `O que acontece com quem joga **${q.erro}**?` : `O rival jogou **${q.erro}**. O que você consegue com **${q.golpe}**?`, q.curto, /^(Ganha|Perde|Termina|Leva|Mate)/.test(q.curto) ? mix(l.e ? ['Leva mate', 'Perde um peão', 'Perde uma torre', 'Perde um cavalo', 'Perde uma dama'] : ['Termina em mate', 'Ganha um peão', 'Ganha uma torre', 'Ganha um cavalo', 'Ganha uma dama']) : [], q.ganho, D))
   }
   if (golpe) Z.push(ch('Qual lance do rival foi o erro que esta linha castiga?', num(m, l.i), mix(dele.filter(x => x.i !== l.i && x.i > 1)).map(x => num(m, x.i)), 'É esse lance que dá a você a vantagem.', { dia: X[l.i].depois, semVez: true, flip }))
   else if (!l.e && a.linhas.length > 3) Z.push(ch('Que variante é esta?', l.n, mix(a.linhas.filter(x => x !== l && x.n !== l.n)).map(x => x.n), a.nome + '.', { dia: X.at(-1).depois, semVez: true, flip }))
@@ -115,7 +124,7 @@ export function perguntas(a, l, golpe) {
 /** As 10 do desafio de uma linha: 5 lances para achar no tabuleiro e o resto sobre os lances dela. */
 export function desafioLinha(a, l, golpe, N = 10) {
   const P = perguntas(a, l, golpe), T = P.filter(x => x.type === 'chess'), Q = P.filter(x => x.type !== 'chess'), tipo = p => Q.filter(x => x.front.startsWith(p)), I = tipo('O que faz'), RR = tipo('Que lance'), Z = Q.filter(x => !I.includes(x) && !RR.includes(x))
-  const nt = Math.min(5, T.length), O = mix(T.slice(0, 6)).slice(0, nt), resto = [...I.slice(0, 1), ...RR.slice(0, 1), ...mix(Z).slice(0, 1), ...I.slice(1, 2), ...RR.slice(1), ...I.slice(2), ...T.filter(x => !O.includes(x)), ...Z]
+  const nt = Math.min(5, T.length), O = mix(T.slice(0, 6)).slice(0, nt), resto = [...I.slice(0, 1), ...RR.slice(0, 1), ...mix(Z.filter(x => /um erro\?|acontece com quem|O que você consegue/.test(x.front))), ...mix(Z).slice(0, 1), ...I.slice(1, 2), ...RR.slice(1), ...I.slice(2), ...T.filter(x => !O.includes(x)), ...Z]
   for (const x of resto) { if (O.length >= N) break; if (!O.includes(x)) O.push(x) }
   return mix(O)
 }
@@ -244,7 +253,10 @@ const OUT = {
   'tat:0:0': [tat('m1')], 'tat:0:1': [tat('m2')], 'tat:0:2': [tat('m3')], 'tat:1:0': [tat('garfo duplo')], 'tat:1:1': [tat('cravada espeto solta')], 'tat:1:2': [tat('descoberto quieto')],
 }
 const TEO_FIN = { escada: 'mates', dama: 'mates', torre: 'mates', dxb: 'dxb', dxc: 'dxc', reiativo: 'reiativo', bxp: 'bxp', cxp: 'cxp', txp: 'txp', txp_e: 'txp', dobr: 'dobrfinal', quad: 'quadrado', bspo: 'bispoerr', bspw: 'bispoerr', cavh: 'cxp', boc: 'boc', boc2: 'boc', lucena: 'lucena', phil: 'philidor', corte: 'corte', dp6: 'dxp', dp7: 'dxp', dp7e: 'dxp', dois: 'doispeoes', rupt: 'ruptura', flanq: 'flanqueio', t2p: 't2p', bb: 'bb', pt_e: 'ptorre', pt_g: 'ptorre', kpk: 'oposicao', freeze: 'freeze', escape: 'escape', pawns: 'zug', rook: 'corte', queen: 'dxp', minor: 'bispoerr', mate: 'mates' }
-const TEO_LIC = { 'fin1:0:3': 'afog', 'fin2:0:0': 'material', 'fin3:0:1': 'reifrente', 'fin3:0:2': 'raposa', 'fin4:0:3': 'afog', 'fin5:0:2': 'zug', 'fin5:1:1': 'setima', 'fin4:0:5': 'raposa' }
+const TEO_LIC = { 'fin1:0:3': 'afog', 'fin2:0:0': 'material', 'fin3:0:1': 'reifrente', 'fin3:0:2': 'raposa', 'fin4:0:3': 'afog', 'fin5:0:2': 'zug', 'fin5:1:1': 'setima', 'fin4:0:5': 'raposa',
+  'fin6:0:0': 'corridas', 'fin6:0:1': 'minada', 'fin6:1:0': 'lucborda', 'fin6:1:1': 'torrefrente', 'fin6:1:2': 'defrente', 'fin6:2:0': 'boc2p', 'fin6:2:1': 'fortal', 'fin6:3:0': 'dxborda', 'fin6:3:1': 'dxbispo', 'fin6:4:0': 'bncanto', 'fin6:4:1': 'bnw', 'fin6:4:2': 'bncentro', 'fin7:0:0': 'roteiro', 'fin7:0:1': 'doisxum', 'fin7:0:2': 'philruim', 'fin7:1:0': 't2x1', 'fin7:1:1': 't3x2', 'fin7:1:2': 't4x3', 'fin7:2:0': 'bmesma', 'fin7:2:1': 'dxtp', 'fin7:2:2': 'dpxt2', 'fin8:0:0': 'gatorato', 'fin8:0:1': 'duasf', 'fin8:0:2': 'reipcomp', 'fin8:1:0': 'prazcav', 'fin8:1:1': 'reicomb', 'fin8:1:2': 'damapas', 'fin9:0:0': 'dominio', 'fin9:0:1': 'tatfinal', 'fin9:0:2': 'cincofin', 'fin9:0:3': 'livros' }
+/** Finais de 1800 para cima: posições da lição em que um só lance segura o resultado. */
+const unico = (k, n) => mix(UNICO[k]).slice(0, n).map(([fen, certo, erros, c, alvo]) => { const p = fen.split(' ')[1] === 'b'; return ch(`As ${p ? 'pretas' : 'brancas'} jogam. ${alvo === 'win' ? 'Só um lance ganha. Qual?' : 'Só um lance segura o empate. Qual?'}`, certo, erros, c || (alvo === 'win' ? 'Os outros deixam a vitória escapar.' : 'Os outros perdem.'), { dia: fen, flip: p }) })
 /** Fontes de uma lição pronta: lista de funções que devolvem n perguntas cada. */
 export function fontes(lid, body) {
   const k = lid.replace(/^b:/, ''), c = k.split(':')[0]
@@ -254,7 +266,7 @@ export function fontes(lid, body) {
   if (c === 'abert' && OUT[k].length === 1) return [...OUT[k], demos(body)]
   if (OUT[k]) return OUT[k]
   if (c === 'lendas' || c === 'nova') return [n => gente(k, n + 4), n => partida(body, n)]
-  if (TREINO[c]) { const tem = body.practice.map(p => p.goal), t = TREINO[c].filter(x => x[2] === body.practice[0]?.back); return [TEO_LIC[k] || t[0] && TEO_FIN[t[0][0]] ? teo(TEO_LIC[k] || TEO_FIN[t[0][0]]) : () => [], ...t.map(x => fin(x[0], x[1]))].filter(() => tem) }
+  if (TREINO[c]) { const tem = body.practice.map(p => p.goal), t = TREINO[c].filter(x => x[2] === body.practice[0]?.back); return [TEO_LIC[k] || t[0] && TEO_FIN[t[0][0]] ? teo(TEO_LIC[k] || TEO_FIN[t[0][0]]) : () => [], ...t.map(x => fin(x[0], x[1])), ...(UNICO[k]?.length ? [n => unico(k, n)] : [])].filter(() => tem) }
   return []
 }
 void ataca

@@ -52,7 +52,7 @@ Mude `app_name` e `icon_name` em `app/src/main/res/values/strings.xml` e procure
 
 ## Como é feito
 
-- `app/src/main/kotlin`: o lado Android. `Banco.kt` guarda tudo no aparelho, `Rede.kt` busca as partidas públicas no Chess.com e no Lichess, `Voz.kt` lê as lições, `Conta.kt` fala com o Supabase.
+- `app/src/main/kotlin`: o lado Android. `Banco.kt` guarda tudo no aparelho, `Rede.kt` busca as partidas públicas no Chess.com e no Lichess, `Conta.kt` fala com o Supabase.
 - `web/src`: as telas, em HTML e JavaScript, exibidas em uma WebView. Já vão prontas em `app/src/main/assets/index.html`. Depois de mudar algo: `cd web && npm run build`.
 - **Aberturas.** `web/aberturas/catalogo.txt` é a lista, com a ideia e o plano de cada uma. `monta.mjs` cria as linhas com a Stockfish e acha as primeiras linhas matadoras; `golpes.txt` traz os golpes famosos, e `golpes.mjs` completa cada abertura com linhas matadoras e golpes a evitar (`src/aber/golpes.js`); `fecha.mjs` junta tudo em `src/aber/dados.js`. `src/explica.js` escreve o motivo de cada lance olhando o tabuleiro. `src/aber/telas.js` é o treino e o plano montado com as suas partidas.
 - **Fundamentos.** `src/fund/texto1.js` a `texto4.js`, em um formato curto explicado em `curso.js`. `npm run confere` valida todas as posições e respostas.

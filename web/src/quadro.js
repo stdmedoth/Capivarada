@@ -15,6 +15,8 @@ export function montaQuadro(q, feito, root = document) {
   if (q.dia && d) { b = new Board(d, { fen: q.dia, flip: !!q.flip, active: false, marca: casas(q.front.replace(/\{\{c\d+::(.*?)\}\}/g, feito ? '$1' : '')), certa: feito ? casas(q.options ? q.options[q.correct || 0] : q.type === 'cloze' ? '' : q.back) : [] }) }
   return b
 }
+/** Setas desenhadas pela lição, como o W do cavalo. */
+export const comSetas = (b, s) => { if (s.setas) { b.setas = s.setas; b.draw() } return b }
 /** No texto perto de um tabuleiro, cada nome de casa vira um botão que acende a casa. */
 export function tocaCasas(root, board) {
   if (!root || !board) return

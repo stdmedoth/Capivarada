@@ -4,7 +4,7 @@ import { K } from '../cursos/base.js'
 import { pos } from '../fund/curso.js'
 import { pede } from './gera.js'
 
-const t = (title, text, p) => ({ s: { title, text, diagram: p ? p.includes(' / ') || /\/\s/.test(p) ? pos(p) : p : '', semVez: 1, voz: 1 } })
+const t = (title, text, p) => ({ s: { title, text, diagram: p ? p.includes(' / ') || /\/\s/.test(p) ? pos(p) : p : '', semVez: 1 } })
 const g = (k, ...a) => ({ g: () => pede(k, ...a) }), v = (n, ...x) => Array.from({ length: n }, () => x).flat()
 const l = (title, goal, ...passos) => ({ title, goal, body: { curta: true, passos: passos.flat(), sections: passos.flat().filter(p => p.s).map(p => p.s), quiz: [], practice: [], cards: [] } })
 const u = (title, goal, ...lessons) => ({ title, goal, lessons: [...lessons, { title: 'Prova: ' + title[0].toLowerCase() + title.slice(1), goal: 'Questões misturadas de toda a unidade.', kind: 'prova', body: { auto: true, sections: [], practice: [], quiz: [], cards: [] } }] })

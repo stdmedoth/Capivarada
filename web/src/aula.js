@@ -1,6 +1,6 @@
 // Ensinar antes de perguntar: ficha do cartão novo, teoria a um toque e a apostila do curso.
 import { db, cfg, setCfg, put, joined } from './store.js'
-import { quadro, montaQuadro, temQuadro, tocaCasas } from './quadro.js'
+import { quadro, montaQuadro, temQuadro, tocaCasas, comSetas } from './quadro.js'
 import { esc, rich, line, text, cloze } from './render.js'
 import { BODIES } from './content.js'
 import { lineText, Board } from './board.js'
@@ -13,7 +13,7 @@ export function aula(U) {
   /** Toda a teoria de uma lição em texto corrido. */
   U.quemJoga = fen => `<p class="vezT">Vez das ${fen.split(' ')[1] === 'b' ? 'pretas' : 'brancas'}</p>`
   const teoria = (lid, so) => corpo(lid).sections.map((s, i) => so && !so.includes(i) ? '' : `<section><h3>${line(s.title)}</h3>${s.diagram ? `<div class="demo" data-dia="${i}"></div>${s.semVez ? '' : U.quemJoga(s.diagram)}` : ''}<div class="body">${rich(s.text)}</div>${s.demo ? `<div class="demo" data-demo="${i}"></div><ol class="lances">${s.demo.moves.map((m, j) => `<li><b>${esc(lineText(s.demo.fen, s.demo.moves.slice(0, j + 1).join(' ').split(' ')).split(/(?=\d+\.)/).slice(-Math.max(1, Math.ceil(m.split(' ').length / 2))).join(''))}</b><span>${rich(s.demo.steps[j])}</span></li>`).join('')}</ol>` : ''}${s.cartas || s.falas ? `<div data-voz="${i}"></div>` : ''}</section>`).join('') + ((!so || so.includes('ex')) && corpo(lid).example?.steps && !corpo(lid).example.moves ? `<section><h3>${line(corpo(lid).example.title)}</h3><div class="body">${rich(corpo(lid).example.ask)}</div><ol class="steps">${corpo(lid).example.steps.map((t, i) => `<li><i>${i + 1}</i><div>${rich(t)}</div></li>`).join('')}</ol></section>` : '')
-  const montar = (root, lid) => { const S = corpo(lid).sections; root.querySelectorAll('[data-dia]').forEach(e => tocaCasas(e.parentElement.querySelector('.body'), new Board(e, { fen: S[e.dataset.dia].diagram, active: false }))); root.querySelectorAll('[data-demo]').forEach(e => { const d = S[e.dataset.demo].demo; const b = new Board(e, { fen: d.fen, flip: d.flip, active: false }); d.moves.join(' ').split(' ').forEach(m => b.play(m)) }) }
+  const montar = (root, lid) => { const S = corpo(lid).sections; root.querySelectorAll('[data-dia]').forEach(e => tocaCasas(e.parentElement.querySelector('.body'), comSetas(new Board(e, { fen: S[e.dataset.dia].diagram, active: false }), S[e.dataset.dia]))); root.querySelectorAll('[data-demo]').forEach(e => { const d = S[e.dataset.demo].demo; const b = new Board(e, { fen: d.fen, flip: d.flip, active: false }); d.moves.join(' ').split(' ').forEach(m => b.play(m)) }) }
 
   const raizes = t => new Set((text(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().match(/[a-z]{4,}|\d+/g) || []).map(w => w.slice(0, 6)))
   /** As partes da aula que respondem a esta pergunta: a mais parecida e, se empatar por pouco, a segunda. */

@@ -14,7 +14,7 @@ function licao(b, chave) {
   for (const l of R) { const k = l[0], t = l.slice(2).replace(/\\n/g, '\n'); if (k === 'x' && l[1] === ' ') P.x = t.split(' | '); else if (k === '?') P['?'].push(t.split(' | ')); else if ('+-'.includes(k)) P[k].push(t); else if ('@%'.includes(k)) P[k] = t; else demo.push(l.split(' | ')) }
   const M = demo.flatMap(d => d[0].split(' ')), i = M.findIndex(m => m.endsWith('!')), L = M.map(m => m.replace('!', '')), flip = lado === 'b', depois = joga(L.slice(0, i + 1)), antes = joga(L.slice(0, i))
   const X = P.x[0].split(' '), num = `${Math.floor(i / 2) + 1}${i % 2 ? '…' : '.'} ${L[i]}`, cedo = Math.max(i - 2 - (i - 2) % 2 + (flip ? 1 : 0), flip ? 1 : 0), mate = L.at(-1).endsWith('#')
-  const texto = (ti, text, fen, semVez = 1) => ({ s: { title: ti, text, diagram: fen, flip, semVez, voz: 1 } })
+  const texto = (ti, text, fen, semVez = 1) => ({ s: { title: ti, text, diagram: fen, flip, semVez } })
   const passos = [
     texto(title, P['@'], depois.fen()),
     { x: { title: 'Lance a lance', ask: `Você joga de **${COR[lado]}**. Veja o golpe inteiro.`, moves: demo.map(d => d[0].replace('!', '')), steps: demo.map(d => d[1]), fen: START, flip } },

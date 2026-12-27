@@ -6,7 +6,6 @@ import { explica } from '../explica.js'
 import { ab } from '../aber/catalogo.js'
 import { boneco } from '../elenco.js'
 import { guiaAb, nomeDe } from '../professores.js'
-import { falar, cala } from '../voz.js'
 import { CATS, SUBS, classifica, ganho, golpe } from './raiox.js'
 import { segunda } from './meta.js'
 import { saida } from './teoria.js'
@@ -106,7 +105,7 @@ export function conto(U) {
   V.conto = v => {
     const p = db.partidas.get(v.id), L = daqui(v.id), q = quem(p); v.i ??= 0
     const pilha = (cls, f) => `<div class="pilha ${cls}">${L.map((x, i) => `<div data-c="${i}" class="${i === v.i ? 'on' : ''}" ${i === v.i ? '' : 'inert'}>${f(x, i)}</div>`).join('')}</div>`
-    return `<div class="bar">${btnIc('back', 'x', 'Fechar')}<div class="ctoP">${L.map((x, i) => `<button data-a="ctoVai" data-v="${i}" class="${i <= v.i ? 'on' : ''}" aria-label="Momento ${i + 1}: ${esc(x.t)}" aria-current="${i === v.i}"><i></i></button>`).join('')}</div><button class="round" data-a="ctoFala" aria-label="Ouvir">${ic('<path d="M4 10v4h4l5 4V6l-5 4zM16 9a4 4 0 010 6"/>')}</button></div>
+    return `<div class="bar">${btnIc('back', 'x', 'Fechar')}<div class="ctoP">${L.map((x, i) => `<button data-a="ctoVai" data-v="${i}" class="${i <= v.i ? 'on' : ''}" aria-label="Momento ${i + 1}: ${esc(x.t)}" aria-current="${i === v.i}"><i></i></button>`).join('')}</div></div>
     <article class="face chess conto ${L[v.i].fim ? 'fim' : ''}"><div class="ctoH"><p class="tag" id="ctg">${esc(tag(p, L[v.i]))}</p>${pilha('', x => `<h1>${esc(x.t)}</h1>`)}</div><div id="ctb"></div><div class="ctoT" aria-live="polite"><div class="profL"><span class="quemb" id="ctq">${boneco(q, { h: cara(L[v.i]) })}</span><div class="expl"><p class="fala"><b>${esc(nomeDe(q))}</b></p>${pilha('', x => `<p class="fala">${esc(x.txt)}</p>`)}</div></div>${pilha('ctoB', x => estuda(x, 1))}</div><div class="ctoF"><p>${L.at(-1).R.L.length ? 'Do que mais custou ao que menos custou nesta partida.' : esc(L.at(-1).txt)}</p>${U.treinosDe(p)}</div></article>
     <footer class="foot"><button class="ghost" data-a="ctoAnda" data-v="-1" ${v.i ? '' : 'disabled'}>Voltar</button><button class="cta" data-a="ctoAnda" data-v="1">${BOT(v.i, L.length)}</button></footer>`
   }
@@ -129,7 +128,7 @@ export function conto(U) {
   /** Troca de cena no lugar: o texto muda na hora, e o tabuleiro corre os lances até o novo momento. */
   function vai(n) {
     const v = top(), p = db.partidas.get(v.id), x = K.L[n]; if (n === v.i || !x) return
-    cala(); v.i = n
+    v.i = n
     document.querySelectorAll('.v-conto [data-c]').forEach(e => { const on = +e.dataset.c === n; e.classList.toggle('on', on); e.toggleAttribute('inert', !on) })
     document.querySelectorAll('.ctoP button').forEach((e, i) => { e.classList.toggle('on', i <= n); e.setAttribute('aria-current', i === n) })
     $('.v-conto .foot .ghost').disabled = !n; $('.v-conto .foot .cta').textContent = BOT(n, K.L.length); $('#ctq').innerHTML = boneco(quem(p), { h: cara(x) }); $('#ctg').textContent = tag(p, x); $('.conto').classList.toggle('fim', !!x.fim); if (x.fim || scrollY) scrollTo({ top: 0 })
@@ -144,5 +143,5 @@ export function conto(U) {
     }
     requestAnimationFrame(anda)
   }
-  Object.assign(A, { ctoCurso: id => { cala(); A.linhaHoje(id) }, conto: id => { if (pode(id)) go('conto', { id, i: 0 }) }, ctoVai: i => vai(+i), ctoAnda: d => { const v = top(), n = v.i + +d; if (n >= K.L.length) { cala(); return back() } if (n >= 0) vai(n) }, ctoFala: () => { const v = top(), x = daqui(v.id)[v.i]; falar(x.t + '. ' + x.txt) } })
+  Object.assign(A, { ctoCurso: id => A.linhaHoje(id), conto: id => { if (pode(id)) go('conto', { id, i: 0 }) }, ctoVai: i => vai(+i), ctoAnda: d => { const v = top(), n = v.i + +d; if (n >= K.L.length) return back(); if (n >= 0) vai(n) } })
 }

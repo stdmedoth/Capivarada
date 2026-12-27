@@ -1,5 +1,6 @@
 // Cursos com trilha, lições, provas e treino livre no tabuleiro.
-import { quadro, montaQuadro, temQuadro, tocaCasas } from './quadro.js'
+import { posicoes } from './teoria/finaisniveis.js'
+import { quadro, montaQuadro, temQuadro, tocaCasas, comSetas } from './quadro.js'
 import { N, db, cfg, put, del, setCfg, uid, newDeck, cardsOf, joined, myCourses, shown } from './store.js'
 import { esc, rich, line, text, same } from './render.js'
 import { corrige } from './corrige.js'
@@ -8,7 +9,6 @@ import { guess, DEF, subArt } from './areas.js'
 import { Board } from './board.js'
 import { Play } from './play.js'
 import { TELA } from './widgets.js'
-import { falar } from './voz.js'
 import { COURSES, BODIES } from './content.js'
 import { BANK, THEMES, fromBank } from './bank.js'
 import { Chess, lineText } from './board.js'
@@ -191,7 +191,7 @@ export function courses(U) {
     if (S.end?.ler) return `${head(100)}<div class="end">${figura('feliz', 'grande')}<h1>Teoria lida</h1>${disse(dita(S.quem, 'foi', S.id))}<p>Agora pratique o que você leu em <b>${line(l.title)}</b>. Em cada pergunta, o botão Rever a teoria mostra só a parte que ajuda a responder.</p><button class="cta" data-a="pratica" data-v="${l.id}">Ir para as perguntas</button><button class="ghost left" data-a="back">Voltar à trilha</button></div>`
     if (S.end) return `${head(100)}<div class="end"><div class="dupla">${figura(S.end.pass ? 'feliz' : 'pensa', 'grande')}<div class="dq" data-a="loja" role="button" aria-label="Abrir meu duelista" data-cena="${S.end.pass ? 'vitoria' : 'aceno'}"></div></div><h1>${S.end.title}</h1>${disse(dita(S.quem, S.end.pass ? 'foi' : 'falta', S.id + S.ok))}${ptsEnd()}<p>${S.end.text}</p>${S.end.cards ? `<p>${pl(S.end.cards, 'cartão entrou', 'cartões entraram')} no baralho “${esc(c.title)}”.</p>` : ''}${S.end.pass ? premioL(l) : ''}${querDesafio(l) ? '<button class="cta" data-a="toList">Fazer o desafio da medalha</button>' : ''}<button class="${querDesafio(l) ? 'ghost left' : 'cta'}" data-a="lnext">${S.end.pass && next(c) ? 'Próxima: ' + line(next(c, l.id).l.title) : 'Voltar à trilha'}</button>${S.end.pass && U.lendaDoCapitulo(l.id) >= 0 ? `<button class="ghost left" data-a="lenda" data-v="${U.lendaDoCapitulo(l.id)}">Jogar no lugar dele</button>` : ''}${S.end.pass && c.builtin && l.kind !== 'prova' ? `<button class="ghost left" data-a="compLic" data-v="${l.id}">Compartilhar esta lição</button>` : ''}${S.end.pass ? '<button class="ghost left" data-a="back">Voltar à trilha</button>' : '<button class="ghost left" data-a="lredo">Refazer agora</button>'}</div>`
     const s = S.steps[S.i], a = ans()
-    if (s.k === 'text') return `${head(S.i / S.steps.length * 100)}<article class="face read"><h1>${line(s.title)}</h1>${s.diagram ? `<div id="dg"></div>${s.semVez ? '' : U.quemJoga(s.diagram)}` : ''}${ensina(figura(S.i ? S.i % 3 === 2 ? 'pensa' : 'ok' : 'feliz'), S.quem, S.i ? dita(S.quem, s.diagram ? 'tab' : 'ideia', S.id + S.i) : S.abre, `<div class="body">${rich(s.text)}</div>`)}${U.botaoVoz(s)}</article><footer class="foot"><button class="cta wide" data-a="lgo">${s.vez ? 'Começar' : 'Continuar'}</button></footer>`
+    if (s.k === 'text') return `${head(S.i / S.steps.length * 100)}<article class="face read"><h1>${line(s.title)}</h1>${s.diagram ? `<div id="dg"></div>${s.semVez ? '' : U.quemJoga(s.diagram)}` : ''}${ensina(figura(S.i ? S.i % 3 === 2 ? 'pensa' : 'ok' : 'feliz'), S.quem, S.i ? dita(S.quem, s.diagram ? 'tab' : 'ideia', S.id + S.i) : S.abre, `<div class="body">${rich(s.text)}</div>`)}</article><footer class="foot"><button class="cta wide" data-a="lgo">${s.vez ? 'Começar' : 'Continuar'}</button></footer>`
     if (s.k === 'ex') { const n = a.n ?? 0, last = n >= s.steps.length - 1; return `${head(S.i / S.steps.length * 100)}<article class="face read">${s.moves ? '' : `<p class="tag">${ic(I.pen, 18)} Passo a passo</p>`}<h1>${line(s.title)}</h1>${s.moves ? '<div id="dg"></div><p class="moves">' + '&nbsp;</p>' : ''}${s.moves && n ? `<div class="narra"><button class="busto" data-a="cutuca" aria-label="${esc(nomeDe(S.quem))}">${boneco(S.quem, { cab: 1 })}</button><div class="body">${rich(s.steps[n])}</div></div>` : ensina(figura(n ? 'ok' : 'pensa'), S.quem, S.i ? dita(S.quem, 'passo', S.id + S.i) : S.abre, `${s.moves && n ? '' : `<div class="body">${rich(s.ask)}</div>`}<ol class="steps">${s.steps.slice(0, n + 1).map((t, i) => s.moves && i < n ? '' : `<li class="${i === n ? 'new' : ''}"><i>${i + 1}</i><div>${rich(t)}</div></li>`).join('')}</ol>`)}</article><footer class="foot">${n > 0 && s.moves ? '<button class="ghost" data-a="lstep" data-v="-1">Voltar</button>' : ''}${s.moves && lances([s.moves[n]]).length > 3 ? '<button class="ghost" data-a="lrolo">Rever</button>' : ''}${last ? '' : s.moves ? '' : '<button class="ghost" data-a="lstep" data-v="99">Ver tudo</button>'}<button class="cta" data-a="${last ? 'lgo' : 'lstep'}" data-v="1">${last ? 'Continuar' : s.moves ? 'Próximo' : 'Próximo passo'}</button></footer>` }
     if (s.k === 'recap') return `${head(S.i / S.steps.length * 100)}<article class="face read"><h1>O que fica</h1>${ensina(figura('feliz'), S.quem, dita(S.quem, 'fica', S.id), `<ul class="recap">${s.items.map(t => `<li>${ic(I.check, 20)}<div>${rich(t)}</div></li>`).join('')}</ul>`)}${s.next ? `<div class="nextup"><b>A seguir: ${line(s.next.l.title)}</b><p>${rich(s.next.l.kind === 'prova' ? 'A prova junta tudo o que você viu nesta unidade.' : body(s.next.l)?.bridge || s.next.l.goal)}</p></div>` : ''}</article><footer class="foot"><button class="cta wide" data-a="lgo">${s.fimLer ? 'Terminei de ler' : 'Concluir lição'}</button></footer>`
     const q = s.q
@@ -215,8 +215,7 @@ export function courses(U) {
     if (c && S.id !== l.id) { build(c, l, temLeitura(l) && !lida(l)); return draw(true) }
     if (S.end) return
     const s = S.steps[S.i], a = ans(), i = S.i, me = S
-    if (s.k === 'text') U.vozDe(s)
-    if (s.k === 'text' && s.diagram) tocaCasas($('.face .body'), new Board($('#dg'), { fen: s.diagram, flip: !!s.flip, active: false }))
+    if (s.k === 'text' && s.diagram) tocaCasas($('.face .body'), comSetas(new Board($('#dg'), { fen: s.diagram, flip: !!s.flip, active: false }), s))
     if (s.k === 'q' && temQuadro(s.q)) tocaCasas($('.face'), montaQuadro(s.q, a.done))
     if (s.k === 'ex' && s.moves) { filme(s, a) }
     if (TELA[s.q?.type]) new TELA[s.q.type]($('#wg'), s.q, (pt, r) => { if (S !== me || S.i !== i || a.done) return; a.res = r; if (pt === 'pula') { a.done = true; if (s.q.type === 'jogue') a.pt = 1 } else settle(pt); draw() }, a.done ? a.res || {} : null)
@@ -359,7 +358,7 @@ export function courses(U) {
     cReset: () => { reset(top().id); closeSheet(); draw(true); toast('Curso zerado') },
     cAsk: () => sheet(`<h2>Apagar este curso?</h2><p>As lições e o progresso somem. O baralho com os cartões continua.</p><button class="danger solid" data-a="cDrop">Apagar curso</button><button class="ghost" data-a="closeSheet">Cancelar</button>`),
     cDrop: () => { const c = C(top().id); del('lessons', all(c).map(x => x.l.id)); del('courses', c.id); closeSheet(); tab('learn'); toast('Curso apagado') },
-    tBank: v => { const [k, g] = v.split(':'), lic = { kpk: '0:0', freeze: '1:0', escape: '1:2', pawns: '2:0', mate: '3:0', rook: '3:1', queen: '3:3' }[k]; if (lic && !U.antes('b:finais:' + lic, () => A.tBank(v), 'Quer ver a teoria deste final?')) return; const n = (cfg.bankAt?.[v] || 0); setCfg({ bankAt: { ...cfg.bankAt, [v]: n + 5 } }); go('play', { list: fromBank(k, g, 5, n), i: 0 }) },
+    tBank: v => { const [k, g] = v.split(':'), lic = { kpk: '0:0', freeze: '1:0', escape: '1:2', pawns: '2:0', mate: '3:0', rook: '3:1', queen: '3:3', bn: '4:1' }[k]; if (lic && !U.antes((k === 'bn' ? 'b:fin6:' : 'b:finais:') + lic, () => A.tBank(v), 'Quer ver a teoria deste final?')) return; const n = (cfg.bankAt?.[v] || 0); setCfg({ bankAt: { ...cfg.bankAt, [v]: n + 5 } }); go('play', { list: k === 'bn' ? [...posicoes('bca', g, 1, n), ...posicoes('bcw', g, 2, n), ...posicoes('bcc', g, 2, n)] : fromBank(k, g, 5, n), i: 0 }) },
     tPos: () => { try { const fen = readPos(T.pos); go('play', { list: [{ type: 'endgame', front: 'Jogo livre', fen, side: fen.split(' ')[1], goal: 'free' }], i: 0 }) } catch (e) { fail(e) } },
     pNext: () => { const v = top(); if (v.i + 1 >= v.list.length) return back(); Object.assign(v, { i: v.i + 1, res: null, saved: false }); draw(true) },
     pAgain: () => { Object.assign(top(), { res: null }); draw(true) },

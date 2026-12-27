@@ -819,4 +819,287 @@ export const TEORIA = `
 - Na Índia do Rei, o bispo preto vai para b7.
 - As índias começam com 1. d4 d5.
 - Na Nimzo-Índia, as pretas querem prender a própria dama.
+# corridas | as corridas de peões
++ Um passo do rei na diagonal pode servir a dois objetivos.
++ Entre dois caminhos iguais, o melhor é o que barra o outro rei.
++ Promover com xeque dá um lance a mais.
++ A dama nova pode controlar a casa onde o outro peão promove.
+- O peão mais perto de promover sempre vence a corrida.
+- O rei fora do quadrado nunca consegue salvar a partida.
+- O rei anda mais devagar na diagonal do que em linha reta.
+- Se os dois peões promovem, o resultado é sempre empate.
+# minada | peões bloqueados e casas minadas
++ Quem entra primeiro na casa minada costuma perder o peão.
++ O melhor caminho é chegar pelo lado e esperar.
++ Perder o peão da quarta fila pode terminar em empate pela oposição.
++ Os dois reis atacam um peão e protegem o outro.
+- Chegar primeiro ao peão adversário sempre ganha.
+- Peões bloqueados podem passar um pelo outro.
+- Quem perde o peão perde sempre a partida.
+- Na casa minada, ter a vez é uma vantagem.
+# lucborda | a posição de Lucena com peão de torre
++ O rei na frente do peão da borda só tem um lado para sair.
++ A torre vai à casa ao lado da promoção para abrir a porta.
++ Com o rei que defende perto, na coluna c ou d, é empate.
++ Quem defende tranca a coluna vizinha com a torre.
+- Funciona igual ao peão do centro, com a mesma ponte.
+- O rei que defende deve ficar longe do peão.
+- Com o peão na sétima, a vitória é sempre certa.
+- A torre que defende deve largar a coluna do cavalo e correr atrás do rei.
+# torrefrente | a torre na frente do próprio peão da borda
++ Com o peão na sétima, o rei que defende fica em g7 ou h7.
++ Se o rei que defende sai para f7, existe um espeto pela sétima fila.
++ Com o peão na sexta, o rei ainda pode se esconder na sétima.
++ Na defesa de Vancura, a torre ataca o peão de lado.
+- A torre na frente do peão é a melhor posição para ela.
+- Avançar o peão à sétima o quanto antes sempre ajuda.
+- Quem defende deve levar o rei para a frente da torre, em b7.
+- Na defesa de Vancura, a torre fica na frente do peão.
+# defrente | a torre que defende de frente
++ Ela precisa de três filas livres até o peão.
++ Com o peão na quarta e um corte de uma coluna, costuma empatar.
++ Com o corte de duas colunas, costuma perder.
++ O rei que defende tenta atacar a torre que protege o peão.
+- Ela funciona melhor quanto mais perto do peão estiver.
+- Contra peão na quinta, ela segura sempre.
+- Ela só pode dar xeques de lado.
+- O corte do rei não muda o resultado.
+# boc2p | dois peões ligados com bispos de cores opostas
++ O bispo que defende precisa controlar uma casa e atacar um peão ao mesmo tempo.
++ Com os dois peões na sexta fila, a vitória é o normal.
++ Um xeque antes do avanço pode tirar o rei da melhor casa.
++ Um bispo na diagonal errada pode custar a partida.
+- Bispos de cores opostas empatam sempre.
+- Dois peões a mais ganham sempre, em qualquer fila.
+- O bispo que defende deve ficar atrás do próprio rei.
+- O melhor é avançar um peão até o fim, sozinho.
+# fortal | as fortalezas com um bispo a menos
++ Um rei no canto com peões travados pode empatar.
++ Um segundo peão pode abrir a parede.
++ Capturar o peão com o bispo às vezes leva a um final empatado.
++ O defensor só precisa ter lances para ir e voltar.
+- Com um bispo a mais, a vitória é sempre certa.
+- Uma fortaleza precisa de pelo menos uma torre.
+- O defensor deve sair com o rei para atacar.
+- Uma fortaleza só existe no centro do tabuleiro.
+# dxborda | a dama contra o peão de torre na sétima
++ Com o rei atacante longe, o afogamento salva quem defende.
++ Com o rei atacante perto, vale deixar o peão promover.
++ O rei branco quer chegar a b3 ou c2 contra um peão em a2.
++ Depois da promoção, os lances precisam manter a ameaça de mate.
+- A dama ganha sempre, mesmo com o rei longe.
+- Deixar o peão promover é sempre um erro.
+- O peão de torre é mais fácil de parar que o do centro.
+- O melhor é trocar a dama pelo peão.
+# dxbispo | a dama contra o peão de bispo na sétima
++ O rei que defende vai para o canto e oferece o peão.
++ Tomar o peão com a dama pode ser afogamento.
++ O truque só funciona do lado do canto.
++ Com o rei atacante em b3, a promoção em c1 pode levar mate em a2.
+- O truque funciona com o rei dos dois lados do peão.
+- A dama ganha sempre contra o peão de bispo.
+- O rei que defende deve correr para o centro.
+- A distância do rei atacante não importa.
+# bncanto | o mate com bispo e cavalo
++ O mate é forçado no canto da cor do bispo.
++ O bispo costuma dar o xeque final.
++ O rei participa e tira casas de fuga.
++ O limite de 50 lances vale nesse final.
+- O mate pode ser forçado em qualquer um dos quatro cantos.
+- Bispo e cavalo não conseguem forçar o mate.
+- O mate só sai com o rei adversário no centro.
+- O cavalo controla casas da mesma cor do bispo o tempo todo.
+# bnw | a técnica do W no mate de bispo e cavalo
++ O cavalo passa por f7, e5, d7, c5 e b7.
++ O rei branco acompanha pela sexta fila.
++ Ela leva o rei adversário do canto errado ao canto certo.
++ O bispo faz lances de espera e tira casas da cor dele.
+- O rei adversário desenha o W.
+- Ela serve para sair do canto certo.
+- O bispo é que anda em W.
+- Ela só funciona com o rei branco na segunda fila.
+# bncentro | o caminho do centro ao mate de bispo e cavalo
++ A primeira fase é levar o rei adversário à borda.
++ Tirar casas vale mais do que dar xeques.
++ Com jogo perfeito, o mate sai em até 33 lances.
++ Quem defende corre para o canto da cor errada.
+- São precisos mais de 50 lances mesmo com jogo perfeito.
+- O melhor é dar xeque em todos os lances.
+- O rei atacante deve ficar parado.
+- O cavalo resolve sozinho, sem o bispo.
+# roteiro | torre e peão contra torre
++ Se o rei que defende está na frente do peão, pense em Philidor.
++ Peão na quinta com o rei cortado costuma chegar a Lucena.
++ O peão da borda aumenta as chances de empate.
++ A torre passiva na oitava perde contra peões do centro.
+- O lado que tem o peão ganha sempre.
+- A posição do rei que defende não importa.
+- Cortar o rei adversário só ajuda quem defende.
+- O peão da borda é o mais fácil de promover.
+# doisxum | dois peões ligados contra um peão, com torres
++ A torre atrás do peão adversário rende mais.
++ Os dois peões podem dar mate, além de promover.
++ O rei vai à frente dos próprios peões ligados.
++ Uma torre presa na frente do próprio peão quase não defende.
+- Os peões ligados devem avançar um de cada vez até o fim.
+- O peão passado sozinho sempre chega primeiro.
+- O rei deve ficar atrás, longe dos peões.
+- A torre deve ficar na frente dos próprios peões.
+# philruim | defender quando a Philidor falhou
++ A torre atrás do peão tira força do avanço.
++ O rei vai para o lado curto do tabuleiro.
++ A torre que defende precisa do lado longo para os xeques.
++ A defesa passiva na oitava segura contra peões de cavalo e de torre.
+- O rei deve ir para o lado longo.
+- A defesa passiva segura contra qualquer peão.
+- Um xeque imediato é sempre o melhor lance.
+- Sem a sexta fila, a partida está perdida.
+# t2x1 | torre e dois peões contra torre e um no mesmo lado
++ O resultado normal é empate.
++ Trocar um par de peões ajuda quem defende.
++ O rei preso na oitava fila é o maior perigo da defesa.
++ A torre na sétima ajuda quem ataca.
+- O peão a mais ganha quase sempre.
+- Quem defende deve evitar trocas de peões.
+- O rei que defende deve ficar na oitava fila.
+- A torre que defende deve ficar passiva.
+# t3x2 | torre e três peões contra torre e dois no mesmo lado
++ O lance h5 ajuda muito quem defende.
++ A torre ativa vale mais do que guardar um peão.
++ Trocar torres exige calcular o final de peões.
++ Cada troca de peões aproxima o empate.
+- Quem defende deve trocar as torres o quanto antes.
+- O melhor lugar da torre que defende é parada na oitava.
+- O avanço h5 enfraquece a defesa e deve ser evitado.
+- As trocas de peões favorecem quem ataca.
+# t4x3 | torre e quatro peões contra torre e três no mesmo lado
++ A defesa clássica tem peões em f7, g6 e h5.
++ A torre que defende rende mais por trás dos peões brancos.
++ Se o atacante joga h5 primeiro, a defesa fica difícil.
++ O plano do ataque inclui avançar o peão de e à quinta.
+- Com quatro contra três, a vitória é automática.
+- A defesa deve deixar os peões em g7 e h6.
+- A torre que defende deve ficar em f8.
+- O melhor plano do ataque é trocar todos os peões.
+# bmesma | os bispos da mesma cor com um peão a mais
++ O rei na frente do peão, em casa que o bispo não ataca, empata.
++ Oferecer a troca na diagonal expulsa o bispo que defende.
++ Dois peões afastados são mais difíceis de parar.
++ Perto da borda, uma das diagonais fica curta demais.
+- O lado com um peão a mais ganha sempre.
+- A posição do rei que defende não importa.
+- Dois peões devem ficar o mais perto possível um do outro.
+- Quem defende deve sempre aceitar a troca de bispos.
+# dxtp | a barreira de torre e peão contra a dama
++ A torre fica em uma casa protegida pelo peão.
++ O peão precisa estar na casa inicial e longe da borda.
++ O rei branco não consegue atravessar a barreira.
++ Uma cravada na torre pode derrubar a defesa.
+- Funciona melhor com o peão bem avançado.
+- A torre deve atacar a dama o tempo todo.
+- Com peão da borda, a barreira é ainda mais forte.
+- A dama sempre ganha de torre e peão.
+# dpxt2 | a barreira de torre e dois peões contra dama e peão
++ A torre deve impedir o avanço de peão que abriria a posição.
++ Depois de montada, basta alternar lances.
++ Avançar os peões da barreira cria buracos.
++ A torre precisa estar protegida por um peão.
+- A torre deve sair para caçar o peão adversário.
+- O melhor é avançar os dois peões logo.
+- Quem tem a dama deve trocar o seu último peão.
+- Qualquer casa serve para a torre.
+# gatorato | jogar com calma quando o adversário só espera
++ Vale melhorar rei, torre e peões antes de abrir a posição.
++ Tirar o contra-ataque vem antes do golpe.
++ Repetir a posição uma vez não perde a vantagem.
++ Defender por muito tempo cansa e provoca erros.
+- O certo é atacar logo, antes de melhorar as peças.
+- Repetir a posição uma vez já empata.
+- A vantagem some se você fizer um lance de espera.
+- O contra-ataque adversário pode ser ignorado.
+# duasf | o princípio das duas fraquezas
++ Um só ponto fraco costuma ser defensável.
++ A segunda fraqueza deve ficar longe da primeira.
++ Um peão passado distante conta como uma das fraquezas.
++ A mesma peça não defende os dois lados do tabuleiro.
+- As duas fraquezas devem ficar lado a lado.
+- O princípio só vale na abertura.
+- Uma fraqueza basta para ganhar qualquer final.
+- O cavalo cobre os dois lados melhor que o bispo.
+# reipcomp | os finais complexos de rei e peões
++ Os lances de peão de reserva decidem o zugzwang.
++ Um peão na casa inicial pode andar uma ou duas casas.
++ O passado protegido prende o rei adversário.
++ Convém procurar rupturas antes de mexer os reis.
+- Quem mexe o rei primeiro no zugzwang ganha.
+- É melhor gastar logo todos os lances de peão.
+- O passado protegido precisa do rei sempre ao lado.
+- Contar tempos só importa em finais de torre.
+# prazcav | o cavalo nos finais
++ Ele é forte em posições fechadas.
++ Ele alcança casas das duas cores.
++ Ele gosta de peões em um lado só do tabuleiro.
++ Ele sofre contra peões passados da borda.
+- Ele é melhor que o bispo em posições abertas com peões dos dois lados.
+- Ele anda sempre em casas da mesma cor.
+- Ele consegue perder um tempo sozinho.
+- Ele para com facilidade um peão passado da borda.
+# reicomb | o rei como peça de combate
++ Sem damas, ele deve ir para o centro.
++ Um rei ativo pode valer mais que um ou dois peões.
++ Convém travar os peões adversários antes de sair.
++ Quem entra primeiro no campo do outro costuma ganhar.
+- Ele deve ficar escondido até o último lance.
+- Ele nunca vale o sacrifício de um peão.
+- Com as damas no tabuleiro, ele deve ir logo ao centro.
+- No final, ele serve só para defender.
+# damapas | os finais de dama e peões
++ O passado mais avançado vale mais que o número de peões.
++ A dama escolta o peão sem a ajuda do rei.
++ O xeque perpétuo é a principal defesa.
++ A dama no centro cumpre várias tarefas ao mesmo tempo.
+- O que decide é só o número de peões.
+- O abrigo do rei não importa nesse final.
+- A dama precisa do rei para promover um peão.
+- A melhor casa da dama é o canto.
+# dominio | prender peças menores
++ Um bispo a três casas pode tirar todas as casas de um cavalo na borda.
++ No canto, o cavalo só tem duas casas.
++ O bispo que captura em h2 pode ficar preso por g3.
++ Dá para ganhar uma peça só tirando as casas dela.
+- Um cavalo no canto tem quatro casas.
+- O cavalo na borda é mais difícil de prender do que no centro.
+- Um bispo nunca pode ficar preso.
+- Para dominar uma peça é preciso dar xeque.
+# tatfinal | a tática nos finais
++ Promover a torre pode evitar um afogamento.
++ Promover a cavalo pode ganhar uma peça com xeque.
++ Um rei sem casas permite oferecer a torre com xeques.
++ O espeto tira o rei da frente e ganha a peça de trás.
+- Promover a dama é obrigatório.
+- Com poucas peças não existem golpes.
+- O afogamento dá a vitória a quem ficou sem lances.
+- A posição de Saavedra termina com a promoção a cavalo.
+# cincofin | os grandes jogadores de finais
++ Lasker empatou com Tarrasch em 1914 usando a volta do rei pela diagonal.
++ Rubinstein venceu Lasker em 1909 em um final de torres.
++ Capablanca entregou peões para ativar o rei contra Tartakower.
++ Smyslov venceu Reshevsky em um final de torres em 1948.
++ Fischer sacrificou um bispo contra Taimanov em 1971.
+- Capablanca dizia que finais devem ser estudados por último.
+- Fischer sacrificou uma torre em g6 contra Taimanov.
+- Rubinstein era famoso por evitar os finais de torre.
+- Lasker abandonou o final de peões contra Tarrasch em 1914.
+- Smyslov era pintor quando não jogava xadrez.
+# livros | os livros de finais
++ O de Silman separa os finais por faixa de rating.
++ O de Dvoretsky é uma referência difícil, usada por profissionais.
++ O de Müller e Lamprecht serve bem para consulta.
++ Fundamentos do Xadrez, de Capablanca, tem edição em português.
++ O de Shereshevsky ensina planos, como o de não ter pressa.
+- O de Silman foi escrito só para grandes mestres.
+- O de Dvoretsky é o melhor para quem acabou de aprender as regras.
+- O de Van Perlo fala só de aberturas.
+- O de Shereshevsky é uma tabela de posições sem explicação.
+- O de Jesús de la Villa trata de meio-jogo.
 `

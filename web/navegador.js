@@ -14,7 +14,7 @@
     save: (n, t) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'application/json' })); a.download = n; a.click(); setTimeout(() => window.__saved?.(true), 300) },
     compartilharImagem: b => { const a = document.createElement('a'); a.href = 'data:image/png;base64,' + b; a.download = 'capivarada.png'; a.click(); return true },
     rede: (id, u) => { fetch(u, u.includes('lichess.org') ? { headers: { Accept: 'application/x-ndjson' } } : {}).then(async r => window.__rede(id, r.status, await r.text())).catch(() => window.__rede(id, 0, '')) },
-    falar: t => { const s = window.speechSynthesis; if (!s) return; s.cancel(); const f = new SpeechSynthesisUtterance(t); f.lang = 'pt-BR'; s.speak(f) }, calar: () => window.speechSynthesis?.cancel(), cloud: (id, m, p, c) => window.__nuvem ? window.__nuvem(id, m, p, c) : setTimeout(() => window.__cloud(id, 0, ''), 0),
+    cloud: (id, m, p, c) => window.__nuvem ? window.__nuvem(id, m, p, c) : setTimeout(() => window.__cloud(id, 0, ''), 0),
   }
   window.Native ??= base
 })()
