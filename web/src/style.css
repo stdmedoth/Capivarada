@@ -599,3 +599,4 @@ details.limB summary { display: flex; justify-content: space-between; align-item
 /* o X das folhas: fica no canto mesmo com a folha rolada */
 .shX { position: sticky; top: 10px; z-index: 6; height: 0; margin-bottom: -18px; justify-self: end } .shX button { width: 40px; height: 40px; min-height: 0; display: grid; place-items: center; border-radius: 50%; background: var(--paper); color: var(--text); box-shadow: 0 2px 10px rgb(10 12 30 / .22); margin: -12px -6px 0 0 } .shX + h2, .shX + .ganhou > h2:first-child { padding-right: 44px }
 .board.movel { touch-action: none }
+.cil { margin: 0 0 10px; background: var(--paper) }

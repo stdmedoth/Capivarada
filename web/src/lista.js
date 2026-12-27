@@ -7,7 +7,7 @@ import { BODIES } from './content.js'
 import { BANK, fromBank } from './bank.js'
 import { lessonCards } from './native.js'
 import { fontes, desafioLinha, provaAbertura } from './banca/index.js'
-import { ab } from './aber/catalogo.js'
+import { ab, nomeLinha, todasL } from './aber/catalogo.js'
 
 export const PASS = .8, GOLD = .95
 const GAP = [3, 10, 30, 90, 180]
@@ -35,7 +35,7 @@ export const lessonKey = lid => 'l:' + lid, topicKey = (deckId, topic) => `t:${d
 /** O que se sabe de uma lista: de onde tira questões, nome, cor e baralho para os erros. */
 export function source(key) {
   if (key.startsWith('A:')) { const a = ab(key.slice(2)); return a ? { key, prova: a, a, title: 'Prova final: ' + a.nome, sub: a.nome, color: a.lado === 'w' ? 1 : 4, pool: [] } : null }
-  if (key.startsWith('a:')) { const id = key.slice(2), [k, i] = id.split(':'), a = ab(k), golpe = i?.[0] === 'x', l = a && (golpe ? a.golpes : a.linhas).find(x => x.id === id); return l ? { key, a, linha: { a, l, golpe }, title: golpe ? `Castigar ${Math.floor(l.i / 2) + 1}${l.i % 2 ? '…' : '.'} ${l.m[l.i]}` : l.n, sub: a.nome, color: a.lado === 'w' ? 1 : 4, pool: [] } : null }
+  if (key.startsWith('a:')) { const id = key.slice(2), [k, i] = id.split(':'), a = ab(k), golpe = i?.[0] === 'x', l = a && todasL(a).find(x => x.id === id); return l ? { key, a, linha: { a, l, golpe }, title: nomeLinha(l), sub: a.nome, color: a.lado === 'w' ? 1 : 4, pool: [] } : null }
   if (key.startsWith('l:')) {
     const lid = key.slice(2); for (const c of db.courses.values()) for (const u of c.units) for (const l of u.lessons) if (l.id === lid) {
       const b = db.lessons.get(lid)?.body || BODIES.get(lid); if (!b || l.kind === 'prova') return null
@@ -62,7 +62,7 @@ export const status = key => { const m = medal(key); return { level: m?.level ||
 /** Monta o desafio: 10 perguntas sorteadas, ou 6 para renovar. Metade ou mais vem das fontes da lição, e o que a pessoa viu há menos tempo fica por último. */
 export function build(key) {
   const s = source(key), m = medal(key), seen = m?.seen || {}, N = m?.level && m.due <= Date.now() ? 6 : 10
-  if (s.prova) return provaAbertura(s.prova)
+  if (s.prova) { const feita = l => db.cards.has('ab:' + l.id); return provaAbertura({ ...s.prova, golpes: s.prova.golpes.filter(feita), evita: s.prova.evita.filter(feita) }) }
   if (s.linha) return desafioLinha(s.linha.a, s.linha.l, s.linha.golpe, N)
   const out = [], used = new Set(), ditas = new Set(); let folga = 1; const push = x => { const k = kid(x); if (used.has(k) || x.teo && (ditas.has(x.teo) || ditas.size > 3 && folga) || x.type === 'endgame' && out.filter(y => y.type === 'endgame').length > 4) return false; used.add(k); if (x.teo) ditas.add(x.teo); out.push(x); return true }
   const novas = L => mix(L).sort((a, b) => (seen[kid(a)] || 0) - (seen[kid(b)] || 0)), G = s.fontes.map(f => { const L = f(s.fontes.length > 1 ? 7 : 11); return L[0]?.teo ? L : novas(L) })

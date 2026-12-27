@@ -5,7 +5,7 @@ import { Board, Chess, START, lineText, goodFen, parseLine } from './board.js'
 import { variasLinhas, desiste } from './engine.js'
 import { score, pvText } from './play.js'
 import { explica } from './explica.js'
-import { busca, dePgn, RITMO } from './rede.js'
+import { ritmoCC, busca, dePgn, RITMO } from './rede.js'
 import { analisa, TIPO, chance } from './analise.js'
 import { ab, reconhece, nomePos } from './aber/catalogo.js'
 import { boneco } from './elenco.js'
@@ -41,7 +41,9 @@ export function partidas(U) {
   }
   U.importando = () => !!indo
   /** Ao abrir o app, busca o que foi jogado desde a última vez. */
-  U.contasSync = async () => { for (const f of ['chesscom', 'lichess']) if (contas()[f] && (Date.now() - (contas()[f].em || 0) > 36e5 || !tem(f))) await importa(f, true); U.rxSegue?.() }
+  /** Partidas do Chess.com guardadas com o corte de ritmo do Lichess misturavam ratings de blitz e de rápida. */
+  const acertaRitmo = () => { const L = [...db.partidas.values()].filter(p => p.fonte === 'chesscom' && p.tc && p.ritmo !== 'diaria' && ritmoCC(p.tc) !== p.ritmo && ritmoCC(p.tc) !== 'diaria'); if (L.length) put('partidas', L.map(p => ({ ...p, ritmo: ritmoCC(p.tc) }))); if (cfg.meta?.fonte === 'chesscom:classica') setCfg({ meta: { ...cfg.meta, fonte: 'chesscom:rapida' } }) }
+  U.contasSync = async () => { acertaRitmo(); for (const f of ['chesscom', 'lichess']) if (contas()[f] && (Date.now() - (contas()[f].em || 0) > 36e5 || !tem(f))) await importa(f, true); U.rxSegue?.() }
   U.contasBox = curto => { const L = ['chesscom', 'lichess']; return `<section class="block contas">${curto ? '' : '<h2>Suas contas</h2>'}${L.map(f => { const c = contas()[f]; return `<div class="cat"><span class="nome"><b>${SITE[f]}</b><small ${indo === f ? 'id="imp"' : ''}>${indo === f ? 'Buscando…' : c ? `@${esc(c.nome)}, ${pl(todas().filter(p => p.fonte === f).length, 'partida', 'partidas')}` : 'Não ligada'}</small></span>${c ? `<button class="join" data-a="ctaAtual" data-v="${f}" ${indo ? 'disabled' : ''}>Atualizar</button><button class="round" data-a="ctaMenu" data-v="${f}" aria-label="Opções da conta ${SITE[f]}">${ic(I.gear, 20)}</button>` : `<button class="join" data-a="ctaLiga" data-v="${f}">Ligar</button>`}</div>` }).join('')}${curto ? '' : '<p class="tip">Só o nome de usuário. O app lê as partidas públicas e nunca pede sua senha.</p>'}</section>` }
 
   // ---------- filtros ----------

@@ -166,7 +166,7 @@ export function courses(U) {
     // Aquece com uma pergunta da lição anterior, para uma puxar a outra.
     if (b.bridge && prev?.l.done) { const L = [...body(prev.l).quiz, ...body(prev.l).sections.map(s => s.check).filter(Boolean)].filter(q => q.type === 'choice'); if (L.length) st.push({ k: 'q', q: L[Math.floor(Math.random() * L.length)], tag: 'Da lição anterior: ' + prev.l.title }) }
     // Toda a aula vem primeiro, e só depois as perguntas. Nas lições curtas, cada ideia é praticada logo depois de aparecer.
-    if (b.passos) { for (const p of b.passos) st.push(p.s ? { k: 'text', ...p.s } : { k: 'q', q: p.g ? p.g() : p.q }); S = { id: l.id, quem: mestre(c, u, l), abre: abre(c, u, l), steps: st, i: 0, ok: 0, n: 0, wrong: [], a: {}, area: U.areaOf(c), p0: P.total() }; return }
+    if (b.passos) { for (const p of b.passos) st.push(p.s ? { k: 'text', ...p.s } : p.x ? { k: 'ex', ...p.x } : { k: 'q', q: p.g ? p.g() : p.q }); S = { id: l.id, quem: mestre(c, u, l), abre: abre(c, u, l), steps: st, i: 0, ok: 0, n: 0, wrong: [], a: {}, area: U.areaOf(c), p0: P.total() }; return }
     const blocos = emBlocos(l, b), junto = blocos ? casar(b.sections, b.quiz) : new Map(), depois = []
     if (!blocos) { const w = st.findIndex(x => x.k === 'q'); if (w >= 0) depois.push(...st.splice(w, 1)) }
     for (const s of b.sections) { st.push({ k: 'text', ...s }); if (s.demo) st[st.length - 1] = { k: 'ex', title: s.title, ask: s.demo.ask, steps: s.demo.steps, moves: s.demo.moves, fen: s.demo.fen, flip: s.demo.flip }; if (s.check) (blocos ? st : depois).push({ k: 'q', q: s.check, tag: blocos ? undefined : 'Perguntas' }); if (junto.has(s)) st.push({ k: 'q', q: junto.get(s) }) }
@@ -216,7 +216,7 @@ export function courses(U) {
     if (S.end) return
     const s = S.steps[S.i], a = ans(), i = S.i, me = S
     if (s.k === 'text') U.vozDe(s)
-    if (s.k === 'text' && s.diagram) tocaCasas($('.face .body'), new Board($('#dg'), { fen: s.diagram, active: false }))
+    if (s.k === 'text' && s.diagram) tocaCasas($('.face .body'), new Board($('#dg'), { fen: s.diagram, flip: !!s.flip, active: false }))
     if (s.k === 'q' && temQuadro(s.q)) tocaCasas($('.face'), montaQuadro(s.q, a.done))
     if (s.k === 'ex' && s.moves) { filme(s, a) }
     if (TELA[s.q?.type]) new TELA[s.q.type]($('#wg'), s.q, (pt, r) => { if (S !== me || S.i !== i || a.done) return; a.res = r; if (pt === 'pula') { a.done = true; if (s.q.type === 'jogue') a.pt = 1 } else settle(pt); draw() }, a.done ? a.res || {} : null)

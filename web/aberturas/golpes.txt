@@ -1,0 +1,44 @@
+# nome | quem ganha | lances (o erro leva !) | por que funciona
+Mate do pastor | w | e4 e5 Bc4 Nc6 Qh5 Nf6! Qxf7# | O cavalo ataca a dama, mas ninguém além do rei defende f7.
+Mate do pastor das pretas | b | e4 e5 Nc3 Bc5 d3 Qf6 Nd5! Qxf2# | O salto em d5 ataca a dama e esquece f2.
+Mate do louco | b | f3 e5 g4! Qh4# | Os peões de f e g abriram a diagonal do próprio rei.
+Mate de Légal | w | e4 e5 Nf3 Nc6 Bc4 d6 Nc3 Bg4 h3 Bh5! Nxe5 Bxd1 Bxf7+ Ke7 Nd5# | O bispo em h5 fica sem defesa. Se ele tomar a dama, leva mate com três peças leves.
+Mate de Légal na Philidor | w | e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6! Nxe5 Bxd1 Bxf7+ Ke7 Nd5# | A cravada em g4 não segura o cavalo, porque ele sai ameaçando mate.
+Partida da Ópera | w | e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6! Qb3 | A dama em b3 ataca f7 e b7 ao mesmo tempo.
+Golpe de Blackburne | b | e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5! Qg5 Nxf7 Qxg2 Rf1 Qxe4+ Be2 Nf3# | O peão de e5 é isca. A dama em g5 ataca o cavalo e g2.
+Fígado Frito | w | e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5! Nxf7 Kxf7 Qf3+ Ke6 Nc3 | O cavalo se sacrifica em f7 e arrasta o rei para o meio do tabuleiro.
+Golpe de Greco | w | e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Nc3 Nxe4 O-O Nxc3 bxc3 Bxc3! Ba3 | Ganhar o segundo peão custa tempo demais, com o rei ainda no centro.
+Punir a Damiano | w | e4 e5 Nf3 f6! Nxe5 fxe5 Qh5+ Ke7 Qxe5+ Kf7 Bc4+ | f6 enfraquece a diagonal do rei. A dama entra com xeque.
+Cavalo copião | w | e4 e5 Nf3 Nf6 Nxe5 Nxe4 Qe2 Nf6! Nc6+ Qe7 Nxe7 | O cavalo sai com xeque descoberto e ataca a dama.
+Mate da Stafford | b | e4 e5 Nf3 Nf6 Nxe5 Nc6 Nxc6 dxc6 d3 Bc5 Bg5! Nxe4 Bxd8 Bxf2+ Ke2 Bg4# | A cravada em g5 não segura o cavalo: se tomar a dama, é mate.
+Stafford: a dama perdida | b | e4 e5 Nf3 Nf6 Nxe5 Nc6 Nxc6 dxc6 e5 Ne4 d3! Bc5 dxe4 Bxf2+ Ke2 Bg4+ | Atacar o cavalo permite Bc5, com ameaça em f2. Se ele tomar o cavalo, perde a dama.
+Arca de Noé | b | e4 e5 Nf3 Nc6 Bb5 a6 Ba4 d6 d4 b5 Bb3 Nxd4 Nxd4 exd4 Qxd4! c5 Qd5 Be6 Qc6+ Bd7 Qd5 c4 | Os peões ganham tempo na dama e fecham o bispo de b3.
+Vara de pescar | b | e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Ng4 h3 h5 hxg4! hxg4 Ne1 Qh4 f3 g3 | Tomar o cavalo abre a coluna h para a torre e a dama.
+Berlinense: o cavalo guloso | w | e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 Re1 Nd6 Nxe5 Nxb5! Nxc6+ Be7 Nxd8 | Com a torre na coluna e, o cavalo sai dando xeque descoberto e leva a dama.
+Golpe de Mortimer | b | e4 e5 Nf3 Nc6 Bb5 Nf6 d3 Ne7 Nxe5! c6 Nc4 Ng6 | O peão de e5 é isca: c6 ataca o bispo, e Qa5+ ameaça o cavalo.
+Gambito do Rei: xeque em h4 | b | e4 e5 f4 Bc5 fxe5! Qh4+ g3 Qxe4+ | Sem o peão de f, a diagonal do rei está aberta. O xeque pega também a torre.
+Gambito Vienense: tomar em f4 | w | e4 e5 Nc3 Nf6 f4 exf4! e5 Qe7 Qe2 Ng8 Nf3 | O peão de e5 expulsa o cavalo, e ele só tem a casa de onde saiu.
+Vienense: mate em f7 | w | e4 e5 Nc3 Nf6 Bc4 Nxe4 Qh5 Nxc3! Qxf7# | A dama ameaçava duas coisas. Tomar o cavalo esquece o mate.
+Caro-Kann: mate abafado | w | e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2 Ngf6! Nd6# | O peão de e7 está cravado pela dama e não pode tomar o cavalo.
+Caro-Kann: dois cavalos | w | e4 c6 Nc3 d5 Nf3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Ne5 Bh7 Qh5 g6 Bc4 e6 Qe2 Nf6! Nxf7 Kxf7 Qxe6+ Kg7 Qf7# | Com e6 e g6 avançados, a casa f7 e o peão de e6 caem juntos.
+Caro-Kann: o bispo preso | w | e4 c6 d4 d5 e5 Bf5 h4 e6! g4 Be4 f3 Bg6 h5 | e6 fecha a volta do bispo. Os peões o cercam em g6.
+Golpe siberiano | b | e4 c5 d4 cxd4 c3 dxc3 Nxc3 Nc6 Nf3 e6 Bc4 Qc7 O-O Nf6 Qe2 Ng4 h3! Nd4 Nxd4 Qh2# | O salto em d4 ataca a dama e tira o defensor de h2.
+Golpe de Magnus Smith | w | e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 Nc6 Bc4 g6 Nxc6 bxc6 e5 dxe5! Bxf7+ Kxf7 Qxd8 | Com a coluna d aberta, o xeque em f7 tira o rei da defesa da dama.
+Siciliana: xeque em a5 | b | e4 c5 d4 cxd4 Nf3 e5 Nxe5! Qa5+ Nc3 dxc3 | O xeque em a5 ataca também o cavalo de e5.
+Siciliana: xeque em a4 | w | e4 c5 Nf3 d6 c3 Nf6 Be2 Nxe4! Qa4+ Nc6 Qxe4 | O xeque em a4 ataca também o cavalo de e4.
+Francesa: xeque em b5 | w | e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 Bd3 cxd4 cxd4 Nxd4! Nxd4 Qxd4 Bb5+ | O peão de d4 é isca. O xeque do bispo descobre a dama preta para a sua.
+Escandinava: a dama cravada | w | e4 d5 exd5 Qxd5 Nc3 Qc6! Bb5 Qxb5 Nxb5 | O bispo crava a dama no rei.
+Míssil de Tennison | w | e4 d5 Nf3 dxe4 Ng5 Nf6 d3 exd3 Bxd3 h6! Nxf7 Kxf7 Bg6+ Kxg6 Qxd8 | O cavalo tira o rei da defesa, e o xeque do bispo abre a coluna d.
+Moderna: rei puxado para fora | w | e4 g6 d4 Bg7 Nf3 d6 Bc4 Nd7! Bxf7+ Kxf7 Ng5+ Ke8 Ne6 | O cavalo em d7 tira a defesa de e6. O outro cavalo entra ali e prende a dama.
+Owen: mate com o bispo | w | e4 b6 d4 Bb7 Bd3 f5 exf5 Bxg2 Qh5+ g6 fxg6 Nf6! gxh7+ Nxh5 Bg6# | Atacar a dama não basta: o peão abre a diagonal com xeque.
+Englund: a dama em b2 | b | d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3! Bb4 Qd2 Bxc3 Qxc3 Qc1# | O bispo em c3 fica cravado, e a primeira fila das brancas está vazia.
+Golpe de Lasker | b | d4 d5 c4 e5 dxe5 d4 e3 Bb4+ Bd2 dxe3 Bxb4! exf2+ Ke2 fxg1=N+ Rxg1 Bg4+ | O peão chega à primeira fila e vira cavalo, com xeque.
+Golpe do elefante | b | d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 cxd5 exd5 Nxd5! Nxd5 Bxd8 Bb4+ Qd2 Bxd2+ Kxd2 Kxd8 | O cavalo parecia cravado. Ele sai, e o xeque em b4 recupera a dama com lucro.
+Budapeste: mate abafado | b | d4 Nf6 c4 e5 dxe5 Ng4 Bf4 Nc6 Nf3 Bb4+ Nbd2 Qe7 a3 Ngxe5 axb4! Nd3# | O peão de e2 está cravado pela dama e não pode tomar o cavalo.
+Fajarowicz: a dama sem defesa | b | d4 Nf6 c4 e5 dxe5 Ne4 a3 d6 exd6 Bxd6 g3! Nxf2 Kxf2 Bxg3+ hxg3 Qxd1 | O cavalo tira o rei de perto da dama, e o xeque do bispo abre a coluna d.
+Gambito da Dama Aceito: a torre de a8 | w | d4 d5 c4 dxc4 e3 b5 a4 c6 axb5 cxb5! Qf3 Nc6 Qxc6+ | A diagonal até a8 ficou sem peões no caminho.
+Golpe de Halosar | w | d4 d5 e4 dxe4 Nc3 Nf6 f3 exf3 Qxf3 Qxd4 Be3 Qb4 O-O-O Bg4! Nb5 Bxf3 Nxc7# | O salto em b5 ameaça mate em c7. A dama em f3 deixou de importar.
+Gambito From: mate em g3 | b | f4 e5 fxe5 d6 exd6 Bxd6 Nc3! Qh4+ g3 Qxg3+ hxg3 Bxg3# | Sem o peão de f, o rei não tem para onde ir.
+Holandesa: caça ao bispo | w | d4 f5 Bg5 h6 Bh4 g5 Bg3 f4! e3 fxg3 Qh5# | Os peões perseguem o bispo e abrem a diagonal do próprio rei.
+Trompowsky: o bispo solto | b | d4 Nf6 Bg5 c6 e3! Qa5+ Nc3 Qxg5 | O xeque em a5 ataca também o bispo de g5.
+Espanhola das Trocas: a coluna h | b | e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 O-O Bg4 h3 h5 hxg4! hxg4 Nh2 Qh4 | Tomar o bispo abre a coluna h contra o rei recém-rocado.

@@ -1,9 +1,9 @@
 // Onde a pessoa saiu da teoria que o curso ensina, e o que o curso jogaria ali.
 import { Chess } from '../board.js'
-import { ABERTAS, ab } from '../aber/catalogo.js'
+import { ABERTAS, ab, todasL } from '../aber/catalogo.js'
 import { marca } from '../aber/marca.js'
 
-const linhasDe = a => [...a.linhas, ...a.golpes]
+const linhasDe = todasL
 /** Compara a partida com as linhas do curso, do lado da pessoa.
  *  null: nunca esteve em uma linha do curso. Senão { i, quem, a, l, san }: i é quantos lances a partida seguiu,
  *  quem saiu ('eu', 'rival' ou 'fim', quando a linha acabou), e o lance que o curso jogaria. */

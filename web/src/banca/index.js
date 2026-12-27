@@ -13,7 +13,9 @@ import { menor, alcance } from '../widgets.js'
 import { ab, ABERTAS } from '../aber/catalogo.js'
 import { TEORIA } from './teoria.js'
 import { GENTE } from './gente.js'
+import { nomeLinha } from '../aber/catalogo.js'
 import { FONTES as CEGAS } from '../cegas/gera.js'
+import { FONTES as GOLPES } from '../golpes/curso.js'
 
 const R = n => Math.floor(Math.random() * n), um = L => L[R(L.length)]
 export const mix = L => L.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1])
@@ -48,8 +50,9 @@ const F = {
 // ---------- teoria ----------
 let T0; const TE = () => T0 ??= Object.fromEntries(TEORIA.trim().split(/^# /m).filter(Boolean).map(b => { const [h, ...L] = b.trim().split('\n'), [k, t] = h.split(' | '); return [k, { t, sim: L.filter(x => x[0] === '+').map(x => x.slice(2)), nao: L.filter(x => x[0] === '-').map(x => x.slice(2)) }] }))
 /** Primeiro uma de cada tipo, para a resposta de uma não entregar a outra. */
-function teoria(k, n) {
-  const { t, sim, nao } = TE()[k], S = mix(sim), N = mix(nao), O = []
+const teoria = (k, n) => frases(TE()[k], n)
+function frases({ t, sim, nao }, n) {
+  const S = mix(sim), N = mix(nao), O = []
   for (let i = 0; i < Math.max(3, Math.min(S.length, N.length)); i++) O.push(ch(`Sobre ${t}: qual frase está **certa**?`, S[i], mix(nao), '', { teo: S[i] }), ch(`Sobre ${t}: qual frase está **errada**?`, N[i], mix(sim), 'As outras três estão certas.', { teo: N[i] }))
   return O.slice(0, n)
 }
@@ -78,7 +81,7 @@ function partida(body, n) {
 
 /** Perguntas sobre linhas que a lição mostra, e só sobre elas. */
 function daLicao(linhas, lado, nome, base = 4) {
-  const a = { nome, lado, base: Array(base).fill(0), linhas, golpes: [] }, O = []
+  const a = { nome, lado, base: Array(base).fill(0), linhas, golpes: [], evita: [] }, O = []
   const Q = linhas.map(l => { const P = perguntas({ ...a, lado: l.lado || lado }, l).filter(x => !x.front.startsWith('Que variante')).map(x => ({ ...x, front: x.type === 'chess' ? x.front : `**${l.n}**: ${x.front[0].toLowerCase()}${x.front.slice(1).replace(', nesta variante?', '?').replace(' nesta variante?', '?').replace('**não** aparece?', '**não** aparece nesta linha?')}` })); const T = mix(P.filter(x => x.type === 'chess')), R = mix(P.filter(x => x.type !== 'chess')), L = []; while (T.length || R.length) { if (T.length) L.push(T.shift()); if (R.length) L.push(R.shift()) } return L })
   while (Q.some(L => L.length)) for (const L of Q) if (L.length) O.push(L.shift())
   return O
@@ -89,17 +92,23 @@ const demos = body => n => daLicao(body.sections.filter(s => s.demo?.moves && s.
 const num = (m, i) => `${Math.floor(i / 2) + 1}${i % 2 ? '…' : '.'} ${m[i]}`
 /** Tudo o que dá para perguntar sobre uma linha, sempre com posições dela mesma. */
 export function perguntas(a, l, golpe) {
-  const m = l.m, c = new Chess(), X = [], b = a.base.length, nome = golpe ? `Castigar ${num(m, l.i)}` : l.n, T = [], I = [], RR = [], Z = []
+  const m = l.m, c = new Chess(), X = [], b = a.base.length, nome = nomeLinha(l), T = [], I = [], RR = [], Z = []
   let ant; m.forEach((san, i) => { const fen = c.fen(), legais = c.moves(), side = c.turn(), r = c.move(san); X.push({ i, fen, san, side, legais, depois: c.fen(), ex: explica(fen, san, ant) }); ant = r })
   const flip = a.lado === 'b', meu = X.filter(x => x.side === a.lado), dele = X.filter(x => x.side !== a.lado)
-  for (const x of meu.slice().reverse()) if (x.i > 1) T.push({ type: 'chess', front: `${golpe ? x.i > l.i ? 'Castigue o erro' : a.nome : nome}: ${x.i ? `depois de ${num(m, x.i - 1)}, ` : ''}qual é o seu lance?`, back: x.ex, fen: x.fen, side: x.side, moves: [x.san], livro: true })
+  for (const x of meu.slice().reverse()) if (x.i > 1) T.push(l.e && x.i === l.i ? { type: 'chess', front: `Cuidado: **${num([...m.slice(0, x.i), l.e], x.i)}** é uma cilada. Qual é o lance certo?`, back: x.ex, fen: x.fen, side: x.side, moves: [x.san], livro: true } : { type: 'chess', front: `${golpe ? x.i > l.i ? 'Castigue o erro' : a.nome : nome}: ${x.i ? `depois de ${num(m, x.i - 1)}, ` : ''}qual é o seu lance?`, back: x.ex, fen: x.fen, side: x.side, moves: [x.san], livro: true })
   // Opções erradas que enganam: lances das outras variantes que também são possíveis aqui.
-  const irmas = [...new Set([...a.linhas, ...a.golpes].flatMap(x => x.m))].filter(s => !m.includes(s)), engana = L => [...mix(L.filter(s => irmas.includes(s))), ...mix(L.filter(s => !m.includes(s)))]
+  const irmas = [...new Set([...a.linhas, ...a.golpes, ...a.evita || []].flatMap(x => x.m))].filter(s => !m.includes(s)), engana = L => [...mix(L.filter(s => irmas.includes(s))), ...mix(L.filter(s => !m.includes(s)))]
   const EX = [...new Set(X.map(x => x.ex).filter(Boolean))]
   for (const x of X) if (x.i >= Math.min(b - 1, 4) && x.ex) I.push(ch(`O que faz o lance **${num(m, x.i)}** nesta variante?`, x.ex, mix(EX), '', { dia: x.depois, semVez: true, flip }))
   for (const x of dele) if (x.i >= Math.min(b, 5) && !(golpe && x.i === l.i)) RR.push(ch(`Que lance ${flip ? 'as brancas jogam' : 'as pretas jogam'} agora, nesta variante?`, x.san, engana(x.legais), x.ex, { dia: x.fen, flip }))
+  if (l.e) { // a cilada: quem estuda aprende também o castigo que levaria
+    const e = new Chess(X[l.i].fen); e.move(l.e); const f = e.fen(), L = e.moves(), side = e.turn(), quer = num([...m.slice(0, l.i), l.e], l.i)
+    T.splice(1, 0, { type: 'chess', front: `Imagine que você caiu e jogou **${quer}**. Ache a resposta que castiga.`, back: explica(f, l.c[0], null), fen: f, side, moves: [l.c[0]], livro: true })
+    Z.push(ch(`Por que **${quer}** é uma cilada? Qual é a resposta?`, l.c[0], mix(L), l.pq || '', { dia: f, flip }))
+    Z.push(ch('Em qual lance desta linha está a cilada?', quer, meu.filter(x => x.i !== l.i && x.i > 1).map(x => num(m, x.i)), '', { dia: X[l.i].fen, flip }))
+  }
   if (golpe) Z.push(ch('Qual lance do rival foi o erro que esta linha castiga?', num(m, l.i), mix(dele.filter(x => x.i !== l.i && x.i > 1)).map(x => num(m, x.i)), 'É esse lance que dá a você a vantagem.', { dia: X[l.i].depois, semVez: true, flip }))
-  else if (a.linhas.length > 3) Z.push(ch('Que variante é esta?', l.n, mix(a.linhas.filter(x => x !== l && x.n !== l.n)).map(x => x.n), a.nome + '.', { dia: X.at(-1).depois, semVez: true, flip }))
+  else if (!l.e && a.linhas.length > 3) Z.push(ch('Que variante é esta?', l.n, mix(a.linhas.filter(x => x !== l && x.n !== l.n)).map(x => x.n), a.nome + '.', { dia: X.at(-1).depois, semVez: true, flip }))
   const k = X.length - 1; Z.push(ch('Qual destes lances **não** aparece nesta variante?', um(irmas) || um(X[k].legais.filter(s => !m.includes(s))), mix(m.slice(2)), ''))
   return [...T, ...[...mix(I), ...mix(RR), ...Z].filter(Boolean)]
 }
@@ -114,8 +123,8 @@ export function desafioLinha(a, l, golpe, N = 10) {
 export const N_PROVA = 15
 /** Prova final de uma abertura: perguntas de todas as linhas, uma volta por linha antes de repetir. Pelo menos 8 são no tabuleiro. */
 export function provaAbertura(a, N = N_PROVA) {
-  const X = mix([...a.linhas.map(l => [l]), ...a.golpes.map(l => [l, true])]).map(([l, golpe]) => {
-    const nome = golpe ? `Castigar ${num(l.m, l.i)}` : l.n, P = perguntas(a, l, golpe).filter(x => x.type === 'chess' || x.dia).map(x => x.type === 'chess' || x.front.startsWith('Que variante') || x.front.startsWith('Qual lance do rival') ? x : { ...x, front: `**${nome}**: ${x.front.replace(', nesta variante?', '?').replace(' nesta variante?', '?')}` })
+  const X = mix([...a.linhas.map(l => [l]), ...a.golpes.map(l => [l, true]), ...(a.evita || []).map(l => [l])]).map(([l, golpe]) => {
+    const nome = nomeLinha(l), P = perguntas(a, l, golpe).filter(x => x.type === 'chess' || x.dia).map(x => x.type === 'chess' || x.front.startsWith('Que variante') || x.front.startsWith('Qual lance do rival') ? x : { ...x, front: `**${nome}**: ${x.front.replace(', nesta variante?', '?').replace(' nesta variante?', '?')}` })
     // As posições mais fundas da linha primeiro: o começo é igual em todas.
     const T = P.filter(x => x.type === 'chess'), Q = P.filter(x => x.type !== 'chess'); return { T: [...mix(T.slice(0, 3)), ...T.slice(3)], Q: mix(Q) }
   }), O = [], vistas = new Set()
@@ -241,6 +250,7 @@ export function fontes(lid, body) {
   const k = lid.replace(/^b:/, ''), c = k.split(':')[0]
   if (c === 'fund') return M[k.slice(5)] || []
   if (c === 'cegas') return CEGAS[k.slice(6)] || []
+  if (c === 'golpes') { const o = GOLPES[k.slice(7)]; return o ? [...o.linhas.map(l => n => daLicao([l], l.lado, o.nome, 2).slice(0, n)), n => frases({ t: `“${o.nome}”`, sim: o.sim, nao: o.nao }, n)] : [] }
   if (c === 'abert' && OUT[k].length === 1) return [...OUT[k], demos(body)]
   if (OUT[k]) return OUT[k]
   if (c === 'lendas' || c === 'nova') return [n => gente(k, n + 4), n => partida(body, n)]

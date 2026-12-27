@@ -89,9 +89,10 @@ import { MAIS } from './teoria/mais.js'
 import { LENDAS } from './historia/lendas.js'
 import { NOVA } from './historia/nova.js'
 import { CEGAS } from './cegas/curso.js'
+import { GOLPES } from './golpes/curso.js'
 import { ligaCurso } from './liga.js'
 /** Em ordem de criação. A chave não muda nunca. */
-export const COURSES = [['fund', FUNDAMENTOS], ['finais', FINAIS], ['abert', ABERTURAS], ['tat', TATICAS], ...FINAISN, ['lendas', LENDAS], ['nova', NOVA], ['cegas', CEGAS]]
+export const COURSES = [['fund', FUNDAMENTOS], ['finais', FINAIS], ['abert', ABERTURAS], ['tat', TATICAS], ...FINAISN, ['lendas', LENDAS], ['nova', NOVA], ['cegas', CEGAS], ['golpes', GOLPES]]
 /** Número fixo da unidade no id das lições: o da posição, ou o de u.n quando ela entrou depois em outro lugar. */
 const base = c => { let k = 0; for (const u of c.units) if (u.n == null) u.n = k++ }
 for (const [, c] of COURSES) base(c)
