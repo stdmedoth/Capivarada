@@ -85,6 +85,6 @@ O Capivarada é um projeto independente, sem ligação com o Chess.com nem com o
 
 ## 8. No dia do lançamento
 
-- [ ] Crie a variável `NA_LOJA` com valor `true` e publique a página de novo, para os convites abrirem a loja.
+- [ ] Crie a variável `NA_LOJA` com valor `true` e publique o site de novo, para a apresentação e os convites abrirem a loja.
 - [ ] Comece com o lançamento gradual em 20% e olhe Falhas e ANRs no Play Console por dois dias antes de subir.
 - [ ] No Supabase, acompanhe o tamanho do banco e o tráfego. O plano gratuito pausa depois de uma semana sem uso, não faz backup automático e tem 500 MB de banco e 5 GB de tráfego por mês. Perto disso, passe para o plano pago.

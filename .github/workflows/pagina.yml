@@ -1,4 +1,4 @@
-name: Publicar a página de convites
+name: Publicar o site
 
 # Antes da primeira vez: Settings > Pages > Source > GitHub Actions.
 on:
@@ -43,7 +43,7 @@ jobs:
             QUEM="o e-mail do desenvolvedor, que está na página do Capivarada na Play Store"
           fi
           sed -i "s#__CONTATO__#${QUEM}#g" site/privacidade/index.html site/excluir-conta/index.html
-          sed -i "s#__BASE__#${BASE%/}#g; s#__APK__#${APK}#g; s#__LOJA__#${NA_LOJA:-false}#g" site/index.html
+          sed -i "s#__BASE__#${BASE%/}#g; s#__APK__#${APK}#g; s#__LOJA__#${NA_LOJA:-false}#g; s#__REPO__#https://github.com/${{ github.repository }}#g" site/index.html site/convite/index.html
 
       - uses: actions/upload-pages-artifact@v5
         with:

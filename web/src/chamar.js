@@ -28,7 +28,8 @@ export function chamar(U) {
   const cods = {}
   const codigo = async (tipo, trocar = false) => { if (!online()) return ''; const k = tipo + eu(); if (!trocar && cods[k]) return cods[k]; return cods[k] = await rpc('convite_meu', { qual: tipo, trocar }) || '' }
   /** O visual e o apelido vão depois do #, que não chega a nenhum servidor. */
-  const monta = (cod, resto = '') => pagina() && (cod ? `${pagina()}#${cod}.${eu()}.${paraCurto(meuVisual())}${resto}` : pagina())
+  const doConvite = () => pagina().replace(/\/?$/, '/convite/')
+  const monta = (cod, resto = '') => pagina() && (cod ? `${doConvite()}#${cod}.${eu()}.${paraCurto(meuVisual())}${resto}` : pagina())
   const link = async tipo => { try { return monta(await codigo(tipo)) } catch { return monta('') } }
   const linkDuelo = d => monta(d.codigo, `.${d.tema}.${d.total}`)
   const com = (t, l) => l ? `${t} ${l}` : t.replace(/:$/, '.')
@@ -114,7 +115,7 @@ export function chamar(U) {
 
   // ---------- posições, problemas e partidas ----------
   U.manda = t => U.fora(t); U.site = u => { try { N.site(u) } catch { window.open(u, '_blank', 'noopener') } }
-  U.linkPz = c => { const p = pagina(); return p ? `${p}#p=${c}` : `No Capivarada, abra Puzzles e cole este código:\n#p=${c}` }
+  U.linkPz = c => { const p = pagina(); return p ? `${doConvite()}#p=${c}` : `No Capivarada, abra Puzzles e cole este código:\n#p=${c}` }
   /** Imagem de um tabuleiro, pronta para mandar. */
   U.cartazPos = async o => { try { const d = await pinta('pos', { cor: '#FFC445', ...o }, 'post'); sheet(`<img class="cartazP" src="${d}" alt="${esc(o.titulo)}"><button class="cta wide" data-a="posManda">Enviar imagem</button><button class="soft" data-a="posTexto">Só o texto</button>`); P0 = [d, o.texto] } catch (e) { fail(e) } }
   let P0; Object.assign(A, { posManda: () => { if (N.compartilharImagem?.(P0[0].split(',')[1], P0[1]) === false) toast('Não consegui abrir a imagem.', true) }, posTexto: () => U.fora(P0[1]) })
