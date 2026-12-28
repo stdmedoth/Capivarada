@@ -70,6 +70,7 @@ Mude `app_name` e `icon_name` em `app/src/main/res/values/strings.xml` e procure
 - **Jogar.** `humano.js` são os robôs, `partida.js` a partida com relógio, `jogar.js` a aba, `online.js` as partidas contra pessoas. `entrada.js` é a abertura com as peças na mão, `palco.js` o palco embaixo do tabuleiro (reações) e `falas.js` o que cada robô diz.
 - **Aparência.** `cenario.js` tem as paisagens, as cores e os tabuleiros. Para criar uma paisagem nova, acrescente um desenho de 400 por 300 em `CENAS`; as cores já funcionam nela.
 - **Dia a dia.** `hoje.js`, `pontos.js` (sequência, missões, níveis), `lembrar.js` (avisos), `conquistas.js`, `social.js` e `desafio.js` (amigos, ranking, duelos).
+- **Idade.** `idade.js` pergunta o mês e o ano de nascimento só antes de abrir uma conta. Abaixo da idade mínima (`MINIMA`), conta, ranking, mural, duelos e partidas com pessoas ficam escondidos. A resposta não sai do aparelho.
 - **Planos.** `plano.js` e `admin.js`. Os limites do gratuito mudam pelo painel, sem gerar outro APK.
 - Cada ação de botão (`data-a`) tem um nome único no app inteiro. O navegador avisa no console se um nome se repetir.
 

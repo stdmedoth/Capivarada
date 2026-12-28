@@ -109,6 +109,7 @@ export function cloud(U) {
 
   U.account = () => {
     if (!on()) return ''
+    if (!who && U.menor()) return ''
     if (!who) return `<section class="block acc"><h2>Conta</h2><p>Entre para guardar seu progresso e continuar em outro celular.</p><button class="cta wide" data-a="login">Entrar ou criar conta</button></section>`
     const left = [...dirty.values()].filter(d => !velho || d.k !== 'dias').length
     return `${U.planoLinha()}<section class="block acc"><h2>Conta</h2><p><b>${esc(who.name || '')}</b> ${esc(who.email || '')}</p><p class="tip">${busy ? 'Sincronizando…' : left ? `${left} ${left === 1 ? 'mudança espera' : 'mudanças esperam'} para subir.` : cfg.syncedAt ? 'Sincronizado em ' + new Date(cfg.syncedAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : ''} Imagens que você pôs nos cartões ainda ficam só neste aparelho.</p>

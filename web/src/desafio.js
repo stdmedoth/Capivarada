@@ -107,7 +107,7 @@ export function desafio(U) {
     return `<button class="resume" style="--c:#FFC445" data-a="dDias"><i>${art('spark')}</i><span><b>${n === L.length ? 'Problemas do dia feitos' : L.length > 1 ? 'Problemas do dia' : 'Problema do dia'}</b><small>${n === L.length ? 'Amanhã saem outros. Veja quem resolveu.' : L.length > 1 ? `${n} de ${L.length} resolvidos` : line(L[0][0].title)}</small></span></button>${v ? `<button class="resume" style="--c:#FF7A5C" data-a="dDuelos"><i>${art('heart')}</i><span><b>${v === 1 ? 'Sua vez em um duelo' : `Sua vez em ${v} duelos`}</b><small>Responda antes que o prazo acabe</small></span></button>` : ''}`
   }
   /** Quem está fora do social joga do mesmo jeito, só não aparece para ninguém. */
-  const convite = o => online() ? '' : !U.cloudOn() ? U.semServidor() : `<section class="block"><h2>${o}</h2><p>${U.signed() ? 'Escolha um apelido para participar.' : 'Entre na sua conta e escolha um apelido.'} Só o apelido e o avatar aparecem.</p><button class="cta wide" data-a="${U.signed() ? 'priv' : 'login'}">${U.signed() ? 'Escolher apelido' : 'Entrar ou criar conta'}</button></section>`
+  const convite = o => online() || U.menor() ? '' : !U.cloudOn() ? U.semServidor() : `<section class="block"><h2>${o}</h2><p>${U.signed() ? 'Escolha um apelido para participar.' : 'Entre na sua conta e escolha um apelido.'} Só o apelido e o avatar aparecem.</p><button class="cta wide" data-a="${U.signed() ? 'priv' : 'login'}">${U.signed() ? 'Escolher apelido' : 'Entrar ou criar conta'}</button></section>`
 
   // ---------- disputas dos meus cursos, na aba Social ----------
   let disp = null, dispK = ''

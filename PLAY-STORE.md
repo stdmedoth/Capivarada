@@ -21,8 +21,8 @@ Conta pessoal criada depois de 13 de novembro de 2023 precisa de **12 testadores
 |---|---|
 | Política de privacidade | o endereço da sua página, terminado em `/privacidade/` |
 | Anúncios | Não |
-| Acesso ao app | Parte exige login. Crie uma conta só para o Google testar e informe o e-mail e a senha ali |
-| Público-alvo | 13 a 15, 16 a 17 e 18 ou mais. Não marque faixas abaixo de 13 |
+| Acesso ao app | Parte exige login. Crie uma conta só para o Google testar e informe o e-mail e a senha ali. Avise que o app pergunta o mês e o ano de nascimento antes: 01/1990 serve |
+| Público-alvo | 9 a 12, 13 a 15, 16 a 17 e 18 ou mais. Só marque 9 a 12 com a versão que pergunta a idade antes da conta (`web/src/idade.js`) |
 | Classificação de conteúdo | Categoria jogo ou educação. Sem violência, sexo, drogas ou apostas. **Sim** para interação entre usuários (partidas online, perfil, mural com frases prontas) |
 | Compras no app | Sim, assinatura |
 | Excluir conta | o endereço terminado em `/excluir-conta/`. Também dá para excluir dentro do app |

@@ -83,6 +83,7 @@ export function social(U) {
     if (vista !== v) { vista = v; velha = true; chave = '' }
     const head = `${U.vocePe('social')}<header class="hero sm"><h1>Social</h1>${dentro() && U.signed() ? btnIc('priv', 'gear', 'Privacidade e apelido') : ''}</header><main class="form">`
     if (!on()) return `${head}${eu()}${U.semServidor()}${meuMural()}${recordes()}</main>`
+    if (U.menor()) return `${head}${meuMural()}${recordes()}</main>`
     if (!U.signed()) return `${head}${U.conviteBox()}${eu()}<section class="block"><h2>Jogue com outras pessoas</h2><p>Entre com sua conta para aparecer no ranking e acompanhar amigos.</p><button class="cta wide" data-a="login">Entrar ou criar conta</button></section>${meuMural()}${recordes()}</main>`
     if (!dentro()) return `${head}${U.conviteBox()}${eu()}<section class="block"><h2>Jogue com outras pessoas</h2><p>Escolha um apelido e decida o que os outros podem ver. Nada aparece antes disso. Não há conversa nem comentário: só conquistas, lições e reações.</p><button class="cta wide" data-a="priv">Participar</button>${erro ? `<p class="tip">${esc(erro)}</p>` : ''}</section>${recordes()}</main>`
     const n = rede?.pedidos.length

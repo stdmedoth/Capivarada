@@ -112,7 +112,7 @@ export function puzzles(U) {
     U.conquistas?.(); const me = X; setTimeout(() => X === me && !me.fim && top().s === 'pz' && draw(), 260)
   }
   // Link de problema aberto com o app instalado.
-  const quemSou = () => (cfg.profile?.name || cfg.social?.apelido || '').trim().split(/\s+/)[0] || ''
+  const quemSou = () => U.menor() ? '' : (cfg.profile?.name || cfg.social?.apelido || '').trim().split(/\s+/)[0] || ''
   A.pzDesafia = () => { const s = Math.max(1, Math.floor((X.ms || 0) / 1000)), c = codigo(X.p, { s, nome: quemSou() }); U.manda(`Resolvi este puzzle em ${dito(s)}. ${prepara(X.p).front}. E você?\n\n${U.linkPz(c)}`) }
   /** Os seus erros como treino. v: 'categoria|erro' ou vazio, para todos. */
   A.pzMeus = v => { const f = v || ''; if (U.meuPode(f)) { closeSheet(); comeca({ modo: 'meus', filt: f }) } }

@@ -960,7 +960,8 @@ begin
     limite_vidas = case when nova ? 'limite_vidas' then (nova->>'limite_vidas')::int else limite_vidas end, horas_vida = coalesce((nova->>'horas_vida')::int, horas_vida),
     limite_puzzles = case when nova ? 'limite_puzzles' then (nova->>'limite_puzzles')::int else limite_puzzles end, limite_analises = case when nova ? 'limite_analises' then (nova->>'limite_analises')::int else limite_analises end,
     gratis_linhas = case when nova ? 'gratis_linhas' then (nova->>'gratis_linhas')::int else gratis_linhas end, gratis_unidades = case when nova ? 'gratis_unidades' then (nova->>'gratis_unidades')::int else gratis_unidades end,
-    dias_teste = (nova->>'dias_teste')::int;
+    dias_teste = (nova->>'dias_teste')::int
+  where id = 1; -- o Supabase recusa update sem where vindo do app
   perform interno.anotar('config', null, nova);
   return public.config_publica();
 end $$;

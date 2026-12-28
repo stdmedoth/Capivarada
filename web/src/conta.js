@@ -12,7 +12,7 @@ export function conta(U) {
   const senha = () => document.querySelector('[data-k=senha]')?.value || '', solta = () => { F.busy = false; if (top().s === 'conta') { const s = senha(); draw(); const i = document.querySelector('[data-k=senha]'); if (i) i.value = s } }
   const bom = e => /^\S+@\S+\.\S+$/.test(e)
   Object.assign(A, {
-    login: () => { closeSheet(); F = { modo: 'entrar', email: F.email }; if (top().s !== 'conta') go('conta'); try { N.conferirGoogle?.() } catch { /* app antigo */ } }, loginG: () => N.login(), cModo: v => { F.modo = v; draw() }, jaConf: () => { F.conf = false; F.modo = 'entrar'; draw() },
+    login: () => { if (U.menor()) return U.semConta(); if (!U.podeConta()) { closeSheet(); return go('idade') } closeSheet(); F = { modo: 'entrar', email: F.email }; if (top().s !== 'conta') go('conta'); try { N.conferirGoogle?.() } catch { /* app antigo */ } }, loginG: () => N.login(), cModo: v => { F.modo = v; draw() }, jaConf: () => { F.conf = false; F.modo = 'entrar'; draw() },
     cVai: () => { const s = senha(); if (!bom(F.email)) return toast('Confira o e-mail digitado.', true); if (F.modo === 'criar' && s.length < 8) return toast('Use pelo menos 8 caracteres na senha.', true); if (!s) return toast('Digite a senha.', true); F.busy = true; N.entrarEmail(F.email, s, F.modo === 'criar'); solta() },
     cEsqueci: () => { if (!bom(F.email)) return toast('Escreva seu e-mail primeiro.', true); N.recuperar(F.email) },
     cNova: () => { const s = document.querySelector('#nsenha').value; if (s.length < 8) return toast('Use pelo menos 8 caracteres na senha.', true); N.novaSenha(s) },
