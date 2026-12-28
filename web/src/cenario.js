@@ -67,7 +67,7 @@ export function aparencia(U) {
     visual: () => { sheet(`<h2>Aparência</h2>${U.visualBox(['tabuleiro', 'cenario', 'cor'])}<div class="fld"><span>Personagens embaixo do tabuleiro</span><div class="seg" role="group">${[['s', 'Mostrar'], ['n', 'Esconder']].map(([k, t]) => `<button data-a="visP" data-v="${k}" aria-pressed="${(k === 'n') === !!cfg.limpo}">${t}</button>`).join('')}</div></div>`); U.cenas?.(U.top()); mostra() },
     visP: (k, el) => { limpa(k === 'n'); el.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === el)) },
     plEsconde: () => { limpa(true); U.toast('Personagens escondidos. Para mostrar de novo, toque na paleta, no alto da tela.') },
-    visAba: (k, el) => { el.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === el)); document.querySelector('#visE').innerHTML = E[k](); mostra() },
+    visAba: (k, el) => { el.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === el)); document.querySelector('#visE').innerHTML = E[k](); mostra(); const s = document.querySelector('.visOb'); if (s && s.getBoundingClientRect().top < 0) s.scrollIntoView() },
     visT: (k, el) => { setCfg({ tabu: k }); marca(el); troca() }, visC: (k, el) => { setCfg({ cen: k }); marca(el); troca() }, visO: (k, el) => { setCfg({ tom: k }); marca(el); troca() },
   })
   /** Tela limpa: sem os personagens, o tabuleiro fica maior e centralizado. */
@@ -76,6 +76,6 @@ export function aparencia(U) {
   const mostra = () => document.querySelectorAll('#layer .escV, #visE .escV').forEach(e => { const b = e.querySelector('[aria-pressed=true]'); if (b) e.scrollLeft = b.offsetLeft - e.offsetLeft - e.clientWidth / 2 + b.clientWidth / 2 })
   const ABA = { duelista: 'Duelista', tabuleiro: 'Tabuleiro', cenario: 'Cenário', cor: 'Cor' }
   /** A prévia com as abas de escolha. Usada na folha Aparência e na primeira abertura. */
-  U.visualBox = (L, k = L[0]) => `<div class="prevV">${fundo()}<div class="dq" data-cena="parado"></div><div class="prevT">${['br', 'bn', 'bq', 'bk', '', '', '', '', 'wr', 'wn', 'wq', 'wk'].map((q, i) => `<i class="${(i + (i >> 2)) % 2 ? 'drk' : 'lt'}">${q ? `<svg viewBox="0 0 40 40"><use href="#${q}"/></svg>` : ''}</i>`).join('')}</div></div><div class="seg" role="group">${L.map(q => `<button data-a="visAba" data-v="${q}" aria-pressed="${q === k}">${ABA[q]}</button>`).join('')}</div><div id="visE">${E[k]()}</div>`
+  U.visualBox = (L, k = L[0]) => `<div class="prevS"><div class="prevV">${fundo()}<div class="dq" data-cena="parado"></div><div class="prevT">${['br', 'bn', 'bq', 'bk', '', '', '', '', 'wr', 'wn', 'wq', 'wk'].map((q, i) => `<i class="${(i + (i >> 2)) % 2 ? 'drk' : 'lt'}">${q ? `<svg viewBox="0 0 40 40"><use href="#${q}"/></svg>` : ''}</i>`).join('')}</div></div><div class="seg" role="group">${L.map(q => `<button data-a="visAba" data-v="${q}" aria-pressed="${q === k}">${ABA[q]}</button>`).join('')}</div></div><div id="visE">${E[k]()}</div>`
   U.visMostra = mostra; U.vestir = troca; vesteTabuleiro()
 }

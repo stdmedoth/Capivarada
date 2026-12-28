@@ -2,7 +2,7 @@
 const f = (d, x = '') => `<path d="${d}" ${x}/>`, W = 'fill="#fff" fill-opacity=".55"', K = 'fill="#171B3D"'
 export const ART = {
   pawn: f('M26 86h44M31 86c0-9 9-13 11-29h12c2 16 11 20 11 29z', W) + f('M37 57h22') + `<circle cx="48" cy="33" r="14" ${W}/>` + f('M40 29a9 9 0 016-6') + f('M10 86h8v-8h-8zM78 86h8v-8h-8zM18 78h8M70 78h8', 'stroke-opacity=".45"'),
-  cavalo: f('M26 86h46c2-16-1-25-6-33 8-6 8-22-2-33-6-6-13-9-20-9l-3-7-7 11c-9 5-15 15-17 26l-5 9c-1 4 3 8 7 7l12-6c4 3 9 3 13 0-2 14-16 16-18 35z', W) + f('M46 28h.1', 'stroke-width="6"') + f('M20 86h58'),
+  cavalo: '<use href="#wn" transform="scale(2.4)"/>',
   rei: f('M48 6v16M40 13h16') + f('M48 24c8 0 12 6 10 12 14-8 30 0 28 14-1 9-9 16-16 24H26c-7-8-15-15-16-24-2-14 14-22 28-14-2-6 2-12 10-12z', W) + f('M26 74h44v12H26zM48 40v32'),
   torre: f('M24 86h48M28 86l4-44h32l4 44zM26 14v22h44V14h-10v9h-7v-9H43v9h-7v-9z', W) + f('M34 62h28'),
   alvo: `<circle cx="46" cy="50" r="36" ${W}/><circle cx="46" cy="50" r="22"/><circle cx="46" cy="50" r="8" ${K}/>` + f('M46 50L80 16M72 10v14h14'),

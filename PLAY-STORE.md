@@ -34,8 +34,9 @@ Conta pessoal criada depois de 13 de novembro de 2023 precisa de **12 testadores
 - **O que marcar como coletado:**
   - Informações pessoais: nome, endereço de e-mail e IDs do usuário. Opcional, para gerenciar a conta e fazer o app funcionar.
   - Informações financeiras: histórico de compras. Para a assinatura.
-  - Atividade no app: interações e outros conteúdos gerados pelo usuário (progresso, partidas, perfil). Para o funcionamento do app.
-- **O que não marcar:** localização, contatos, fotos, áudio, mensagens, saúde, navegação e IDs do dispositivo para publicidade.
+  - Atividade no app: interações, outros conteúdos gerados pelo usuário e outras ações (progresso, cartões, partidas). Para o funcionamento do app; as interações, também para análise.
+  - Contatos: a lista de amigos e a busca opcional por e-mail. Opcional, para o funcionamento do app.
+- **O que não marcar:** localização, fotos, áudio, mensagens, saúde, navegação e IDs do dispositivo para publicidade.
 
 Confira estas respostas com a sua política antes de enviar: quem assina a declaração é você.
 
