@@ -68,7 +68,7 @@ const I = {
   mural: '<path d="M12 20s-7.500-4.600-7.500-10A4.200 4.200 0 0112 7.200 4.200 4.200 0 0119.500 10c0 5.400-7.500 10-7.500 10z"/>',
   curve: '<path d="M3 4v17h18M6 17c4 0 4-10 7.500-10s3 6 6.500 6"/>',
   chart: '<path d="M5 20v-7M12 20V5M19 20v-11"/>', gear: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>',
-  back: '<path d="M15 5l-7 7 7 7"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>', undo: '<path d="M8 5L4 9l4 4M4 9h10a5 5 0 010 10h-3"/>',
+  lixo: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>', back: '<path d="M15 5l-7 7 7 7"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>', undo: '<path d="M8 5L4 9l4 4M4 9h10a5 5 0 010 10h-3"/>',
   livro: '<path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500V19"/>',
   pen: '<path d="M5 19l1-4L16 5l3 3L9 18z"/>', eye: '<path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/>', flip: '<path d="M8 4v16M8 4L5 7M8 4l3 3M16 20V4M16 20l-3-3M16 20l3-3"/>',
   share: '<path d="M12 15V4M8 8l4-4 4 4M6 12H5v8h14v-8h-1"/>',
@@ -228,7 +228,7 @@ V.review = () => {
   }
   const pct = R.done / Math.max(1, R.done + R.left) * 100
   if (R.novo) return `<div class="bar">${btnIc('back', 'x', 'Fechar')}<div class="prog"><i style="width:${pct}%"></i></div></div><article class="face novo"><p class="tag">${ic(I.eye, 18)} Cartão novo</p>${U.ficha(c)}${U.temTeoria(c.lesson) ? `<button class="mini" data-a="teoria" data-v="${esc(c.lesson)}">${ic(I.path, 18)} Ver a aula deste assunto</button>` : ''}</article><footer class="foot"><button class="cta wide" data-a="entendi">Entendi. Pode perguntar depois</button></footer>`
-  return `<div class="bar">${btnIc('back', 'x', 'Fechar')}<div class="prog" role="progressbar" aria-label="Progresso" aria-valuenow="${Math.round(pct)}"><i style="width:${pct}%"></i></div>${R.undo.length ? btnIc('undo', 'undo', 'Desfazer') : ''}${btnIc('editCard', 'pen', 'Editar cartão', `data-v="${c.id}"`)}</div>
+  return `<div class="bar">${btnIc('back', 'x', 'Fechar')}<div class="prog" role="progressbar" aria-label="Progresso" aria-valuenow="${Math.round(pct)}"><i style="width:${pct}%"></i></div>${R.undo.length ? btnIc('undo', 'undo', 'Desfazer') : ''}${TELA[c.type] ? '' : btnIc('editCard', 'pen', 'Editar cartão', `data-v="${c.id}"`)}</div>
   ${c.type === 'endgame' ? posFace(c) : c.type === 'chess' ? chessFace(c) : `<article class="face">${splitTopic(c.topic)[1] ? `<p class="tag">${line(splitTopic(c.topic)[1])}</p>` : ''}<div class="q">${faceQ(c)}</div>${mid(c)}${R.shown ? answerFace(c) : U.temTeoria(c.lesson) ? `<button class="mini" data-a="revTeoria" data-v="${esc(c.lesson)}">${ic(I.path, 18)} Não lembro disso, ver a teoria</button>` : ''}</article>`}
   <footer class="foot">${foot(c)}</footer>`
 }
@@ -314,6 +314,10 @@ V.edit = () => {
   ${topicFld()}
   ${E.id ? `<button class="danger" data-a="delCard">Apagar cartão</button>` : ''}</main>`
 }
+V.pratica = v => { const c = db.cards.get(v.id); if (!c) return `<div class="bar">${btnIc('back', 'back', 'Voltar')}</div>`
+  return `<div class="bar">${btnIc('back', 'back', 'Voltar')}<h2>${esc(U.TYPES[c.type])}</h2>${btnIc('delCard', 'lixo', 'Apagar cartão')}</div><article class="face chess"><div class="q">${rich(c.front)}</div><div id="wg"></div>${v.r && c.back ? `<div class="a"><div class="body">${rich(c.back)}</div></div>` : ''}</article>
+  <footer class="foot">${v.r ? '<button class="soft" data-a="pratDeNovo">De novo</button><button class="cta" data-a="back">Concluir</button>' : '<p class="tip">Aqui é só treino: não muda a agenda nem vale pontos.</p>'}</footer>` }
+after.pratica = v => { const c = db.cards.get(v.id); if (c) new TELA[c.type]($('#wg'), c, (pt, r) => { if (top() !== v || v.r) return; v.r = r || {}; som(pt === 1 ? 'certo' : pt ? 'meio' : 'errado'); draw() }, v.r || null) }
 const pv = () => { const p = $('#pv'); if (p) p.innerHTML = `<div>${(E.type === 'cloze' ? cloze(E.front, clozeOrds(E.front)[0] ?? 1, false) : rich(E.front)) || '<i>Escreva para ver como fica.</i>'}</div>${E.back.trim() ? `<div class="pb">${rich(E.back)}</div>` : ''}` }
 let ebd
 after.edit = () => {
@@ -446,7 +450,9 @@ const A = new Proxy({
   drop: () => { dropDeck(D.id); closeSheet(); tab('home'); toast('Baralho apagado') },
   addCard: id => openEditor(null, id), addIn: k => openEditor(null, top().id, k),
   setTopic: k => { E.topic = k; draw() },
-  editCard: id => openEditor(db.cards.get(id)),
+  // Estrelas, "ache o lance" e os às cegas não têm texto para editar: abrem para praticar.
+  editCard: id => { const c = db.cards.get(id); if (!c) return; if (TELA[c.type]) { E = { id }; go('pratica', { id }) } else openEditor(c) },
+  pratDeNovo: () => { top().r = null; draw(true) },
   // estudo
   show: () => { fx = 'flip'; R.given = $('#given')?.value ?? ''; R.shown = true; if (R.card.type === 'typed') R.sug = 1; draw() },
   check: () => {

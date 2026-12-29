@@ -1,5 +1,6 @@
 // A entrega da medalha: o professor da unidade entra em cena e pendura a medalha no seu duelista.
 // E o duelista nas telas de fim, ao lado de quem ensinou.
+import { fundo } from './cenario.js'
 import { boneco, QUEM } from './elenco.js'
 import { Duelista, REACOES, desenha } from './duelista.js'
 import { cfg } from './store.js'
@@ -55,7 +56,7 @@ export function cerimonia(U) {
   Object.assign(A, { cerFim: () => sai(() => { U.conqFila?.(); U.depoisDaMedalha?.() }), cerMostra: () => sai(v => U.cartaz('medalha', v.o)) })
 
   /** O duelista inteiro, em um palco, com a entrada para montar. Tocar nele faz uma graça. */
-  U.palcoDuo = () => `<section class="palcoDuo"><button class="dq" data-a="duMexe" data-cena="parado" aria-label="Seu duelista. Toque para ele reagir"></button><div><h2>${cfg.duelista ? 'Meu duelista' : 'Crie seu duelista'}</h2><p>${cfg.duelista ? 'Ele luta nos duelos, recebe as medalhas e aparece para os amigos.' : 'Escolha rosto, cabelo, roupa e movimentos. Ele joga os duelos e recebe as medalhas por você.'}</p><button class="cta" data-a="loja">${cfg.duelista ? 'Mudar o visual' : 'Montar agora'}</button></div></section>`
+  U.palcoDuo = () => `<section class="palcoDuo"><div class="pdC">${fundo()}<button class="dq" data-a="duMexe" data-cena="parado" aria-label="Seu duelista. Toque para ele reagir"></button></div><div class="pdT"><h2>${cfg.duelista ? 'Meu duelista' : 'Crie seu duelista'}</h2><p>${cfg.duelista ? 'Ele luta nos duelos, recebe as medalhas e aparece para os amigos.' : 'Escolha rosto, cabelo, roupa e movimentos. Ele joga os duelos e recebe as medalhas por você.'}</p><button class="cta" data-a="loja">${cfg.duelista ? 'Mudar o visual' : 'Montar agora'}</button></div></section>`
   A.duMexe = () => { const D = cenas.get(U.top())?.get('parado'), L = Object.keys(REACOES).filter(k => tenho('rea', k)); D?.reage(L[Math.random() * L.length | 0]); som('cutuca') }
   /** No início, até a pessoa montar o dela. */
   U.duoCard = () => cfg.duelista || !cfg.seeded ? '' : `<button class="resume duoC" style="--c:#C2A0FF" data-a="loja"><i class="dq">${desenha(meuVisual(), { busto: true })}</i><span><b>Crie seu duelista</b><small>Rosto, cabelo, roupa e movimentos do seu personagem</small></span></button>`

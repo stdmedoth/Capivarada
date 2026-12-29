@@ -21,7 +21,7 @@ export const zap = t => { const d = t.replace(/\D/g, ''); if (/^\s*\+/.test(t)) 
 
 export function chamar(U) {
   const { V, A, after, btnIc, ic, I, go, draw, top, toast, fail, sheet, closeSheet, seg, pl } = U
-  const eu = () => cfg.social?.apelido, online = () => U.cloudOn() && U.signed() && !!eu(), rpc = (f, o = {}) => U.cloudCall('POST', 'rpc/' + f, o)
+  const eu = () => cfg.social?.apelido, online = () => U.liberado() && !!eu(), rpc = (f, o = {}) => U.cloudCall('POST', 'rpc/' + f, o)
   const pagina = () => { try { return N.pagina?.() || '' } catch { return '' } }
 
   // ---------- links ----------
@@ -84,7 +84,7 @@ export function chamar(U) {
   // ---------- do outro lado: aceitar ----------
   const espera = () => cfg.convite && Date.now() - cfg.convite.t < 30 * DIA ? cfg.convite : null
   let mostrou = '', C = null
-  const passo = () => !U.cloudOn() || U.menor() ? '' : !U.signed() ? 'conta' : !eu() ? 'apelido' : 'pronto'
+  const passo = () => !U.cloudOn() || U.menor() ? '' : !U.signed() ? 'conta' : !eu() || !U.podeConta() ? 'apelido' : 'pronto'
   window.__convite = c => { if (!COD.test(c)) return; setCfg({ convite: { c, t: Date.now() } }, true); mostrou = ''; C = null; if (cfg.seeded) U.conviteFila() }
   /** Espera uma tela calma: não entra por cima da apresentação nem de uma lição. */
   const calma = () => !document.querySelector('#layer').innerHTML && ['home', 'learn', 'jogar', 'puzzles', 'social', 'stats', 'duelos', 'chama', 'profile'].includes(top().s)

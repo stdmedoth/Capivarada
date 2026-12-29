@@ -47,7 +47,7 @@ export function social(U) {
   const salvar = o => rpc('salvar_perfil', { novo_apelido: o.apelido, novo_avatar: cfg.profile?.avatar ?? 0, novo_quem: o.quem, ranking: o.rank, nova_vitrine: vitrine(o.show) })
   let subindo = 0
   U.pushPoints = async tudo => {
-    if (!on() || !U.signed() || !dentro() || subindo) return
+    if (!U.liberado() || !dentro() || subindo) return
     subindo = 1
     try {
       const L = P.linhas(tudo || !cfg.ptsUp ? 0 : 10, conhecida); for (let i = 0; i < L.length; i += 500) await rpc('enviar_pontos', { linhas: L.slice(i, i + 500) })
@@ -60,7 +60,7 @@ export function social(U) {
   // Pedidos de amizade e publicações chegam enquanto o app está aberto: cada entrada na aba confere de novo.
   let velha = false, vista = null
   async function carregar(force) {
-    if (!on() || !U.signed()) return
+    if (!U.liberado()) return
     const k = JSON.stringify([R, top().s === 'social' ? top().tab || '' : '']); if (carregando) { if (force) denovo = true; return } if (!force && chave === k) return
     chave = k; erro = ''; carregando = true; const eu = vez
     try {
@@ -85,6 +85,7 @@ export function social(U) {
     if (!on()) return `${head}${eu()}${U.semServidor()}${meuMural()}${recordes()}</main>`
     if (U.menor()) return `${head}${meuMural()}${recordes()}</main>`
     if (!U.signed()) return `${head}${U.conviteBox()}${eu()}<section class="block"><h2>Jogue com outras pessoas</h2><p>Entre com sua conta para aparecer no ranking e acompanhar amigos.</p><button class="cta wide" data-a="login">Entrar ou criar conta</button></section>${meuMural()}${recordes()}</main>`
+    if (!U.podeConta()) return `${head}${eu()}${U.faltaIdade()}${meuMural()}${recordes()}</main>`
     if (!dentro()) return `${head}${U.conviteBox()}${eu()}<section class="block"><h2>Jogue com outras pessoas</h2><p>Escolha um apelido e decida o que os outros podem ver. Nada aparece antes disso. Não há conversa nem comentário: só conquistas, lições e reações.</p><button class="cta wide" data-a="priv">Participar</button>${erro ? `<p class="tip">${esc(erro)}</p>` : ''}</section>${recordes()}</main>`
     const n = rede?.pedidos.length
     return `${head}${seg('socTab', [['', 'Mural'], ['disp', 'Disputas'], ['rank', 'Ranking'], ['amigos', `Amigos${n ? ` (${n})` : ''}`]], v.tab || '')}${erro ? `<p class="empty">${esc(erro)}</p><button class="soft" data-a="socRe">Tentar de novo</button>` : v.tab === 'amigos' ? amigos() : v.tab === 'rank' ? ranking() : v.tab === 'disp' ? U.disputasBox() : feed()}</main>`
@@ -116,13 +117,13 @@ export function social(U) {
   /** Sem conta, o mural mostra só o que é seu. */
   const meuMural = () => { const T = Object.entries(cfg.conq || {}).sort((a, b) => a[1] < b[1] ? 1 : -1).slice(0, 4); return T.length ? `<section class="block"><h2>Suas conquistas</h2><div class="estante">${T.map(([k]) => `<button data-a="conqAbre" data-v="${k}">${medalha(k)}<b>${CONQ[k][0]}</b></button>`).join('')}</div><button class="soft" data-a="conqVer">Ver todas</button></section>` : '' }
   /** Publica sozinho o que a pessoa conquistou, se ela deixou. */
-  U.publica = async (tipo, ref) => { if (!on() || !U.signed() || !dentro() || !me().mural) return; try { await rpc('publicar', { qual_tipo: tipo, qual_ref: String(ref), qual_frase: 0, alvo: '' }); mural = null; chave = '' } catch { /* sem rede: a conquista continua no perfil */ } }
+  U.publica = async (tipo, ref) => { if (!U.liberado() || !dentro() || !me().mural) return; try { await rpc('publicar', { qual_tipo: tipo, qual_ref: String(ref), qual_frase: 0, alvo: '' }); mural = null; chave = '' } catch { /* sem rede: a conquista continua no perfil */ } }
   /** Texto para fora do app: WhatsApp e afins. */
   U.recarregaRede = () => reler()
   U.fora = t => { if (N.compartilhar) N.compartilhar(t); else { N.copiar?.(t); toast('Texto copiado') } }
   U.compartilha = lid => {
     const x = licaoDe(lid.slice(2)); if (!x) return toast('Só dá para compartilhar lições dos cursos do app.')
-    const soc = on() && U.signed() && dentro(), am = rede?.amigos || []
+    const soc = U.liberado() && dentro(), am = rede?.amigos || []
     C = { ref: lid.slice(2), frase: C?.frase ?? 0, para: '' }
     // A lista de amigos pode ter mudado: confere uma vez, sem perder incentivos que tenham chegado junto.
     if (soc && !fresca) rpc('minha_rede').then(x => { guard.push(...x.incentivos); rede = { ...x, incentivos: [] }; fresca = true; if (document.querySelector('#compAm') && C.ref === lid.slice(2)) U.compartilha(lid); setTimeout(() => { fresca = false }, 6e4) }, () => {})
@@ -170,6 +171,16 @@ export function social(U) {
   }
 
   const reler = async () => { vez++; rede = null; lista = null; mural = null; pessoa = {}; await carregar(true) }
+  /** O nome do começo do app fica só no aparelho. O apelido, que os outros veem, é pedido uma vez, com a conta já ligada. */
+  const sugere = () => { const s = (cfg.profile?.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 20); return s.length > 2 ? s : '' }
+  let perguntou = false // a idade, uma vez a cada abertura do app, até a pessoa responder
+  const falta = () => on() && U.signed() && (!U.podeConta() ? !perguntou : cfg.account && cfg.syncAt && !cfg.convite && !dentro() && !cfg.pedAp)
+  after.home = () => { if (falta()) { clearTimeout(after.home.t); after.home.t = setTimeout(() => {
+    if (!falta() || top().s !== 'home' || document.hidden || document.querySelector('#layer .sheet')) return
+    // Conta de antes da pergunta de idade: primeiro a idade, depois o apelido.
+    if (!U.podeConta()) { perguntou = true; if (U.menor()) return U.contaNova(); return sheet(`<h2>${dentro() ? 'Falta dizer sua idade' : 'Falta escolher seu apelido'}</h2><p>${dentro() ? 'A parte social do Capivarada tem idade mínima.' : 'É por ele que seus amigos encontram você no Capivarada.'} Antes, preciso saber quando você nasceu.</p><button class="cta wide" data-a="idPede">Continuar</button><button class="ghost" data-a="closeSheet">Agora não</button>`) }
+    setCfg({ pedAp: true }, true); sheet(`<h2>Escolha seu apelido</h2><p>É por ele que seus amigos encontram você no Capivarada. Seu nome e seu e-mail nunca aparecem.</p><label class="fld"><span>Apelido</span><input id="apn" value="${esc(sugere())}" placeholder="joao_silva" maxlength="20" autocapitalize="none" autocomplete="off" spellcheck="false"></label><p class="tip" id="ape1" role="status">De 3 a 20 letras sem acento, números ou _.</p><label class="chk"><input type="checkbox" id="apr" checked> Aparecer no ranking para todo mundo</label><button class="cta wide" data-a="apFica">Usar este apelido</button><button class="ghost" data-a="closeSheet">Agora não</button><p class="tip">Suas conquistas só aparecem para amigos. Dá para mudar tudo na aba Social.</p>`)
+  }, 1500) } }
   const RESP = { enviado: 'Pedido enviado', amigo: 'Agora vocês são amigos', nao_achei: 'Não achei esse apelido.', muitos: 'Há pedidos demais esperando resposta.', entrar: 'Entre no ranking primeiro.' }
   const pedir = async a => { const r = await rpc('pedir_amizade', { alvo: a.replace(/^@/, '').trim().toLowerCase() }); toast(RESP[r], !['enviado', 'amigo'].includes(r)); await reler(); if (top().s === 'pessoa') draw() }
   const marca = (a, v) => document.querySelectorAll(`[data-a=${a}]`).forEach(b => b.setAttribute('aria-pressed', b.dataset.v === String(v)))
@@ -192,7 +203,15 @@ export function social(U) {
     compFora: () => { closeSheet(); const x = licaoDe(C.ref); setCfg({ comp: true }); U.conquistas(true); U.foraLink(`${FRASES[C.frase]} “${x.l.title}”, do curso ${x.c.title}, no Capivarada.`) },
     compEscolhe: () => { const L = myCourses().filter(c => c.builtin).flatMap(c => c.units.flatMap(u => u.lessons.filter(l => l.done && l.kind !== 'prova').map(l => ({ c, l })))).reverse().slice(0, 30); sheet(L.length ? `<h2>Qual lição?</h2><div class="scroll escolhe">${L.map(({ c, l }) => `<button class="plic" data-a="compLic" data-v="${esc(l.id)}"><span><b>${line(l.title)}</b><small>${line(c.title)}</small></span></button>`).join('')}</div><button class="ghost" data-a="closeSheet">Cancelar</button>` : '<h2>Primeiro, uma lição</h2><p>Você compartilha lições que já concluiu.</p><button class="cta wide" data-a="closeSheet">Certo</button>') },
     compLic: lid => { closeSheet(); U.compartilha(lid) },
-    pessoa: a => go('pessoa', { a }), priv: () => { F = null; go('priv') }, pQuem: v => { F.quem = v; draw() },
+    pessoa: a => go('pessoa', { a }), priv: () => { if (!U.podeConta()) return U.menor() ? U.semConta() : go('idade'); F = null; go('priv') }, pQuem: v => { F.quem = v; draw() },
+    apFica: vai(async (_, b) => {
+      const i = document.querySelector('#apn'); if (!i || i.disabled) return; const a = i.value.trim().toLowerCase().replace(/^@/, ''), diz = t => { const e = document.querySelector('#ape1'); if (e) { e.textContent = t; e.classList.add('erroT') } }
+      if (!/^[a-z0-9_]{3,20}$/.test(a)) return diz('Use de 3 a 20 letras sem acento, números ou _.')
+      const o = { apelido: a, quem: 'amigos', rank: document.querySelector('#apr').checked, mural: true, show: { conquistas: true } }; i.disabled = true; let r
+      try { r = await salvar(o) } finally { if (i.isConnected) i.disabled = false }
+      if (r !== 'ok') return diz(r === 'ocupado' ? 'Esse apelido já tem dono. Tente outro.' : 'Esse apelido não pode ser usado.')
+      vez++; setCfg({ social: o, vitUp: null }); closeSheet(); toast(`Pronto, você é @${a}`); await U.pushPoints(true); U.sobeBoneco?.(); reler()
+    }),
     privSave: vai(async () => {
       F.apelido = F.apelido.trim().toLowerCase().replace(/^@/, ''); if (!/^[a-z0-9_]{3,20}$/.test(F.apelido)) return toast('Use de 3 a 20 letras sem acento, números ou _.', true)
       const o = { apelido: F.apelido, quem: F.quem, rank: F.rank, mural: F.mural, show: F.show }; F.busy = true; draw(); let r

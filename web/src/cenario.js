@@ -40,11 +40,13 @@ export const TABS = {
   coral: ['Coral', '#FDEADF', '#E08A6C'], cinza: ['Grafite', '#E3E5EA', '#8B92A3'], cafe: ['Café', '#EADCCB', '#8F6B52'], sol: ['Sol', '#FFF4D2', '#E3AE45'], menta: ['Menta', '#E4F5EC', '#69B196'], contraste: ['Alto contraste', '#FFFFFF', '#6F7787'],
 }
 /** "Conforme a hora": a paisagem acompanha o relógio. */
-export const tomAgora = (h = new Date().getHours()) => { const t = cfg.tom || 'dia'; return t !== 'hora' ? TONS[t] ? t : 'dia' : h < 5 || h >= 19 ? 'noite' : h < 7 ? 'aurora' : h < 17 ? 'dia' : 'tarde' }
+export const tomAgora = (h = new Date().getHours(), t = cfg.tom || 'dia') => { return t !== 'hora' ? TONS[t] ? t : 'dia' : h < 5 || h >= 19 ? 'noite' : h < 7 ? 'aurora' : h < 17 ? 'dia' : 'tarde' }
 export const cenaAgora = () => CENAS[cfg.cen] ? cfg.cen : 'lagoa'
 const estilo = t => TONS[t][1].split(' ').map((v, i) => `--${V[i]}:${v}`).join(';') + ';--p1:color-mix(in srgb, var(--ag) 42%, var(--s2));--p2:color-mix(in srgb, var(--ag) 72%, var(--a1))'
 /** O desenho pronto. Sem argumentos, o que a pessoa escolheu. */
 export const paisagem = (cena = cenaAgora(), tom = tomAgora()) => `<svg class="cenS" style="${estilo(tom)};background:${cena === 'espaco' ? 'linear-gradient(color-mix(in srgb, var(--s1) 38%, #171B3D), color-mix(in srgb, var(--s1) 72%, #2A3070) 80%)' : 'linear-gradient(var(--s1),var(--s2) 72%)'}" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${['noite'].includes(tom) && cena !== 'espaco' && cena !== 'salao' ? estrelas : ''}${CENAS[cena][1]()}</svg>`
+/** O cenário de um duelista, atrás do rosto dele. Quem ainda não escolheu, ou usa um app antigo, fica com o padrão. */
+export const cenaDe = v => paisagem(CENAS[v.cen] ? v.cen : 'lagoa', tomAgora(undefined, v.tom || 'dia'))
 export const fundo = () => `<div class="cenF" data-fundo>${paisagem()}</div>`
 export const casas = () => { const t = TABS[cfg.tabu] || TABS.capi; return [t[1], t[2]] }
 /** Passa as cores do tabuleiro para o app inteiro. */
@@ -62,7 +64,7 @@ export function aparencia(U) {
   const E = U.escolhas
   const marca = (el, sel) => el?.closest('.escV')?.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === el))
   /** Troca na hora tudo o que está à vista, sem redesenhar a tela nem mexer na partida. */
-  const troca = () => { vesteTabuleiro(); document.querySelectorAll('[data-fundo]').forEach(f => { f.innerHTML = paisagem() }); document.querySelectorAll('[data-a=visC]').forEach(b => { b.querySelector('.miniC').innerHTML = paisagem(b.dataset.v) }) }
+  const troca = () => { vesteTabuleiro(); document.querySelectorAll('[data-fundo]').forEach(f => { f.innerHTML = paisagem() }); document.querySelectorAll('[data-a=visC]').forEach(b => { b.querySelector('.miniC').innerHTML = paisagem(b.dataset.v) }); document.querySelectorAll('.rosto[data-eu] .cenS').forEach(f => { f.outerHTML = paisagem() }); clearTimeout(troca.t); troca.t = setTimeout(() => U.sobeBoneco?.(), 2500) }
   Object.assign(A, {
     visual: () => { sheet(`<h2>Aparência</h2>${U.visualBox(['tabuleiro', 'cenario', 'cor'])}<div class="fld"><span>Personagens embaixo do tabuleiro</span><div class="seg" role="group">${[['s', 'Mostrar'], ['n', 'Esconder']].map(([k, t]) => `<button data-a="visP" data-v="${k}" aria-pressed="${(k === 'n') === !!cfg.limpo}">${t}</button>`).join('')}</div></div>`); U.cenas?.(U.top()); mostra() },
     visP: (k, el) => { limpa(k === 'n'); el.parentElement.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === el)) },

@@ -27,7 +27,16 @@ export function cloud(U) {
   const dirty = new Map() // "tipo|id" -> { k, id, t, del }
   const read = () => { try { who = on() ? JSON.parse(N.account() || 'null') : null } catch { who = null } }
   const keep = list => N.putMany('mudou', JSON.stringify(list.map(d => [`${d.k}|${d.id}`, JSON.stringify(d)])))
-  U.signed = () => !!who; U.cloudOn = on; U.cloudCall = call
+  U.signed = () => !!who; U.cloudOn = on
+  // Conta de quem ainda não disse a idade, ou não tem idade para conta: nada sobe, nada desce, nada social. Só planos e o próprio encerramento.
+  const SEMPRE = /^(rpc\/(config_publica|meu_plano|apagar_conta|adm_\w+)$|rpc\/informar_idade$)/
+  const barrado = () => !!who && !U.podeConta()
+  /** Conta aberta e idade informada. É o que a parte social pergunta, no lugar de só "entrou". */
+  U.liberado = () => on() && !!who && U.podeConta()
+  U.cloudCall = (m, path, body) => barrado() && !SEMPRE.test(path) ? Promise.reject(new Error('Diga sua idade para usar esta parte.')) : call(m, path, body)
+  /** Avisa o servidor, que mantém escondidos os perfis sem essa resposta. */
+  U.idadeOk = async () => { if (!U.liberado() || cfg.idUp === who.id) return; try { await call('POST', 'rpc/informar_idade', {}); setCfg({ idUp: who.id }, true); U.socialReset?.() } catch { /* tenta de novo na próxima abertura */ } }
+  U.idadeSim = () => { U.idadeOk(); cfg.account ? sync(true) : join() }
   read()
   if (on()) { const velhas = []; for (const d of JSON.parse(N.loadAll('mudou') || '[]')) deFora(d.k, d.id) ? velhas.push(`${d.k}|${d.id}`) : dirty.set(`${d.k}|${d.id}`, d); if (velhas.length) N.del('mudou', JSON.stringify(velhas)) }
 
@@ -79,7 +88,7 @@ export function cloud(U) {
       done.forEach(k => dirty.delete(k)); N.del('mudou', JSON.stringify(done))
     }
   }
-  async function sync(quiet) {
+  async function sync(quiet) { if (barrado()) return;
     if (busy || !who || !cfg.account) return
     busy = true; clearTimeout(timer); if (top().s === 'profile') draw()
     try { const n = await pull(); await push(); setCfg({ syncedAt: Date.now() }, true); if (!velho) U.pushPoints?.().catch(e => console.warn(e)); if (n && ['home', 'learn', 'area', 'stats', 'social'].includes(top().s)) draw(); if (!quiet) toast('Tudo sincronizado') } catch (e) { quiet ? console.warn(e) : fail(e); if (dirty.size) timer = setTimeout(() => sync(true), 120000) }
@@ -102,7 +111,8 @@ export function cloud(U) {
   window.__login = (ok, msg) => {
     if (!ok) return toast(msg || 'Não consegui entrar.', true)
     read(); if (!who) return
-    U.entrou?.()
+    U.entrou?.(); if (barrado()) { draw(); return setTimeout(() => A.idPede(), 300) }
+    U.idadeOk()
     if (cfg.account && cfg.account !== who.id) return sheet(`<h2>Este aparelho tem dados de outra conta</h2><p>Para entrar com ${esc(who.email || 'esta conta')}, os baralhos daqui saem do aparelho. O que já foi sincronizado continua guardado na outra conta.</p><button class="danger solid" data-a="swapAcc">Trocar de conta</button><button class="ghost" data-a="logout">Cancelar</button>`)
     join()
   }
@@ -125,6 +135,6 @@ export function cloud(U) {
   // Ao sair do app, sobe o que falta. Ao voltar, ou quando a internet volta, busca o que mudou em outro aparelho.
   document.addEventListener('visibilitychange', () => { if (document.hidden ? dirty.size : Date.now() - (cfg.syncedAt || 0) > 60000) sync(true) })
   addEventListener('online', () => sync(true))
-  if (who && cfg.account === who.id) setTimeout(() => sync(true), 1500)
+  if (who && cfg.account === who.id) setTimeout(() => { sync(true); U.idadeOk() }, 1500)
   void V; void ic; void I; void go
 }

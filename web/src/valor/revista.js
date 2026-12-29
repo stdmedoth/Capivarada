@@ -26,7 +26,7 @@ export function revista(U) {
     const abre = eu.S.length ? Math.min(s + 1, eu.S.length) : 0
     return r.rv = { eu, dele, s, qual: eu.S.length ? 'eu' : 'dele', i: abre }
   }
-  U.lendaRevista = (v, x, nome) => { const R = monta(v, x); return `<div class="seg" role="group" id="lvq">${[['eu', 'Sua partida'], ['dele', nome]].map(([k, l]) => `<button data-a="lvQual" data-v="${k}" ${k === 'eu' && !R.eu.S.length ? 'disabled' : ''}>${esc(l)}</button>`).join('')}</div><div class="evalbar" id="lvb" role="img"><i></i><b></b></div><div id="lvd"></div>
+  U.lendaRevista = (v, x, nome) => { const R = monta(v, x); return `<div class="seg" role="group" id="lvq">${[['eu', 'Sua partida'], ['dele', `Partida de ${nome}`]].map(([k, l]) => `<button data-a="lvQual" data-v="${k}" ${k === 'eu' && !R.eu.S.length ? 'disabled' : ''}>${esc(l)}</button>`).join('')}</div><div class="evalbar" id="lvb" role="img"><i></i><b></b></div><div id="lvd"></div>
     <div class="passos">${PASSOS.map(([k, l, d]) => `<button data-a="lvAnda" data-v="${k}" aria-label="${l}">${ic(`<path d="${d}"/>`, 22)}</button>`).join('')}</div><div id="lvx" class="expl" aria-live="polite"></div><p class="moves lnc nav" id="lvm"></p><p class="tip" id="lvr"></p>` }
   /** Lances que a pessoa tentou nesta posição e teve de voltar. */
   const tentou = (v, fen, san) => { const T = [...new Set((v.res.log || []).filter(l => l.fen === fen && l.move !== san).map(l => l.move))]; return T.length ? ` Antes você tentou <b>${esc(T.join(', '))}</b>, que estragava a posição.` : '' }
@@ -64,7 +64,9 @@ export function revista(U) {
     $('#lvx').innerHTML = h
     $('#lvm').innerHTML = L.S.map((s, j) => { const y = tipo(L, j), c = RUIM.includes(y) && (R.qual === 'dele' || L.M[j].color === lado); return `${j === 0 || L.M[j].color === 'w' ? `<span>${num(j)}</span>` : ''}<button data-a="lvVai" data-v="${j + 1}" class="${j + 1 === i ? 'on' : ''}${j === R.s && O.S[j] ? ' rach' : ''}" ${c ? `style="--c:${TIPO[y][1]}"` : ''}>${esc(s)}</button>` }).join(' ')
     const box = $('#lvm'), on = box.querySelector('.on'); box.scrollTop = on ? box.scrollTop + on.getBoundingClientRect().top - box.getBoundingClientRect().top - 32 : 0
-    for (const q of $('#lvq').children) q.setAttribute('aria-pressed', String(q.dataset.v === R.qual))
+    if (R.qual === 'dele') R.viu = true
+    // Até ser aberta pela primeira vez, a partida do campeão fica em amarelo, para ninguém deixar de ver que ela existe.
+    for (const q of $('#lvq').children) { q.setAttribute('aria-pressed', String(q.dataset.v === R.qual)); q.classList.toggle('chama', q.dataset.v === 'dele' && !R.viu) }
     for (const q of document.querySelectorAll('[data-a=lvAnda]')) q.disabled = ['ini', 'ant'].includes(q.dataset.v) ? !i : i === L.S.length
     const W = L.W[i], bar = $('#lvb'); bar.classList.toggle('velha', W == null)
     if (W != null) { bar.firstChild.style.width = (lado === 'w' ? W : 100 - W) + '%'; bar.lastChild.textContent = String(L.e[i])[0] === 'm' ? 'mate' : ((lado === 'w' ? 1 : -1) * L.e[i] / 100).toLocaleString('pt-BR', { signDisplay: 'exceptZero', minimumFractionDigits: 1, maximumFractionDigits: 1 }) }

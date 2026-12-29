@@ -362,7 +362,8 @@ class Duelista {
 // ---------- código curto do visual, para a nuvem ----------
 const ORDEM = ['pele', 'cab', 'corCab', 'roupa', 'corRoupa', 'estampa', 'calca', 'acess', 'corAc', 'barba', 'olho', 'detalhe', 'ent', 'vit', 'der']
 const paraCodigo = v => { const o = limpo(v); return ORDEM.map(k => o[k]).join('.') }
-const deCodigo = c => { const L = String(c || '').split('.'); return limpo(Object.fromEntries(L.slice(0, ORDEM.length).map((x, i) => [ORDEM[i], /^\d+$/.test(x) ? +x : x]))) }
+// Na nuvem, o cenário e a cor dele vêm depois das peças do visual. Versões antigas do app ignoram essa parte.
+const deCodigo = c => { const L = String(c || '').split('.'); const [cen, tom] = L.slice(ORDEM.length); return { ...limpo(Object.fromEntries(L.slice(0, ORDEM.length).map((x, i) => [ORDEM[i], /^\d+$/.test(x) ? +x : x]))), ...(cen ? { cen, tom } : {}) } }
 /** Visual de quem ainda não montou o seu: sempre o mesmo para o mesmo nome, só com peças gratuitas. */
 const deNome = nome => { let h = 2166136261; for (const c of String(nome)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; const n = q => { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; return h % q }, C = Object.keys(CABELOS).filter(k => k !== 'careca' && k !== 'lenco'); return limpo({ pele: n(PELES.length), cab: C[n(C.length)], corCab: n(5), roupa: ['moletom', 'camiseta', 'flanela'][n(3)], corRoupa: n(10), estampa: Object.keys(ESTAMPAS)[n(8)], calca: n(5), acess: n(4) ? 'nada' : 'oculos', corAc: 11 }) }
 /** Mesmo visual em 15 letras, para caber em um link. Por isso as listas do topo só crescem no fim. */

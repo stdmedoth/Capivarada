@@ -1,5 +1,5 @@
 // Meu duelista: montar o personagem, comprar peças com moedas e escolher os movimentos.
-import { fundo } from './cenario.js'
+import { fundo, cenaDe, cenaAgora } from './cenario.js'
 import { cfg, setCfg } from './store.js'
 import { esc } from './render.js'
 import * as Dq from './duelista.js'
@@ -17,9 +17,9 @@ const PRECO = {
 const LISTA = { roupa: Dq.ROUPAS, acess: Dq.ACESSORIOS, ent: Dq.ENTRADAS, vit: Dq.VITORIAS, der: Dq.DERROTAS, rea: Object.fromEntries(Object.entries(Dq.REACOES).map(([k, r]) => [k, r[0]])) }
 const chave = (k, v) => `lj:${k}:${v}`
 export const tenho = (k, v) => !PRECO[k]?.[v] || chave(k, v) in P.livro()
-export const meuVisual = () => cfg.duelista ? Dq.deCodigo(cfg.duelista) : Dq.deNome(cfg.social?.apelido || cfg.profile?.name || cfg.dev || 'capi')
+export const meuVisual = () => ({ ...(cfg.duelista ? Dq.deCodigo(cfg.duelista) : Dq.deNome(cfg.social?.apelido || cfg.profile?.name || cfg.dev || 'capi')), cen: cenaAgora(), tom: cfg.tom || 'dia', eu: true })
 /** Rosto redondo, para listas e placares. */
-export const cara = (v, cls = '') => `<span class="avatar rosto ${cls}">${Dq.desenha(v, { busto: true })}</span>`
+export const cara = (v, cls = '') => `<span class="avatar rosto ${cls}" ${v.eu ? 'data-eu' : ''}>${cenaDe(v)}${Dq.desenha(v, { busto: true })}</span>`
 
 export function loja(U) {
   const { V, A, after, btnIc, go, back, draw, top, toast } = U
@@ -27,7 +27,7 @@ export function loja(U) {
   let D = null
   /** Manda o visual para a nuvem quando muda, para o rival ver. */
   let subindo = false
-  U.sobeBoneco = async () => { const c = Dq.paraCodigo(meuVisual()); if (subindo || !U.cloudOn() || !U.signed() || !cfg.social?.apelido || cfg.bonUp === cfg.social.apelido + c) return; subindo = true; try { await U.cloudCall('POST', 'rpc/salvar_boneco', { novo: c }); setCfg({ bonUp: cfg.social.apelido + c }, true) } catch { /* tenta de novo na próxima vez */ } subindo = false }
+  U.sobeBoneco = async () => { const m = meuVisual(), c = `${Dq.paraCodigo(m)}.${m.cen}.${m.tom}`; if (subindo || !U.liberado() || !cfg.social?.apelido || cfg.bonUp === cfg.social.apelido + c) return; subindo = true; try { await U.cloudCall('POST', 'rpc/salvar_boneco', { novo: c }); setCfg({ bonUp: cfg.social.apelido + c }, true) } catch { /* tenta de novo na próxima vez */ } subindo = false }
   const cor = (k, L, v) => `<div class="fichas cores">${L.map((c, i) => `<button class="cor" style="--c:${c}" data-a="ljPoe" data-v="${k}|${i}" aria-pressed="${v[k] === i}" aria-label="Cor ${i + 1}"></button>`).join('')}</div>`
   const nomes = (k, O, v) => `<div class="fichas curtas">${Object.entries(O).map(([i, t]) => `<button data-a="ljPoe" data-v="${k}|${i}" aria-pressed="${v[k] === i}" style="--c:#FFC445">${esc(t)}${etiqueta(k, i)}</button>`).join('')}</div>`
   const etiqueta = (k, i) => tenho(k, i) ? '' : `<em class="preco">${moedinha}${PRECO[k][i]}</em>`

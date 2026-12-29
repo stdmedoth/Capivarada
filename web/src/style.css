@@ -628,3 +628,7 @@ details.limB summary { display: flex; justify-content: space-between; align-item
 /* Pergunta de casa com tabuleiro: as quatro respostas curtas ficam em duas colunas, e tudo cabe na tela */
 #dg.casinhas { width: min(100%, max(230px, 100dvh - 440px)); margin-inline: auto } #dg.casinhas ~ .opts { grid-template-columns: 1fr 1fr } #dg.casinhas ~ .opts button { text-align: center }
 #dg.menorQ { width: min(100%, max(210px, 100dvh - 560px)); margin-inline: auto }
+#lvq button { padding: 0 10px } #lvq button:not([aria-pressed=true]) { background: var(--field) } #lvq .chama:not([aria-pressed=true]) { background: #FFC445; color: #171B3D; animation: chama .7s ease-in-out .9s 3 } @keyframes chama { 50% { transform: scale(1.045); box-shadow: 0 0 0 5px #FFC44555 } }
+.avatar.rosto { position: relative } .rosto > .cenS { position: absolute; inset: 0 } .rosto > .cenS * { animation: none !important } .rosto > .busto-d { position: relative }
+.palcoDuo { background: var(--paper); color: var(--text); padding: 0 0 22px } .palcoDuo .pdC { position: relative; width: 100%; display: grid; justify-items: center; padding: 12px 0 10px } .palcoDuo .pdC .cenF { border-radius: 0 } .palcoDuo .pdC .dq { position: relative } .palcoDuo .pdT { padding: 18px 20px 0 } .palcoDuo .cta { background: var(--act); color: var(--on) }
+.erroT { color: #C22F1E !important } [data-theme=dark] .erroT { color: #FF9C8C !important }

@@ -11,12 +11,13 @@ import { entrada } from './entrada.js'
 
 export function online(U) {
   const { V, A, after, $, ic, I, btnIc, go, back, draw, top, toast, fail, sheet, closeSheet } = U
-  const rpc = (f, o = {}) => U.cloudCall('POST', 'rpc/' + f, o), pode = () => U.cloudOn() && U.signed() && !!cfg.social?.apelido
+  const rpc = (f, o = {}) => U.cloudCall('POST', 'rpc/' + f, o), pode = () => U.liberado() && !!cfg.social?.apelido
   let info = null, lido = 0, vaga = null // vaga: partida em espera
   const ler = async () => { if (!pode() || Date.now() - lido < 15000) return; lido = Date.now(); try { info = await rpc('minha_partida'); if (top().s === 'jogar') draw() } catch { /* sem rede */ } }
   U.onlineBox = () => {
     ler(); if (U.menor()) return ''
     if (!U.cloudOn()) return `<section class="block"><h2>Jogar online</h2><p>Este APK foi montado sem o endereço do servidor. Com ele ligado, você joga contra pessoas daqui.</p></section>`
+    if (U.signed() && !U.podeConta()) return U.faltaIdade()
     if (!pode()) return `<section class="block"><h2>Jogar online</h2><p>${U.signed() ? 'Escolha um apelido para os outros verem.' : 'Entre na sua conta para jogar contra pessoas.'}</p><button class="cta wide" data-a="${U.signed() ? 'priv' : 'login'}">${U.signed() ? 'Escolher apelido' : 'Entrar ou criar conta'}</button></section>`
     return `<section class="block online"><h2>Jogar online${info?.r ? ` <em>${info.r}</em>` : ''}</h2>${info?.jogo ? '<button class="cta wide" data-a="onVolta">Voltar para a partida</button>' : ''}<div class="tempos">${Object.entries(TEMPOS).filter(([k]) => k !== 'livre').map(([k, t]) => `<button data-a="onProcura" data-v="${k}"><b>${t[0].replace(' min', '').replace(' s', '')}</b><small>${t[1] < 480 ? 'Blitz' : 'Rápida'}</small></button>`).join('')}</div>${info?.esperando ? `<p class="tip">${info.esperando === 1 ? 'Uma pessoa esperando' : info.esperando + ' pessoas esperando'} agora.</p>` : ''}<div class="row two"><button class="soft" data-a="onAmigo">Criar código</button><button class="soft" data-a="onCodigo">Usar código</button></div></section>`
   }
