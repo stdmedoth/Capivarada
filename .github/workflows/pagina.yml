@@ -31,7 +31,6 @@ jobs:
       - name: Preencher endereços
         env:
           BASE: ${{ vars.PAGINA || steps.pages.outputs.base_url }}
-          APK: https://github.com/${{ github.repository }}/releases/latest/download/Capivarada.apk
           NA_LOJA: ${{ vars.NA_LOJA }}
           # E-mail que aparece na política de privacidade e na página de excluir a conta.
           CONTATO: ${{ vars.CONTATO }}
@@ -43,7 +42,7 @@ jobs:
             QUEM="o e-mail do desenvolvedor, que está na página do Capivarada na Play Store"
           fi
           sed -i "s#__CONTATO__#${QUEM}#g" site/privacidade/index.html site/excluir-conta/index.html
-          sed -i "s#__BASE__#${BASE%/}#g; s#__APK__#${APK}#g; s#__LOJA__#${NA_LOJA:-false}#g; s#__REPO__#https://github.com/${{ github.repository }}#g" site/index.html site/convite/index.html
+          sed -i "s#__BASE__#${BASE%/}#g; s#__LOJA__#${NA_LOJA:-false}#g" site/index.html site/convite/index.html
 
       - uses: actions/upload-pages-artifact@v5
         with:

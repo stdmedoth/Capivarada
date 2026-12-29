@@ -63,7 +63,7 @@ export const missaoTxt = k => M[k]?.[0]
 export function missoes(extra) {
   const d = doDia(dia(), extra), h = seed(d.d)
   const G = [['n30', 'ok25', 'pt150'], ['c10', 't10', 'c7'], ['li1', 'jg1', 'ln1', 'pz5']]
-  return G.map((g, i) => { const k = g[(h >> (i * 5)) % g.length], [t, alvo, f] = M[k]; return { k, t, alvo, tem: Math.min(alvo, f(d)), ok: !!d.mi[k] || f(d) >= alvo, paga: !!d.mi[k] } })
+  return G.map((g, i) => { const k = g[(h >>> (i * 5)) % g.length], [t, alvo, f] = M[k]; return { k, t, alvo, tem: Math.min(alvo, f(d)), ok: !!d.mi[k] || f(d) >= alvo, paga: !!d.mi[k] } })
 }
 function cumpridas(r) { const L = []; for (const m of missoes(r)) if (m.ok && !m.paga) { r.mi[m.k] = 1; (r.mc ??= {})['mi:' + r.d + ':' + m.k] = MOEDA.missao; add(r, 'Bônus', VALE.missao); L.push([`Missão: ${m.t[0].toLowerCase() + m.t.slice(1)}`, VALE.missao]) } return L }
 

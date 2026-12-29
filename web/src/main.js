@@ -399,7 +399,7 @@ V.set = () => {
     <button class="soft" data-a="export">Salvar backup</button><p class="tip">Tudo fica só neste aparelho. Salve um backup de vez em quando, no Drive por exemplo.</p></section>
   <section class="block"><h2>Ajuda</h2>${U.relato() ? '<button class="soft" data-a="relatar">Relatar um problema ou dar uma ideia</button>' : ''}<button class="soft" data-a="avaliar">Avaliar na Play Store</button></section>
   ${U.politica() ? `<button class="line" data-a="politica">${ic(I.file)} Política de privacidade</button>` : ''}
-  <p class="tip legal">Peças de xadrez: Cburnett e Rfc1394, Wikimedia Commons, CC BY-SA 3.0. Engine: Stockfish 19, GPL v3. Nomes de aberturas e a maior parte dos problemas: acervo aberto do Lichess, CC0. Figuras: Fluent Emoji, da Microsoft, licença MIT. O Capivarada não tem ligação com o Chess.com nem com o Lichess.</p>${(() => { let r = ''; try { r = N.codigo() } catch {} return r ? `<button class="mini" data-a="verCodigo" data-v="${esc(r)}">Capivarada é software livre, GPL v3. Ver o código</button>` : '' })()}</main>`
+  <p class="tip legal">Peças de xadrez: Cburnett e Rfc1394, Wikimedia Commons, CC BY-SA 3.0. Engine: Stockfish 19, GPL v3, com o código em github.com/nmrugg/stockfish.js. O código do Capivarada está em github.com/stdmedoth/Capivarada, sob a mesma licença. Nomes de aberturas e a maior parte dos problemas: acervo aberto do Lichess, CC0. Figuras: Fluent Emoji, da Microsoft, licença MIT. O Capivarada não tem ligação com o Chess.com nem com o Lichess.</p>${(() => { let r = ''; try { r = N.codigo() } catch {} return r ? `<button class="mini" data-a="verCodigo" data-v="${esc(r)}">Capivarada é software livre, GPL v3. Ver o código</button>` : '' })()}</main>`
 }
 
 // ---------- ações ----------

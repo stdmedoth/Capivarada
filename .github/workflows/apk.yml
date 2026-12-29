@@ -1,4 +1,4 @@
-name: Gerar APK
+name: Gerar versão da Play Store
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   apk:
@@ -47,7 +47,7 @@ jobs:
       - name: Conferir se o servidor está ligado
         run: |
           if [ -z "$(jq -r '.url // ""' app/src/main/assets/nuvem.json)" ]; then
-            echo "::warning title=APK sem partidas online, ranking e duelos::Falta o endereço do servidor. Crie as variáveis NUVEM_URL e NUVEM_CHAVE em Settings > Secrets and variables > Actions > Variables. O passo a passo está em nuvem/LOGIN.md."
+            echo "::warning title=APK sem partidas online, ranking e duelos::Falta o endereço do servidor. Crie as variáveis NUVEM_URL e NUVEM_CHAVE em Settings > Secrets and variables > Actions > Variables."
           fi
 
       # Banco aberto de problemas do Lichess (CC0): separa 130 mil por dificuldade e tema. Se o site falhar, o app sai com os próprios.
@@ -77,23 +77,15 @@ jobs:
           CHAVE_SENHA: ${{ secrets.CHAVE_SENHA }}
           PAGINA: ${{ vars.PAGINA }}
           CONTATO: ${{ vars.CONTATO }}
-        run: gradle :app:assembleRelease :app:bundleRelease --no-daemon --stacktrace
+        run: gradle :app:bundleRelease --no-daemon --stacktrace
 
       - name: Renomear
         run: |
-          cp app/build/outputs/apk/release/app-release.apk Capivarada.apk
           cp app/build/outputs/bundle/release/app-release.aab Capivarada.aab
 
       - uses: actions/upload-artifact@v7
         with:
           name: Play Store
           path: Capivarada.aab
-
-      - name: Publicar em Releases
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: >
-          gh release create "v${{ github.run_number }}" Capivarada.apk
-          --title "Capivarada ${{ github.run_number }}"
-          --notes "Baixe o Capivarada.apk no celular e abra para instalar."
-          --target "${{ github.sha }}"
+          # Baixe em até 3 dias. Depois o GitHub apaga; para gerar de novo, rode o fluxo outra vez.
+          retention-days: 3

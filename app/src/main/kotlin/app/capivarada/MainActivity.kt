@@ -8,6 +8,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import android.graphics.Color
+import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -33,6 +34,8 @@ class MainActivity : Activity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(estado: Bundle?) {
         super.onCreate(estado)
+        // Dentro do app, as teclas de volume mexem no som do app, e não no toque do telefone.
+        volumeControlStream = AudioManager.STREAM_MUSIC
         web = WebView(this)
         web.setBackgroundColor(Color.TRANSPARENT)
         web.overScrollMode = View.OVER_SCROLL_NEVER

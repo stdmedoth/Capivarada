@@ -9,9 +9,17 @@ export function mesa(c, vol = .7) {
   g.gain.value = vol; k.threshold.value = -14; k.ratio.value = 4; e.delayTime.value = .13; r.gain.value = .2; f.type = 'lowpass'; f.frequency.value = 2600
   g.connect(k); g.connect(e); e.connect(f); f.connect(r); r.connect(e); r.connect(k); k.connect(c.destination); return g
 }
+// O Android desliga a saída de áudio depois de um tempo em silêncio, e ligá-la demora mais do que dura um som de resposta: ele se perdia inteiro.
+// Um fio de som, baixo demais para ouvir, segura a saída ligada enquanto a pessoa usa o app. Um minuto sem tocar na tela e ele para.
+let fio = null, nasceu = 0
+function segura(c) {
+  const ate = c.currentTime + 60
+  if (fio && fio.ate > c.currentTime + .1) { if (ate - fio.ate > 5) { fio.o.stop(ate); fio.ate = ate } return }
+  const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 30; g.gain.value = .00004; o.connect(g); g.connect(c.destination); o.start(); o.stop(ate); fio = { o, ate }
+}
 let marco = null // relógio do áudio na última conferência
-const solta = () => { try { cx?.close() } catch { /* já fechado */ } cx = saida = marco = null }
-function abre() { solta(); cx = new (window.AudioContext || window.webkitAudioContext)(); saida = mesa(cx) }
+const solta = () => { try { cx?.close() } catch { /* já fechado */ } cx = saida = marco = fio = null }
+function abre() { solta(); cx = new (window.AudioContext || window.webkitAudioContext)(); saida = mesa(cx); nasceu = performance.now() }
 /** O celular pode calar o áudio sem avisar: numa ligação, ao trocar de fone, depois de um tempo parado. Se o relógio dele não anda, abre outro. */
 function pronto() {
   if (!nivel()) return null
@@ -23,7 +31,7 @@ function pronto() {
   } catch { return null }
 }
 /** Abre o áudio antes de precisar, num toque da pessoa. */
-export const acordaSom = () => { const c = pronto(); if (c && c.state !== 'running') c.resume().catch(() => 0) }
+export const acordaSom = () => { const c = pronto(); if (!c) return; try { segura(c) } catch { /* sem áudio */ } if (c.state !== 'running') c.resume().catch(() => 0) }
 /** Toca já, ou assim que o áudio acordar. Se ele não acordar, troca por um novo. */
 function toca(f) {
   const c = pronto(); if (!c) return
@@ -63,8 +71,10 @@ export function som(nome, v, espera = 0) {
   if (nome === 'certo') faisca(v)
   if (cfg.vibra !== false && TOQUE[nome] && !espera) try { N.toque?.(TOQUE[nome]) } catch { /* aparelho sem vibração */ }
   if (['fim', 'medalha', 'refazer'].includes(nome)) som.fim = Date.now()
-  toca((c, d) => SONS[nome](c, d, c.currentTime + .01 + espera, Number.isFinite(v) ? v : undefined))
+  toca((c, d) => SONS[nome](c, d, c.currentTime + (performance.now() - nasceu < 500 ? .16 : .01) + espera, Number.isFinite(v) ? v : undefined))
 }
 // Ao sair do app o áudio fecha; ao voltar, o próximo som abre um novo. Assim nunca sobra um mudo.
 document.addEventListener('visibilitychange', () => { if (document.hidden) solta() })
 for (const t of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(t, () => { if (cx && cx.state !== 'running' && cx.state !== 'closed') cx.resume().catch(() => 0) }, { capture: true, passive: true })
+// O áudio abre no primeiro toque em qualquer lugar do app, antes de haver o que tocar.
+document.addEventListener('pointerdown', acordaSom, { capture: true, passive: true })

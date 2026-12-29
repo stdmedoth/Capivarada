@@ -1,0 +1,21 @@
+name: Apagar APKs antigos
+
+# Só roda quando você manda: Actions > Apagar APKs antigos > Run workflow. Apaga para sempre os downloads publicados em Releases e as versões guardadas em Actions.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  limpar:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Releases
+        run: gh release list --limit 500 --json tagName -q '.[].tagName' | while read -r t; do gh release delete "$t" --yes --cleanup-tag; done
+      - name: Arquivos em Actions
+        run: gh api --paginate "repos/$GH_REPO/actions/artifacts?per_page=100" -q '.artifacts[].id' | while read -r i; do gh api -X DELETE "repos/$GH_REPO/actions/artifacts/$i"; done

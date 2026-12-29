@@ -612,3 +612,19 @@ details.limB summary { display: flex; justify-content: space-between; align-item
 .gira { width: 26px; height: 26px; flex: none; border-radius: 50%; border: 4px solid var(--rule); border-top-color: #3FB97A; animation: gira .9s linear infinite } @keyframes gira { to { transform: rotate(360deg) } }
 #ptb[hidden] { display: block; visibility: hidden } /* guarda o lugar: o tabuleiro não pula */
 .resF .seg { gap: 5px } .resF .seg button { padding: 0 9px }
+/* A sua partida e a da lenda no mesmo tabuleiro */
+#lvd { width: min(100%, max(240px, 100dvh - 520px)); margin: 0 auto } .v-lenda .face:has(#lvd) { padding-top: 18px; gap: 10px } @media (max-height: 720px) { .v-lenda .face:has(#lvd) { padding-top: 12px; gap: 7px } .v-lenda .face:has(#lvd) .tag { display: none } #lvq button { min-height: 40px } } #lvq button:disabled { opacity: .4 } #lvm .rach { box-shadow: inset 0 -2px #F08A24 } #lvx { min-height: 8.5em } .lvS { border-top: 1px solid var(--rule); padding-top: 9px } .lvL { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 15px; color: var(--dim) } .lvL span { display: flex; align-items: center; gap: 7px } .lvL i { width: 16px; height: 5px; border-radius: 3px }
+.evalbar.inv { background: #F3F6FC } .evalbar.inv i { background: #171B3D }
+/* Computador: tabuleiro grande à esquerda, o resto à direita */
+@media (min-width: 900px) and (min-height: 561px) and (orientation: landscape) {
+  :is(#app.v-ptJogo, #app.v-analisar, #app.v-lenda) { max-width: 1280px; --t: min(100dvh - 176px, 58vw) }
+  .v-lenda:not(:has(#lvd)) { --t: 0px; max-width: 600px !important }
+  :is(.v-ptJogo, .v-analisar) > .face, .v-lenda > .face:has(#lvd) { display: grid; grid-template-columns: var(--t) minmax(0, 1fr); grid-template-rows: repeat(20, auto) 1fr; gap: 0 26px; padding: 20px 24px; flex: none; align-items: start }
+  :is(.v-ptJogo, .v-analisar) > .face > *, .v-lenda > .face:has(#lvd) > * { grid-column: 2; margin: 0 0 12px }
+  :is(#ptd, #and, #lvd) { grid-area: 1 / 1 / 22 / 2 !important; position: sticky; top: 14px; width: var(--t) !important; margin: 0 !important }
+  :is(.v-ptJogo, .v-analisar) .lnc.nav, .v-lenda .lnc.nav { max-height: 132px }
+}
+
+/* Pergunta de casa com tabuleiro: as quatro respostas curtas ficam em duas colunas, e tudo cabe na tela */
+#dg.casinhas { width: min(100%, max(230px, 100dvh - 440px)); margin-inline: auto } #dg.casinhas ~ .opts { grid-template-columns: 1fr 1fr } #dg.casinhas ~ .opts button { text-align: center }
+#dg.menorQ { width: min(100%, max(210px, 100dvh - 560px)); margin-inline: auto }

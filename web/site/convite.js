@@ -11,18 +11,18 @@ const [cod0 = '', de0 = '', vis = '', tema = '', n = ''] = (problema ? '' : loca
 const cod = /^[2-9a-z]{8}$/.test(cod0) ? cod0 : '', de = cod && /^[a-z0-9_]{3,20}$/.test(de0) ? '@' + de0 : ''
 const cursos = tema.split('+').map(k => Object.hasOwn(TITULOS, k) && TITULOS[k]).filter(Boolean).slice(0, 5), duelo = de && cursos.length && [5, 10, 15].includes(+n)
 const lista = L => L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' e ' + L.at(-1)
-const { apk, loja } = document.body.dataset, naLoja = loja === 'true', android = /Android/i.test(navigator.userAgent)
-const baixar = naLoja ? `https://play.google.com/store/apps/details?id=app.capivarada${cod ? `&referrer=${encodeURIComponent('convite=' + cod)}` : ''}` : apk
+const { loja } = document.body.dataset, naLoja = loja === 'true', android = /Android/i.test(navigator.userAgent)
+const baixar = naLoja ? `https://play.google.com/store/apps/details?id=app.capivarada${cod ? `&referrer=${encodeURIComponent('convite=' + cod)}` : ''}` : ''
 // O Chrome abre o app por intent. Quem está dentro de outro navegador usa o endereço direto.
 const rota = problema ? 'puzzle/' + problema.s : 'convite/' + cod
-const abrir = /Chrome\//.test(navigator.userAgent) && !/; wv\)|Instagram|FBAN|FBAV/.test(navigator.userAgent) ? `intent://${rota}#Intent;scheme=app.capivarada;package=app.capivarada;S.browser_fallback_url=${encodeURIComponent(baixar)};end` : `app.capivarada://${rota}`
+const abrir = /Chrome\//.test(navigator.userAgent) && !/; wv\)|Instagram|FBAN|FBAV/.test(navigator.userAgent) ? `intent://${rota}#Intent;scheme=app.capivarada;package=app.capivarada;S.browser_fallback_url=${encodeURIComponent(baixar || new URL('../', location.href).href)};end` : `app.capivarada://${rota}`
 let baixou = false; try { baixou = !!localStorage.baixou } catch { /* navegação privada */ }
 
 const el = document.querySelector('#p')
 const tela = () => {
-  const passos = `<ol>${naLoja ? '<li>Instale pela Play Store.</li>' : '<li>Abra o arquivo baixado e toque em Instalar. O Android pede sua permissão, porque o app ainda não está na loja.</li>'}<li>Volte a esta página e toque em ${problema ? '“Resolver no app”' : cod ? '“Abrir meu convite”' : '“Abrir o app”'}.</li></ol>`
-  const b1 = `<a class="b ${baixou ? 's' : ''}" data-baixa href="${baixar}">${baixou ? 'Baixar de novo' : naLoja ? 'Instalar grátis' : 'Baixar grátis para Android'}</a>`, b2 = `<a class="b ${baixou ? '' : 's'}" href="${cod || problema ? abrir : 'app.capivarada://convite/'}">${problema ? 'Resolver no app' : !cod ? 'Abrir o app' : baixou ? 'Abrir meu convite' : 'Já tenho o app'}</a>`
-  document.querySelector('.acao').innerHTML = android ? baixou ? b2 + passos + b1 : b1 + (cod || problema ? b2 : '') : `${matchMedia('(min-width: 700px)').matches ? `${qr()}<p>Aponte a câmera do seu celular Android para continuar por lá.</p>` : '<p>Por enquanto o app é só para Android. Guarde o link ou abra em um celular Android.</p>'}<button class="b s" data-copia>Copiar este link</button>`
+  const passos = `<ol><li>Instale pela Play Store.</li><li>Volte a esta página e toque em ${problema ? '“Resolver no app”' : cod ? '“Abrir meu convite”' : '“Abrir o app”'}.</li></ol>`
+  const b1 = `<a class="b ${baixou ? 's' : ''}" data-baixa href="${baixar}">${baixou ? 'Abrir a Play Store' : 'Instalar grátis'}</a>`, b2 = `<a class="b ${baixou ? '' : 's'}" href="${cod || problema ? abrir : 'app.capivarada://convite/'}">${problema ? 'Resolver no app' : !cod ? 'Abrir o app' : baixou ? 'Abrir meu convite' : 'Já tenho o app'}</a>`
+  document.querySelector('.acao').innerHTML = android && !naLoja ? `${b2.replace('class="b s"', 'class="b"')}<p>O app chega em breve à Play Store. Por enquanto, este link abre só para quem já tem o Capivarada instalado.</p>` : android ? baixou ? b2 + passos + b1 : b1 + (cod || problema ? b2 : '') : `${matchMedia('(min-width: 700px)').matches ? `${qr()}<p>Aponte a câmera do seu celular Android para continuar por lá.</p>` : '<p>Por enquanto o app é só para Android. Guarde o link ou abra em um celular Android.</p>'}<button class="b s" data-copia>Copiar este link</button>`
 }
 const qr = () => { const q = qrcode(0, 'M'); q.addData(location.href); q.make(); const m = q.getModuleCount(); let d = ''; for (let y = 0; y < m; y++) for (let x = 0; x < m; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`; return `<svg class="qr" viewBox="0 0 ${m} ${m}" role="img" aria-label="QR deste convite"><path d="${d}" fill="#171B3D" shape-rendering="crispEdges"/></svg>` }
 
